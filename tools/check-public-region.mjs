@@ -39,11 +39,23 @@ try {
       await change("radius",radius);
       await ready(el("detail")+".textContent.includes('圈内 "+n+" 个合格候选')");
     }
-    await change("radius","50");await grid(3331);
-    if(count>=2){await change("day","2024-09-03");await grid(3332);}
+    await change("area","main");
+    assert.equal(await c.evaluate(control("radius")+".value"),"50","A preset must return to 50 km");
+    await grid(6168);
+    await change("area","comparison");await grid(3331);
+    if(count>=2){
+      await c.evaluate(el("locate")+".click()");
+      await change("day","2024-09-03");await grid(3332);
+      await c.evaluate(el("action")+".value='cell'");
+      await c.evaluate("(()=>{const m="+el("map")+",r=m.getBoundingClientRect();m.dispatchEvent(new MouseEvent('click',{clientX:r.left+r.width/2,clientY:r.top+r.height/2}));})()");
+      await ready(el("inspect")+".querySelectorAll('tr').length===7");
+      assert.match(await c.evaluate(el("inspect")+".textContent"),/海格 3331/,"Changing only the day preserves the view");
+    }
     if(count>=3){await change("day","2024-08-31");await grid(3460);}
     if(count>=3){
       await change("day","2024-09-02");await grid(3331);
+      await change("area","main");await grid(6168);
+      await change("area","comparison");await grid(3331);
       await c.evaluate(el("action")+".value='cell'");
       await c.evaluate("(()=>{const m="+el("map")+",r=m.getBoundingClientRect();m.dispatchEvent(new MouseEvent('click',{clientX:r.left+r.width/2,clientY:r.top+r.height/2}));})()");
       await ready(el("inspect")+".querySelectorAll('tr').length===7");
