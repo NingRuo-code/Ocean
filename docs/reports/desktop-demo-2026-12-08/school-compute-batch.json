@@ -1,0 +1,44 @@
+{
+  "annual_2024": {
+    "2024-01": 93,
+    "2024-02": 87,
+    "2024-03": 93,
+    "2024-04": 90,
+    "2024-05": 93,
+    "2024-06": 90,
+    "2024-07": 93,
+    "2024-08": 93,
+    "2024-09": 90,
+    "2024-10": 93,
+    "2024-11": 90
+  },
+  "campus_utc": "2026-12-02T10:06:24.518731+00:00",
+  "checked_products": {
+    "2023-01-01": {
+      "observed_cells": 2808,
+      "observed_zero": 1086,
+      "sha256": "3a2148f27766ce0202840352554ee52a5a6acb6cb8ff3156614fe6ad4cee2514",
+      "source_sha256": "2d5a5edff63b37b8f34ef8e6bf9206810fd19bcad15125d62e30e5c4a106f6c2"
+    },
+    "2024-09-02": {
+      "observed_cells": 3260,
+      "observed_zero": 1257,
+      "sha256": "e151607f9ad1ae030bbeccb55a606d01ca5aaf9325a999ad711b71a9f257528e",
+      "source_sha256": "a20261de437ae99ca1f2b53ddc89543ba417d17c77d0f234ba7dc19a6cc695be"
+    }
+  },
+  "derived_days": {
+    "2023": 11,
+    "2024": 333
+  },
+  "jobs": [
+    "8518|Ocean-training-2023-raw|PENDING",
+    "8513|Ocean-training-2023-raw|RUNNING"
+  ],
+  "total_2023": 50,
+  "total_2024": 1005,
+  "training_2023": {
+    "2023-01": 3,
+    "2023-07": 47
+  }
+}

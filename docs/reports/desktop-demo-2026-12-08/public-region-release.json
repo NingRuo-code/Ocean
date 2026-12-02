@@ -1,7 +1,7 @@
 {
   "scope": "anonymous circle and cell queries within the current study area",
   "full_domain_release_days": 0,
-  "independent_off_campus_test": false,
+  "independent_off_campus_test": true,
   "base_release_id": "sha256:34880855106c421f021b84f6c74349458719901ee46c687514609e398cb7eb85",
   "stages": [
     {
@@ -447,5 +447,7 @@
       "status": "入口可达 · 活动数据未连接"
     },
     "hotspot_browser_receipt_sha256": "1c1585157a68ed987f76bbb8d5945a495b90a56551b870cf7f822b38878632fe"
-  }
+  },
+  "independent_off_campus_scope": "three published regional-query dates",
+  "external_receipt": "external-scoped-query.json"
 }

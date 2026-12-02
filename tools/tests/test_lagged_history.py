@@ -1,7 +1,8 @@
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta, timezone
 
 from tools.evaluate_lagged_history import BASELINES, circle_result, historical_scores, metrics
 from tools.evaluate_long_history import window_scores
+from tools.research_cutoff_sst import thermal_score
 
 
 def test_missing_lag_uses_observed_weights_and_zero_counts():
@@ -35,3 +36,17 @@ def test_long_candidate_uses_only_prior_supported_days():
     assert support == {"mean30": 6, "mean90": 6}
     assert scores["mean30"] == 10
     assert scores["mean90"] == 0
+
+
+def test_temperature_excludes_late_files_and_keeps_observed_zero():
+    day = date(2024, 9, 2)
+    cutoff = datetime(2024, 9, 1, 12, tzinfo=timezone.utc)
+    effort, sst = {}, {}
+    for lag in range(2, 35):
+        when = day - timedelta(days=lag)
+        effort[when] = {2: 0}
+        sst[when] = (cutoff, {2: 25}) if lag <= 10 else (None, {})
+    sst[day - timedelta(days=2)] = (cutoff + timedelta(seconds=1), {2: 90})
+    assert thermal_score(day, cutoff, 2, effort, sst, 9) == (0, 6)
+    sst[day - timedelta(days=7)] = (cutoff + timedelta(seconds=1), {2: 25})
+    assert thermal_score(day, cutoff, 2, effort, sst, 9) == (9, 5)

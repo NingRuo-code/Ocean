@@ -1,0 +1,200 @@
+{
+  "scope": "published regional circle and cell queries",
+  "full_domain_passed": 0,
+  "hosted_browser": {
+    "runner": "github-hosted",
+    "image": "20261123.321.1",
+    "run_id": "46864419733",
+    "commit": "8e98c3b1b5d8761baebf56809924d13128834bb9",
+    "verified_utc": "2026-12-02T10:46:22.701124+00:00",
+    "release_id": "sha256:a0abd5bc18d01fe02373fd3a4babe2028930b107749e3a889899f39422ba243a",
+    "days": {
+      "2024-08-31": [
+        {
+          "cell": 3460,
+          "forecast": 1028.0701904296875,
+          "observed": 868.7436,
+          "real_history": 7,
+          "environment": {
+            "front_missing_pixels": 0,
+            "front_positive_pixels": 0,
+            "sst_bin_c": 0.5,
+            "sst_center_c": 28.5,
+            "sst_valid_pixels": 25,
+            "water_pixels": 25
+          }
+        },
+        {
+          "cell": 6041,
+          "forecast": 294.51593017578125,
+          "observed": 31.7591,
+          "real_history": 7,
+          "environment": {
+            "front_missing_pixels": 0,
+            "front_positive_pixels": 3,
+            "sst_bin_c": 0.5,
+            "sst_center_c": 30.5,
+            "sst_valid_pixels": 25,
+            "water_pixels": 25
+          }
+        },
+        {
+          "cell": 3334,
+          "forecast": 1202.5609130859375,
+          "observed": 799.1332,
+          "real_history": 7,
+          "environment": {
+            "front_missing_pixels": 0,
+            "front_positive_pixels": 0,
+            "sst_bin_c": 0.5,
+            "sst_center_c": 29.5,
+            "sst_valid_pixels": 25,
+            "water_pixels": 25
+          }
+        }
+      ],
+      "2024-09-02": [
+        {
+          "cell": 3331,
+          "forecast": 677.7982177734375,
+          "observed": 1032.0238,
+          "real_history": 7,
+          "environment": {
+            "front_missing_pixels": 0,
+            "front_positive_pixels": 0,
+            "sst_bin_c": 0.5,
+            "sst_center_c": 28.5,
+            "sst_valid_pixels": 25,
+            "water_pixels": 25
+          }
+        },
+        {
+          "cell": 6168,
+          "forecast": 329.0603942871094,
+          "observed": 305.5314,
+          "real_history": 7,
+          "environment": {
+            "front_missing_pixels": 0,
+            "front_positive_pixels": 0,
+            "sst_bin_c": 0.5,
+            "sst_center_c": 30.5,
+            "sst_valid_pixels": 25,
+            "water_pixels": 25
+          }
+        },
+        {
+          "cell": 3462,
+          "forecast": 1175.4791259765625,
+          "observed": 357.0932,
+          "real_history": 7,
+          "environment": {
+            "front_missing_pixels": 0,
+            "front_positive_pixels": 0,
+            "sst_bin_c": 0.5,
+            "sst_center_c": 29.0,
+            "sst_valid_pixels": 25,
+            "water_pixels": 25
+          }
+        }
+      ],
+      "2024-09-03": [
+        {
+          "cell": 3332,
+          "forecast": 515.8319702148438,
+          "observed": 482.8319,
+          "real_history": 7,
+          "environment": {
+            "front_missing_pixels": 0,
+            "front_positive_pixels": 0,
+            "sst_bin_c": 0.5,
+            "sst_center_c": 28.5,
+            "sst_valid_pixels": 25,
+            "water_pixels": 25
+          }
+        },
+        {
+          "cell": 6040,
+          "forecast": 239.8331298828125,
+          "observed": 99.6262,
+          "real_history": 7,
+          "environment": {
+            "front_missing_pixels": 0,
+            "front_positive_pixels": 0,
+            "sst_bin_c": 0.5,
+            "sst_center_c": 30.5,
+            "sst_valid_pixels": 25,
+            "water_pixels": 25
+          }
+        },
+        {
+          "cell": 3332,
+          "forecast": 515.8319702148438,
+          "observed": 482.8319,
+          "real_history": 7,
+          "environment": {
+            "front_missing_pixels": 0,
+            "front_positive_pixels": 0,
+            "sst_bin_c": 0.5,
+            "sst_center_c": 28.5,
+            "sst_valid_pixels": 25,
+            "water_pixels": 25
+          }
+        }
+      ]
+    },
+    "radius_candidates": [
+      1,
+      31
+    ],
+    "private_routes_denied": true,
+    "browser": [
+      {
+        "width": 1440,
+        "height": 900,
+        "days": 3,
+        "comparison": 3331,
+        "main": 6168,
+        "free": 3462,
+        "radius_candidates": [
+          1,
+          31
+        ],
+        "history": 7,
+        "inspected": 3460
+      },
+      {
+        "width": 1366,
+        "height": 768,
+        "days": 3,
+        "comparison": 3331,
+        "main": 6168,
+        "free": 3462,
+        "radius_candidates": [
+          1,
+          31
+        ],
+        "history": 7,
+        "inspected": 3460
+      }
+    ],
+    "scope": "public regional queries",
+    "url": "https://github.com/NingRuo-code/Ocean/actions/runs/46864419733",
+    "completed_at": "2026-12-02T10:46:48Z"
+  },
+  "first_external_run": "https://github.com/NingRuo-code/Ocean/actions/runs/46863527206",
+  "local_forwarding": {
+    "closed_utc": "2026-12-02T10:45:36.5437099Z",
+    "restored_utc": "2026-12-02T10:46:53.7840594Z",
+    "active_during_retest": 0,
+    "restored_private_previews_http": [
+      200,
+      200
+    ]
+  },
+  "school_compute_independent": {
+    "tested_only_interface": "lo",
+    "test_routes": [],
+    "verified_days": 3,
+    "receipt_sha256": "a3ffedee255fbba52c0456c8ca5aba4ea9583093906dd8bf2bd03894199b5b95"
+  }
+}
