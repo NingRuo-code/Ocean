@@ -1,0 +1,66 @@
+{
+  "r4_sha256": "a9efce77af138ac32b064981d39e139f6369b4dc074c1c387039f2e386a61bff",
+  "sample_sha256": "1673b2e6641573d91552d3a381081abf2f2e3cc6fff88ed83fd6166b44f3162a",
+  "historical_source_days": 124,
+  "official": {
+    "scheduled": 60,
+    "paired": 50,
+    "status_counts": {
+      "paired": 50,
+      "a_top_cell_lacks_observation": 4,
+      "fewer_than_two_real_targets": 6
+    },
+    "frozen_pick_changed_on_common_set": 0,
+    "methods": {
+      "frozen": {
+        "mean_loss_hours": 362.479014,
+        "top_hit_rate": 0.18,
+        "mean_absolute_error_hours": 337.9860658097382
+      },
+      "mean30": {
+        "mean_loss_hours": 205.815322,
+        "top_hit_rate": 0.3,
+        "mean_absolute_error_hours": 420.5110595570371,
+        "paired_using_window": 50
+      },
+      "sst_analog": {
+        "mean_loss_hours": 265.233494,
+        "top_hit_rate": 0.24,
+        "mean_absolute_error_hours": 405.347283,
+        "paired_using_window": 50
+      }
+    }
+  },
+  "study": {
+    "scheduled": 1080,
+    "paired": 604,
+    "status_counts": {
+      "paired": 604,
+      "fewer_than_two_real_targets": 388,
+      "a_top_cell_lacks_observation": 88
+    },
+    "frozen_pick_changed_on_common_set": 0,
+    "methods": {
+      "frozen": {
+        "mean_loss_hours": 179.08045629139073,
+        "top_hit_rate": 0.33112582781456956,
+        "mean_absolute_error_hours": 143.56324132358918
+      },
+      "mean30": {
+        "mean_loss_hours": 177.63158013245032,
+        "top_hit_rate": 0.3708609271523179,
+        "mean_absolute_error_hours": 157.86169490850622,
+        "paired_using_window": 602
+      },
+      "sst_analog": {
+        "mean_loss_hours": 170.3461761589404,
+        "top_hit_rate": 0.3675496688741722,
+        "mean_absolute_error_hours": 184.24462930463577,
+        "paired_using_window": 602
+      }
+    }
+  },
+  "circle-days_sha256": "574ecbc7c570e271d9a4cdf51639a8c8fe0e200a36199d66a68123b402a660d2",
+  "source-pins_sha256": "f088e0fbaafc350713a9b980da34f39be5e090661613f5574dfca37eb2572700",
+  "sst-cutoffs_sha256": "467e6520595eb2a1928953773278ef9cae33ff1562f65af808f1b1f6234725dd"
+}

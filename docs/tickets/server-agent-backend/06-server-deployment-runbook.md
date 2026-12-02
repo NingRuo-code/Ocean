@@ -73,3 +73,8 @@ Prepare the sanitized update/sync path for the already-deployed Alibaba Cloud se
 校园网普通首页已开放 2024-09-02、09-03、08-31 的区域查询，青岛当前发行 a0abd5bc18d0。校内 2024 年原档实读 981/1,098，2023 年首日三类原档已核，Slurm 8512 开始训练数据入库，8513 已登记接续。全域四层通过仍为 0/92 天。[校内及青岛回执](../../reports/desktop-demo-2026-12-08/public-region-and-school.md)
 
 校外托管浏览器可从现有公开发行的摘要手动复验三个日期。运行标识、浏览器结果与校园网、全域验收分别记录。
+
+
+## 校外已验日期
+
+三个公开日期在 GitHub 托管 Windows 的两档桌面完成同域 HTTPS 实操，转发关闭期间复验了同一发行摘要。保留私有预览与已发布版本。[外部实测](../../reports/desktop-demo-2026-12-08/external-scoped-query.json)

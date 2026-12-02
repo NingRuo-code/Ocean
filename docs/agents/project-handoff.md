@@ -1,5 +1,7 @@
 # Ocean 跨对话交接入口
 
+2026-12-02 [校外实测与学校首批 344 天计算](../reports/desktop-demo-2026-12-08/public-region-and-school.md)。当前三个公开日期已由独立校外机器验证，同版全域正式日期仍为零。学校十二月入库接续作业 8522。[截止前水温开发结果](../reports/desktop-demo-2026-12-08/cutoff-sst-development.md)
+
 2026-12-02 学校计算与历史实验更新。学校实读 2024 年 1,002/1,098 份原档、2023 年 36/1,095 份原档；第三份检查点已有两年合计 48 个区域作业量日产品。09-02 逐格比对 3,260 个实测格，含 1,257 个实测零，学校计算与本机摘要一致。 青岛普通首页三日查询已在 [PR #401](https://github.com/NingRuo-code/Ocean/pull/401) 合入主线。[三日候选](../reports/desktop-demo-2026-12-08/lagged-history-development.md) · [长历史](../reports/desktop-demo-2026-12-08/long-history-development.md)
 
 2026-12-02，接手服务器与入库请先读[三日区域查询实测](../reports/desktop-demo-2026-12-08/public-region-and-school.md)。校园网普通首页已开放 2024-09-02、09-03、08-31 的区域查询，青岛当前发行 a0abd5bc18d0。校内 2024 年原档实读 981/1,098，2023 年首日三类原档已核，Slurm 8512 开始训练数据入库，8513 已登记接续。全域四层通过仍为 0/92 天。

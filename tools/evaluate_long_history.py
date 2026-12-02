@@ -4,7 +4,7 @@ import hashlib
 import json
 import sys
 import zipfile
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 from pathlib import Path
 from statistics import mean
 
@@ -32,7 +32,7 @@ def window_scores(day, cell, effort):
     return scores, support
 
 
-def evaluate(archive_path, samples_path, raw, output):
+def evaluate(archive_path, samples_path, raw, output, sst_audit=None, early_cache=None):
     with archive_path.open("rb") as stream:
         if hashlib.file_digest(stream, "sha256").hexdigest() != R4_SHA:
             raise ValueError("Unexpected archive")
@@ -42,6 +42,11 @@ def evaluate(archive_path, samples_path, raw, output):
         origin = area["lon"], area["lat"]
         circles[name] = {i: km for i in range(13824) if (km := distance(origin, center(i))) <= 50 + 1e-9}
     cells = set().union(*circles.values())
+    methods = METHODS
+    if sst_audit is not None:
+        from research_cutoff_sst import read_catalog, thermal_score
+        sea_temperature, sst_sources = read_catalog(raw, sst_audit, cells, output / "original-receipts")
+        methods = ("frozen", "mean30", "sst_analog")
     registered = annual_members("gfw", load_catalog()["sources"]["gfw"])
     effort, pins = {}, {}
     output.mkdir(parents=True, exist_ok=True)
@@ -64,7 +69,7 @@ def evaluate(archive_path, samples_path, raw, output):
                 status, digest = check_member(raw.resolve(), relative, ref.file_size, f"{ref.CRC:08x}")
                 if status != "matched":
                     raise ValueError(f"Early source {iso}: {status}")
-                part = output / "earlier"
+                part = early_cache if early_cache is not None else output / "earlier"
                 previous = part / f"checked-{iso}.json"
                 record, _ = produce((raw / relative).parent, part, iso, digest,
                                     json.loads(previous.read_bytes()) if previous.exists() else None)
@@ -86,12 +91,16 @@ def evaluate(archive_path, samples_path, raw, output):
             expected = {str(day - timedelta(days=k)): pins[str(day - timedelta(days=k))] for k in (5, 6, 7)}
             if record["day"] != iso or record["inputs"] != expected or record["cutoff"][:10] != str(day - timedelta(days=1)):
                 raise ValueError("Wrong run date, cutoff or lag inputs")
+            cutoff = datetime.fromisoformat(record["cutoff"])
             f = json.loads(checked(archive.read(ref["file"]), ref["sha256"]))
             field = dict(zip(f["cells"], f["model"], strict=True))
             scores, support = {}, {}
             for cell in cells.intersection(field):
                 computed, counts = window_scores(day, cell, effort)
                 if computed:
+                    if sst_audit is not None:
+                        computed["sst_analog"], counts["sst_analog"] = thermal_score(
+                            day, cutoff, cell, effort, sea_temperature, computed["mean30"])
                     scores[cell] = {**computed, "frozen": field[cell]}
                     support[cell] = counts
             for area, neighborhood in circles.items():
@@ -100,11 +109,11 @@ def evaluate(archive_path, samples_path, raw, output):
                 def best(candidates, values):
                     return min(candidates, key=lambda c: (-values(c), round(neighborhood[c], 9), c), default=None)
                 picks = {}
-                for method in METHODS:
+                for method in methods:
                     cell = best(eligible, lambda c: scores[c][method])
                     if cell is not None:
                         picks[method] = dict(cell=cell, prediction=scores[cell][method], actual=actual.get(cell))
-                        if method.startswith("mean"):
+                        if method in support[cell]:
                             picks[method]["real_days"] = support[cell][method]
                 status = "paired"
                 if len(actual) < 2:
@@ -117,12 +126,17 @@ def evaluate(archive_path, samples_path, raw, output):
     info = {"r4_sha256": R4_SHA, "sample_sha256": SAMPLE_SHA, "historical_source_days": len(pins)}
     for name, group in (("official", [r for r in rows if r["area"] in OFFICIAL]),
                         ("study", [r for r in rows if r["area"] not in OFFICIAL])):
-        info[name] = metrics(group, METHODS)
-        for days in (30, 90):
-            method = f"mean{days}"
+        info[name] = metrics(group, methods)
+        thresholds = {"mean30": 6, "mean90": 18, "sst_analog": 6}
+        for method in methods:
+            if method not in thresholds:
+                continue
             info[name]["methods"][method]["paired_using_window"] = sum(
-                r["picks"][method]["real_days"] >= days // 5 for r in group if r["status"] == "paired")
-    for name, value in (("circle-days", rows), ("source-pins", pins)):
+                r["picks"][method]["real_days"] >= thresholds[method] for r in group if r["status"] == "paired")
+    files = {"circle-days": rows, "source-pins": pins}
+    if sst_audit is not None:
+        files["sst-cutoffs"] = sst_sources
+    for name, value in files.items():
         blob = json.dumps(value, sort_keys=True, separators=(",", ":"), allow_nan=False).encode()
         (output / (name + ".json")).write_bytes(blob)
         info[name + "_sha256"] = hashlib.sha256(blob).hexdigest()
@@ -134,5 +148,7 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     for arg in ("archive", "samples", "raw", "output"):
         p.add_argument(arg, type=Path)
+    p.add_argument("--sst-audit", type=Path, help="Use verified original water temperatures for the cutoff SST comparison")
+    p.add_argument("--early-cache", type=Path, help="Reuse verified pre-R4 effort products")
     opts = p.parse_args()
-    evaluate(opts.archive, opts.samples, opts.raw, opts.output)
+    evaluate(opts.archive, opts.samples, opts.raw, opts.output, opts.sst_audit, opts.early_cache)
