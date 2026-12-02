@@ -1,5 +1,7 @@
 # Ocean 跨对话交接入口
 
+2026-12-02 青岛 bc3c86eb5506 已通过三日区域查询复验。学校与青岛实核 42 条同格历史；学校第六份检查点有 356 个 2024 三源齐备日。[服务器与年度数据回执](../reports/desktop-demo-2026-12-08/public-region-and-school.md#三日运行版本与学校逐格核对)
+
 2026-12-02 [校外实测与学校首批 344 天计算](../reports/desktop-demo-2026-12-08/public-region-and-school.md)。当前三个公开日期已由独立校外机器验证，同版全域正式日期仍为零。学校十二月入库接续作业 8522。[截止前水温开发结果](../reports/desktop-demo-2026-12-08/cutoff-sst-development.md)
 
 2026-12-02 学校计算与历史实验更新。学校实读 2024 年 1,002/1,098 份原档、2023 年 36/1,095 份原档；第三份检查点已有两年合计 48 个区域作业量日产品。09-02 逐格比对 3,260 个实测格，含 1,257 个实测零，学校计算与本机摘要一致。 青岛普通首页三日查询已在 [PR #401](https://github.com/NingRuo-code/Ocean/pull/401) 合入主线。[三日候选](../reports/desktop-demo-2026-12-08/lagged-history-development.md) · [长历史](../reports/desktop-demo-2026-12-08/long-history-development.md)

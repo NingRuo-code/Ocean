@@ -34,3 +34,5 @@
 ## 校外实测与原始数据处理
 
 青岛三日限定区域查询已通过校外托管 Windows 浏览器复验。第二次实测全程关闭演示机两条青岛转发，结束后两条私有预览均已恢复 HTTP 200。同版青岛查询服务的独立冷启动只用了回环网络。全域四层验收和全域正式发布仍为 0/92 天。 [转发关闭期间实测](../reports/desktop-demo-2026-12-08/external-scoped-query.json) · [当前课堂讲解](../reports/desktop-demo-2026-12-08/campus-presenter.md)
+
+青岛 bc3c86eb5506 已通过三日区域查询复验。学校与青岛实核 42 条同格历史；学校第六份检查点有 356 个 2024 三源齐备日。[服务器与年度数据回执](../reports/desktop-demo-2026-12-08/public-region-and-school.md#三日运行版本与学校逐格核对)

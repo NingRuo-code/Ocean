@@ -1,0 +1,100 @@
+{
+  "annual_2024": {
+    "2024-01": 93,
+    "2024-02": 87,
+    "2024-03": 93,
+    "2024-04": 90,
+    "2024-05": 93,
+    "2024-06": 90,
+    "2024-07": 93,
+    "2024-08": 93,
+    "2024-09": 90,
+    "2024-10": 93,
+    "2024-11": 90,
+    "2024-12": 45
+  },
+  "campus_utc": "2026-12-02T10:26:24.906819+00:00",
+  "checked_products": {
+    "2023-01-01": {
+      "observed_cells": 2808,
+      "observed_zero": 1086,
+      "sha256": "3a2148f27766ce0202840352554ee52a5a6acb6cb8ff3156614fe6ad4cee2514",
+      "source_sha256": "2d5a5edff63b37b8f34ef8e6bf9206810fd19bcad15125d62e30e5c4a106f6c2"
+    },
+    "2024-09-02": {
+      "observed_cells": 3260,
+      "observed_zero": 1257,
+      "sha256": "e151607f9ad1ae030bbeccb55a606d01ca5aaf9325a999ad711b71a9f257528e",
+      "source_sha256": "a20261de437ae99ca1f2b53ddc89543ba417d17c77d0f234ba7dc19a6cc695be"
+    }
+  },
+  "checkpoint05_sha256": "4a1979a1130df62472fdd3e45e981a1e71c343b48889719a48c78fe94e62cfdd",
+  "derived_days": {
+    "2023": 11,
+    "2024": 333
+  },
+  "environment": {
+    "by_month": {
+      "2024-01": 31,
+      "2024-02": 29,
+      "2024-03": 31,
+      "2024-04": 30,
+      "2024-05": 31,
+      "2024-06": 30,
+      "2024-10": 31,
+      "2024-11": 30,
+      "2024-12": 11
+    },
+    "first": "2024-01-01",
+    "last": "2024-12-11",
+    "ordered_product_sha256": "46dd207715b723264a241c5dcfc148daf6e2ca90a5592253a00aec9695f28f9e",
+    "samples": {
+      "2024-01-01": {
+        "front_incomplete_water_cells": 273,
+        "front_observed_nondetection_cells": 8729,
+        "sha256": "3b4902b7cc0fb7827fb432dc107b2412e7901845e40feda3724fdac539ba4d7d",
+        "sources": {
+          "front": "670a2dc1f802f76e75baddd6657b8b592cb6b27ca8f7435cf79931810b0ff8db",
+          "sst": "1795a6108add23967361cc5de8381545a91a9ac84608853683508f24c93301b8"
+        },
+        "sst_incomplete_water_cells": 0,
+        "water_cells": 11311
+      },
+      "2024-05-07": {
+        "front_incomplete_water_cells": 273,
+        "front_observed_nondetection_cells": 8871,
+        "sha256": "8a89b3fa49ed3706e33bb0fca1387a992eb2aad37b7eaf55947e8f989e6974c5",
+        "sources": {
+          "front": "e55b33deb8bf3f32f9c2ac232a228d3047ff1225113e792edeefea49aaca9307",
+          "sst": "1daa5e4dc9922e0dcbebc45728125d62f55af06e7512e21d7ce1ee59ccca71bf"
+        },
+        "sst_incomplete_water_cells": 0,
+        "water_cells": 11311
+      },
+      "2024-12-11": {
+        "front_incomplete_water_cells": 273,
+        "front_observed_nondetection_cells": 8855,
+        "sha256": "49288b2248c29e1bc3f4f3571b42c63ad9b7e8d84687f02827dbc38f84346103",
+        "sources": {
+          "front": "1f480f5f35c1e6c908be640ddb8237fd30707a78910ed9447eb433a8804769b2",
+          "sst": "97918142c8e4e23e28c2f95e9d169405dc690a76c893b3f073bd7d4378694f52"
+        },
+        "sst_incomplete_water_cells": 0,
+        "water_cells": 11311
+      }
+    },
+    "verified_daily_products": 254,
+    "version": "regional-environment-history-v1"
+  },
+  "jobs": [
+    "8518|Ocean-training-2023-raw|PENDING",
+    "8522|Ocean-2024-monthly-raw|RUNNING",
+    "8513|Ocean-training-2023-raw|RUNNING"
+  ],
+  "total_2023": 59,
+  "total_2024": 1050,
+  "training_2023": {
+    "2023-01": 3,
+    "2023-07": 56
+  }
+}
