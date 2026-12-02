@@ -1,0 +1,90 @@
+{
+  "annual_2024": {
+    "2024-01": 93,
+    "2024-02": 87,
+    "2024-03": 93,
+    "2024-04": 90,
+    "2024-05": 93,
+    "2024-06": 90,
+    "2024-07": 93,
+    "2024-08": 93,
+    "2024-09": 90,
+    "2024-10": 93,
+    "2024-11": 90,
+    "2024-12": 63
+  },
+  "campus_utc": "2026-12-02T10:33:59.328373+00:00",
+  "checked_products": {
+    "2023-01-01": {
+      "observed_cells": 2808,
+      "observed_zero": 1086,
+      "sha256": "3a2148f27766ce0202840352554ee52a5a6acb6cb8ff3156614fe6ad4cee2514",
+      "source_sha256": "2d5a5edff63b37b8f34ef8e6bf9206810fd19bcad15125d62e30e5c4a106f6c2"
+    },
+    "2024-09-02": {
+      "observed_cells": 3260,
+      "observed_zero": 1257,
+      "sha256": "e151607f9ad1ae030bbeccb55a606d01ca5aaf9325a999ad711b71a9f257528e",
+      "source_sha256": "a20261de437ae99ca1f2b53ddc89543ba417d17c77d0f234ba7dc19a6cc695be"
+    }
+  },
+  "derived_days": {
+    "2023": 20,
+    "2024": 351
+  },
+  "environment": {
+    "by_month": {
+      "2023-01": 1,
+      "2023-07": 19,
+      "2024-01": 31,
+      "2024-02": 29,
+      "2024-03": 31,
+      "2024-04": 30,
+      "2024-05": 31,
+      "2024-06": 30,
+      "2024-10": 31,
+      "2024-11": 30,
+      "2024-12": 19
+    },
+    "first": "2023-01-01",
+    "last": "2024-12-19",
+    "ordered_product_sha256": "3f8cf2ab0ffcbf48be6567e61fa53f9230d511049a290513436e11f7caca0ecd",
+    "verified_daily_products": 282,
+    "version": "regional-environment-history-v1"
+  },
+  "jobs": [
+    "8518|Ocean-training-2023-raw|PENDING",
+    "8522|Ocean-2024-monthly-raw|RUNNING",
+    "8513|Ocean-training-2023-raw|RUNNING"
+  ],
+  "raw_calendars": {
+    "2023": {
+      "complete_dates": 20,
+      "first_complete": "2023-01-01",
+      "last_complete": "2023-07-19",
+      "source_index_sha256": "fd97dfa5d1b66fce146edfc78479021d86537d22bfb2d3c43e069cd27cc1eac6",
+      "verified_by_source": {
+        "front": 21,
+        "gfw": 21,
+        "sst": 20
+      }
+    },
+    "2024": {
+      "complete_dates": 356,
+      "first_complete": "2024-01-01",
+      "last_complete": "2024-12-21",
+      "source_index_sha256": "a1e1e35d3a80e56381e3e2802e24e4dad5b9a6c4175137b4cb8d69857ec7404e",
+      "verified_by_source": {
+        "front": 356,
+        "gfw": 356,
+        "sst": 356
+      }
+    }
+  },
+  "total_2023": 62,
+  "total_2024": 1068,
+  "training_2023": {
+    "2023-01": 3,
+    "2023-07": 59
+  }
+}

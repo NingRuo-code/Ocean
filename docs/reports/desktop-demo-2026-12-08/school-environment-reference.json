@@ -1,0 +1,17 @@
+{
+  "checked_rows": 11312,
+  "matched_counters": 4,
+  "study_mask": "b66bfeb0acfa5cc600a27dbcaccd876f0281cb1f4c2941449adb9ea8e075fda9",
+  "product": {
+    "file": "2024/2024-09-02-a3954f664af288f9c25570f37aa344453996d2c377cc863ae5a3ead04f7a0c9d.npz",
+    "sha256": "dfa8fc3558a956d4bf1049eb4b4c711d1771910b415fc4fe20f4666901955724",
+    "sources": {
+      "sst": "85bb6596b0a28aed415b3ce3f40012b9f891645d045b9d25ed2d6a6cfab491ab",
+      "front": "8c978cfa669bd89020de17cd8e09a0cf05f206f84a95ff0ba02735d39356b48d"
+    },
+    "water_cells": 11311,
+    "sst_incomplete_water_cells": 0,
+    "front_incomplete_water_cells": 273,
+    "front_observed_nondetection_cells": 9191
+  }
+}

@@ -449,5 +449,16 @@
     "hotspot_browser_receipt_sha256": "1c1585157a68ed987f76bbb8d5945a495b90a56551b870cf7f822b38878632fe"
   },
   "independent_off_campus_scope": "three published regional-query dates",
-  "external_receipt": "external-scoped-query.json"
+  "external_receipt": "external-scoped-query.json",
+  "current": {
+    "release_id": "sha256:bc3c86eb550632110781733efdd350c20a1eef42b0a9ac0b8e3a5e83d71b3640",
+    "package_sha256": "5143e7ebb93132999de33b231747f44ab922e34c03322329881cd9925fa4eb15",
+    "days": [
+      "2024-08-31",
+      "2024-09-02",
+      "2024-09-03"
+    ],
+    "accepted_scope": "regional queries",
+    "receipt": "region-map-and-school-histories.json"
+  }
 }
