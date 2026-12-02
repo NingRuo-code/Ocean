@@ -52,6 +52,13 @@
   }
   function effortScale(day) {
     const scope = manifest.effort;
+    if (scope?.status === "scoped") {
+      const digest = day?.source_sha256;
+      if (typeof digest !== "string" || !/^sha256:[0-9a-f]{64}$/.test(digest) ||
+          scope.daily_sha256?.[day.date] !== digest || !Array.isArray(scope.bbox) || scope.bbox.length !== 4 ||
+          !Array.isArray(day.bbox) || day.bbox.length !== 4 ||
+          !scope.bbox.every((value, i) => Number.isFinite(value) && value === day.bbox[i])) return null;
+    }
     return scope && ["scoped", "synthetic"].includes(scope.status) && Array.isArray(scope.domain) && scope.domain.length === 2 &&
       scope.domain.every(Number.isFinite) && scope.domain[0] === 0 && scope.domain[1] > 0 &&
       Array.isArray(scope.dates) && scope.dates.includes(day?.date) && typeof scope.evidence_id === "string" && scope.evidence_id.length > 0 &&
@@ -75,5 +82,9 @@
     effortScale, effortStyle, effortLabel, effortGradient: () => gradient(purples),
     fixed: () => { local = null; }, local: () => local, manifest,
     restoreSst: () => restoreSst, setRestoreSst: value => { restoreSst = value; },
-    sstOpacity: () => state.layers.ground && !restoreSst ? 0.27 : 0.64 };
+    sstOpacity: () => {
+      const alpha = window.OceanShellSstAlpha;
+      if (alpha) return state.layers.ground && !restoreSst ? alpha * 0.22 / 0.48 : alpha;
+      return state.layers.ground && !restoreSst ? 0.27 : 0.64;
+    } };
 })();

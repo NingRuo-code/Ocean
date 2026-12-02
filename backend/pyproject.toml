@@ -8,7 +8,7 @@ build-backend = "setuptools.build_meta"
 packages = ["app", "app.examples"]
 
 [tool.setuptools.package-data]
-app = ["examples/*.json"]
+app = ["examples/*.json", "prediction_fixtures/*.json"]
 
 [project]
 name = "ocean-front-backend"
@@ -36,6 +36,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+prediction = ["scikit-learn==1.7.2"]
 dev = [
   "httpx>=0.28,<1",
   "pytest>=8.4,<9",

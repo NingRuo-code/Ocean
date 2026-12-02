@@ -1,0 +1,16 @@
+/* Only the public daily forecast in the workbench result panel. */
+#dailyPrediction { padding: 20px 0; color: var(--wb-ink); }
+#dailyPrediction h2 { font-size: 19px; line-height: 1.4; margin: 0 0 4px; }
+#dailyPrediction .location { font-size: 12px; color: var(--text-dim); margin: 0 0 18px; }
+#dailyPrediction label { display: block; font-size: 13px; margin-bottom: 5px; }
+#dailyPrediction input, #dailyPrediction select { box-sizing: border-box; width: 100%; min-height: 40px; padding: 6px 10px; color: var(--wb-ink); background: white; border: 1px solid var(--line-strong); font: inherit; }
+#dailyPrediction .answer { margin-top: 20px; padding: 16px 12px; background: white; border-left: 3px solid #398899; }
+#dailyPrediction strong { font-size: 22px; line-height: 1.4; }
+#dailyPrediction .reason { margin: 6px 0 0; font-size: 13px; color: var(--text-dim); line-height: 1.6; }
+#dailyPrediction .reason:empty { display: none; }
+#dailyPrediction button { margin-top: 10px; }
+#dailyPrediction .advice-modes { display: flex; margin: 12px 0; border: 1px solid var(--line-strong); }
+#dailyPrediction .advice-modes button { flex: 1; margin: 0; padding: 7px; min-height: 36px; border: 0; border-radius: 0; background: white; color: var(--wb-ink); cursor: pointer; }
+#dailyPrediction .advice-modes button[aria-pressed=true] { background: var(--wb-ink); color: white; }
+#adviceDemoBadge { display: block; margin-bottom: 4px; font-size: 12px; font-weight: 600; color: #376674; }
+#adviceEvidenceLink { display: block; width: fit-content; margin-top: 12px; color: #44616d; font-size: 12px; }

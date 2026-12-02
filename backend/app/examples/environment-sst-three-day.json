@@ -1,0 +1,34 @@
+{
+  "schema_version": "ocean-registered-sst-circle-summary/v1",
+  "method_version": "wgs84-circle-sst-native-centre-mean-milli/v1",
+  "source_id": "noaa_sst_blended_daily",
+  "product": "Geo_Polar_Blended_Night-OSPO-L4-GLOB-v2.0",
+  "upstream": "noaacwBLENDEDCsstDaily",
+  "license": "free and open",
+  "geometry": {"longitude": 124, "latitude": 30, "radius_km": 20},
+  "grid_step_degrees": 0.05,
+  "mask_value": 1,
+  "rows": {
+    "2024-08-05": {
+      "member_sha256": "e6e9dc605f754f7486eed719b7457c43f01527ce8cb0ac78aa4c408b05835acd",
+      "analysis_time_utc": "2024-08-05T12:00:00Z",
+      "file_time_coverage_utc": ["2024-08-05T12:00:00Z", "2024-08-05T12:00:00Z"],
+      "mean_milli_c": 30575,
+      "valid_centres": 48
+    },
+    "2024-08-06": {
+      "member_sha256": "665c2326025160000b0aad8846625b7d0328b9dcf658c00d9c6e69ae7282c87d",
+      "analysis_time_utc": "2024-08-06T12:00:00Z",
+      "file_time_coverage_utc": ["2024-08-06T12:00:00Z", "2024-08-06T12:00:00Z"],
+      "mean_milli_c": 30328,
+      "valid_centres": 48
+    },
+    "2024-08-07": {
+      "member_sha256": "3ea793f84aa6fc764ffad612b1f3826aea26b331327aea8e7afe5d51ff8fe799",
+      "analysis_time_utc": "2024-08-07T12:00:00Z",
+      "file_time_coverage_utc": ["2024-08-07T12:00:00Z", "2024-08-07T12:00:00Z"],
+      "mean_milli_c": 30447,
+      "valid_centres": 48
+    }
+  }
+}

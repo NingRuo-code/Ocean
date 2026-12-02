@@ -21,3 +21,19 @@ tools/audit_daily_sources.py text eol=lf
 
 # Preserve the exact CRLF bytes registered in the public preferred-month audit receipt.
 docs/reports/ocean-candidate-support-verification-2026-11-05.json -text whitespace=cr-at-eol
+
+# Classroom source receipts and fixtures have byte-level identities.
+docs/reports/ocean-public-retrospective-front-2024-08.json -text whitespace=cr-at-eol
+docs/reports/ocean-public-p08-review.json -text whitespace=cr-at-eol
+docs/reports/ocean-public-august-record-bounds.json -text whitespace=cr-at-eol
+docs/reports/ocean-central20-gshhg-water.json -text whitespace=cr-at-eol
+docs/reports/ocean-central20-noaa-water-flags.json -text whitespace=cr-at-eol
+docs/reports/ocean-central20-august-day-boundary.json -text whitespace=cr-at-eol
+docs/reports/ocean-local-holdout-register.json -text whitespace=cr-at-eol
+docs/reports/ocean-central20-august-record-footprint.json -text whitespace=cr-at-eol
+docs/reports/ocean-sothis-2024-08-coverage.json -text whitespace=cr-at-eol
+docs/reports/ocean-blind-2024-oct-dec-input-evidence.json -text whitespace=cr-at-eol
+backend/app/prediction_fixtures/*.json -text whitespace=cr-at-eol
+backend/app/examples/environment-sst-three-day.json -text whitespace=cr-at-eol
+backend/app/examples/tracking-front-members.json -text whitespace=cr-at-eol
+docs/reports/desktop-demo-2026-12-08/*-protocol.md -text whitespace=cr-at-eol

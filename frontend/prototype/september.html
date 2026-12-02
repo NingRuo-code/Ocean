@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>区域预测 · Ocean</title><link rel="stylesheet" href="styles/ocean-shell.css">
+<link rel="stylesheet" href="styles/september.css"><script src="chart-navigation.js" defer></script><script src="september.js" defer></script></head>
+<body><main id="study">
+<nav><a id="studyBack" href="index.html#selection">← 选区建议</a><a id="toEvidence" href="index.html#evidence">研究依据</a><a id="toHistory" href="index.html#grid-history">历史</a><a id="toPlans" href="index.html#user">已保存方案</a></nav>
+<h1 class="serif">区域预测</h1>
+<div class="controls"><label>日期 <select id="day"></select></label><label>海域 <select id="area"></select></label><span id="scopeRadius"></span></div>
+<p id="status" role="status"></p>
+<section id="daily" hidden><div class="study-map"><iframe id="chart" title="作业海图"></iframe>
+<details id="chartFeatures"><summary>图层</summary><div class="map-options"><label><input type="checkbox" data-layer="sst">水温</label><label><input type="checkbox" data-layer="front">锋面</label><label><input type="checkbox" data-layer="ground">捕捞活动</label><label><input type="checkbox" data-layer="nodata">无观测</label><label>预测图层 <select id="mapMetric"><option value="base">只看推荐位置</option><option value="hours">预计作业时间</option><option value="prob">出现捕捞作业的概率</option></select></label></div></details>
+<div class="study-zoom"><button type="button" data-control="zoomIn" aria-label="放大">＋</button><button type="button" data-control="zoomOut" aria-label="缩小">−</button><button type="button" data-control="recenter" aria-label="回到所选海域">◎</button></div></div>
+<p id="chartLegend"></p><div class="recommendation-row"><h2 id="areaTitle" hidden></h2><ul id="methods"></ul><button type="button" class="btn" id="studyFocus" data-focus-cell hidden>定位推荐点</button></div>
+<section id="personal"><h2>我的方案</h2><p id="chosen">尚未选择</p><form id="saveForm" hidden><label>私人理由（可选）<input id="reason" maxlength="1500"></label> <button type="submit" class="btn">保存我的方案</button></form><p id="saveStatus" role="status"></p><a id="reopen" hidden>复开已保存方案</a></section>
+</section>
+<p id="who" role="status"></p><form id="studyLogin" hidden><label>组员凭据 <input type="password" id="studyKey" required autocomplete="off"></label> <button type="submit" class="btn">登录</button></form>
+<details id="studyDetails"><summary>查看预测依据</summary>
+<p>这些历史日期按归档记录估算。船·小时为各船作业时长之和；概率表示当天该处出现捕捞作业的可能性。</p>
+<label>回测设置 <select id="experiment"><option value="A">八月底固定排序</option><option value="B">逐日更新</option></select></label>
+<label>比较方法 <select id="markers"><option value="candidate">模型</option><option value="baseline">连续作业时间基线</option></select></label>
+<label>排列方式 <select id="order"><option value="hours">预计小时</option><option value="distance">距离优先</option></select></label>
+<div id="methodDetails"></div><p id="score"></p><p id="inputs"></p><a id="switch" href="#report">查看月报</a> · <a id="csv" download>下载 CSV</a> · <a href="data/september/protocol.md" download>研究协议</a></details>
+<section id="report" hidden><h2>配对结果</h2><div class="scroll"><table><thead><tr><th>范围</th><th>配对／计划</th><th>模型损失</th><th>基线损失</th><th>模型减基线</th><th>模型／基线命中数</th></tr></thead><tbody id="summaryRows"></tbody></table></div>
+<p>选择损失以船·小时计，越低越好。两种方法使用同一配对分母。抽样合计的平均损失按各层总体格数与抽样数加权，命中数为实计。</p>
+<p id="grid"></p><nav><a id="gridFile" download>格点误差 CSV</a><a id="sampleFile" download>抽样清单</a><a id="sealFile" download>预测摘要</a></nav>
+<h2>回查每日海图</h2><div id="dates"></div></section>
+<section id="analysis" hidden><h2>AI 分析</h2><form id="studyQuestion"><label>询问当前选区或月报 <input id="ask" required maxlength="1500"></label><label id="consentRow" hidden><input type="checkbox" id="consent"> 允许本次使用我的私人理由</label> <button class="btn">提问</button></form><p id="answer" aria-live="polite"></p><div id="cites"></div></section>
+</main></body></html>

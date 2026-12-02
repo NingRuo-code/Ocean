@@ -139,11 +139,9 @@ def render_fishing_png(hours: np.ndarray, max_hours: float | None = None) -> byt
     upper = float(max_hours) if max_hours and max_hours > 0 else _FISHING_STOPS[-1][0]
     lower = _FISHING_STOPS[0][0]
     rgba = np.zeros((*values.shape, 4), dtype=np.uint8)
-    active = np.isfinite(values) & (values >= lower)
-    if not active.any():
-        return encode_rgba_png(_north_up(rgba))
+    active = np.isfinite(values) & (values > 0)
 
-    clipped = np.clip(values, lower, upper)
+    clipped = np.maximum(lower, np.minimum(values, upper))
     red = np.zeros_like(clipped)
     green = np.zeros_like(clipped)
     blue = np.zeros_like(clipped)
@@ -166,6 +164,7 @@ def render_fishing_png(hours: np.ndarray, max_hours: float | None = None) -> byt
     rgba[..., 1] = np.where(active, green, 0).astype(np.uint8)
     rgba[..., 2] = np.where(active, blue, 0).astype(np.uint8)
     rgba[..., 3] = np.where(active, alpha, 0).astype(np.uint8)
+    rgba[values == 0] = [135, 145, 158, 100]
     return encode_rgba_png(_north_up(rgba))
 
 

@@ -165,7 +165,10 @@ def match_sst_record(records: list[SstFileRecord], observation_date: date) -> Ss
 
 def load_front_subset(front_path: Path, longitude: float, latitude: float, radius_deg: float) -> xr.DataArray:
     with xr.open_dataset(front_path, decode_times=False) as dataset:
-        subset = dataset["front"].isel(time=0).sel(
+        front = dataset["front"]
+        if not front.sizes.get("time"):
+            raise ValueError("Front file has no observation time")
+        subset = front.isel(time=0).sel(
             lon=slice(longitude - radius_deg, longitude + radius_deg),
             lat=slice(latitude - radius_deg, latitude + radius_deg),
         )

@@ -548,7 +548,10 @@ await shot("shot-2-now-detail.png");
 await click('#tabs button[data-pane="future"]');
 await click('#forecastRead');
 const fut = await evalJS(`return {
-  cards: document.querySelectorAll("#pane-future > .card").length,
+  research: new URLSearchParams(location.search).get("view") === "research",
+  dailyAnswers: document.querySelectorAll("#pane-future > #dailyPrediction .answer[role=status] #adviceVerdict").length,
+  evidenceLink: document.getElementById("adviceEvidenceLink")?.href || "",
+  ruleCards: document.querySelectorAll("#pane-future > .card #futureWindow").length,
   dayBox: !!document.getElementById("futureDaysBox"),
   bars: document.querySelectorAll("#futureBars i").length,
   rows: document.querySelectorAll("#futureDays .row").length,
@@ -564,8 +567,9 @@ const fut = await evalJS(`return {
   list: document.getElementById("futureList").textContent,
   days: OFData.availableDates() };`);
 check("预测页给出 7 天规则预测参考（有柱、有行）", fut.bars === 7 && fut.rows === 7, `bars=${fut.bars} rows=${fut.rows}`);
-check("预测页保留一张简短结果卡，逐日规则明细迁到底部证据",
-  fut.cards === 1 && fut.dayBox === true, "cards=" + fut.cards);
+check("普通预测页保留单一建议和研究依据入口，研究模式使用原规则参考卡",
+  fut.dayBox && (fut.research ? fut.ruleCards === 1 :
+    fut.dailyAnswers === 1 && new URL(fut.evidenceLink).searchParams.get("view") === "research"));
 check("预测页支持 1 / 3 / 7 天窗口切换，并提供依据展开",
   fut.windows.join("/") === "1 天/3 天/7 天" && fut.activeWindow === "3" &&
   /当前信号/.test(fut.why) && /持续性/.test(fut.why) && /历史参照/.test(fut.why),

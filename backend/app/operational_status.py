@@ -172,7 +172,7 @@ def create_status_router(settings, *, now=None, published_path=PUBLISHED_PATH):
             if identity
             else None
         )
-        isolated = release is not None and release["profile"] == "isolated-read-only/v1"
+        isolated = release is not None and release["profile"] in {"isolated-read-only/v1", "public-ocean-v2"}
         layers["analysis_execution"] = {
             "state": "disabled_by_profile" if isolated else "not_probed",
             "last_success_at": None,

@@ -1,5 +1,7 @@
 # 渔场向导 · 海洋锋面分析系统（交互原型）
 
+当前交付为校园网浏览器访问青岛网页。先完善当前海域的数据、查询与历史预测，再扩展其他海域。[当前范围与进度](docs/plans/ocean-current.md) · [GitHub 工作入口](https://github.com/NingRuo-code/Ocean/issues/399)
+
 **项目规划与当前推进：** 从[总体规划与推进总表](docs/plans/ocean-master-plan-2026-10-24.md)开始，或查看[规划文档导航](docs/plans/README.md)。Q47界面方案及Q48–Q51运行策略已确认；统计、预测和可视化论文优化的工作包已展开。下文主要说明既有原型，布局/评分等历史行为不等于新规格已实现；具体实现、验证、合并和部署分别记录。
 
 **2026-10-25 界面实施批次：** 统一筛选、图层浮层、应用条件恢复与缺日播放（#26/#27/#31/#32）已通过 [PR #282](https://github.com/NingRuo-code/Ocean/pull/282) 合并主分支；功能、截图、检查与边界见[实施记录](docs/reports/ocean-ui-filter-layer-implementation-2026-10-25.md)。

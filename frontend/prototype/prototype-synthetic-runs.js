@@ -2,7 +2,7 @@
 (function(){
   const {source:publicSource,sameSource,json}=OceanPublicRead,panel=$('monthDraftPanel');
   const root=document.createElement('details');root.id='ownerRuns';root.dataset.state='locked';
-  root.innerHTML='<summary>本人合成小例任务（持久软件验证）</summary><p id="ownerRunScope"></p><label>任务类型<select id="ownerRunPurpose"><option value="monthly_spatial_example">已知单元</option><option value="monthly_distance_reference">P0 合成距离参照</option></select></label><label>合成任务本人令牌<input id="ownerRunToken" type="password" autocomplete="off" spellcheck="false"></label><div class="monthly-actions"><button id="ownerRunPrepare">核对合成条件</button><button id="ownerRunSubmit" disabled>明确提交合成任务</button><button id="ownerRunRead" disabled>重读所选记录</button><button id="ownerRunNew">清除本页引用（不取消任务）</button><button id="ownerRunLock">锁定</button></div><p id="ownerRunStatus" role="status">尚未提交；输入当前服务的本人令牌后核对条件。</p><p id="ownerRunPrepared"></p><div id="ownerRunResult"></div>';
+  root.innerHTML='<summary>本人受控任务与历史</summary><p id="ownerRunScope"></p><label>任务类型<select id="ownerRunPurpose"><option value="monthly_spatial_example">已知单元</option><option value="monthly_distance_reference">P0 合成距离参照</option></select></label><label>本人服务令牌<input id="ownerRunToken" type="password" autocomplete="off" spellcheck="false"></label><div class="monthly-actions"><button id="ownerRunPrepare">核对合成条件</button><button id="ownerRunSubmit" disabled>明确提交合成任务</button><button id="ownerRunRead" disabled>重读所选记录</button><button id="ownerRunNew">清除本页引用（不取消任务）</button><button id="ownerRunLock">锁定</button></div><p id="ownerRunStatus" role="status">尚未提交；输入当前服务的本人令牌后核对条件。</p><p id="ownerRunPrepared"></p><div id="ownerRunResult"></div>';
   panel.append(root);
   const id=/^[0-9a-f]{32}$/,hash=/^sha256:[0-9a-f]{64}$/;
   let draft=null,prepared=null,pending=null,selected=null,sessionSource=null,busy=false,generation=0,controller=null,reference=null,referenceError='';
@@ -80,8 +80,8 @@
   const taskEvidenceRoles={task_summary:'轻量任务记录',aggregate_result:'聚合结果快照',ordinary_artifact:'地图产物',
     staging:'加工暂存',source_data:'原资料',service_cache:'可再生缓存'};
   const preparationFailureDetails={processing_failed:'处理或校验失败',evidence_changed:'登记证据已变化',
-    worker_interrupted:'处理进程中断'};
-  const taskEvidenceStates={stored:'已保存',not_registered:'无登记',not_recorded:'无结果记录',
+    worker_interrupted:'处理进程中断',artifact_capacity:'展示载荷超过当前存储额度，原有产物已保留'};
+  const taskEvidenceStates={stored:'已保存',cleaned:'已按本人策略清理',not_registered:'无登记',not_recorded:'无结果记录',
     missing:'缺失',unknown:'未知',present_unverified:'存在，版本未复核',unverified:'完整性未能核验'};
   const taskHistoryStatuses=new Map([['completed','已完成'],['failed','失败'],['interrupted','中断'],['cancelled','已取消']]);
   let taskHistoryRequest=null,taskHistoryPage=null;
@@ -93,6 +93,13 @@
     sourceKey:()=>source().base,
     lock:()=>clearPrivate(),
   });
+  const tracking=OceanOwnerTracking.create({root,canRead:sameOriginOwnerAvailable,
+    request:(suffix,method,body,signal)=>ownerNet(taskHistoryApi,suffix,method,body,json,signal),lock:()=>clearPrivate()});
+  const environmentBuilder=window.OceanEnvironmentCatalog?.owner(root,sameOriginOwnerAvailable,
+    (suffix,body,signal,method='POST')=>ownerNet('/query/known-cases/environment/owner',suffix,method,body,json,signal),()=>clearPrivate());
+  const trackingFilter=node($('ownerTaskHistoryPurpose'),'option','短窗锋面追踪');
+  trackingFilter.value=OceanOwnerTracking.purpose;
+  node($('ownerTaskHistoryPurpose'),'option','活动持续性预测').value='known_activity_persistence';
 
   function sameOriginOwnerAvailable(){
     return sameOriginService(source())&&navigator.onLine&&Boolean($('ownerRunToken').value);
@@ -249,10 +256,77 @@
     draw(control);
   }
 
+  function showPreparationCleanup(item,value){
+    const role=value.roles.find(entry=>entry.role==='ordinary_artifact');
+    if(!role?.identity)return;
+    const api='/data/owner-preparation',path='/tasks/'+item.id+'/cleanup';
+    const preview=node(taskHistoryDetail,'button',role.physical_state==='cleaned'?'查看清理回执':'预览产物清理');
+    const result=node(taskHistoryDetail,'div','');
+    preview.id='ownerTaskCleanupPreview';
+    preview.type='button';
+    const reasons={protected:'产物仍有引用或本人保护。',unknown:'引用覆盖待核，保留产物。',
+      below_minimum:'载荷小于已配置的清理门槛。',policy_disabled:'此环境尚未配置清理策略。',
+      missing:'产物缺失。',unverified:'产物完整性待核。',not_separate:'此记录没有可独立清理的载荷。'};
+    function matches(entry){
+      return entry?.task_id===item.id&&entry.artifact_id===role.identity&&entry.policy==='released-display-payload/v1';
+    }
+    function describeReceipt(receipt){
+      if(receipt?.artifact_id!==role.identity||receipt.policy!=='released-display-payload/v1'||
+        receipt.reason!=='released_by_owner_policy'||!Number.isSafeInteger(receipt.logical_bytes)||
+        receipt.logical_bytes<1||!Number.isFinite(Date.parse(receipt.cleaned_at)))throw Error('contract');
+      node(result,'p',receipt.cleaned_at+' 已按本人规则移除展示载荷 '+receipt.logical_bytes+' 字节。');
+    }
+    preview.onclick=()=>{
+      result.replaceChildren();
+      void readTaskHistory(path,'正在核对产物及引用。',candidate=>{
+        if(!matches(candidate))throw Error('contract');
+        if(candidate.last_task_receipt&&candidate.last_task_receipt.plan_id!==candidate.receipt?.plan_id){
+          if(!matches(candidate.last_task_receipt))throw Error('contract');
+          describeReceipt(candidate.last_task_receipt);
+        }
+        if(candidate.reason==='cleaned'){
+          describeReceipt(candidate.receipt);
+        }else if(candidate.reason==='eligible'){
+          if(!/^sha256:[0-9a-f]{64}$/.test(candidate.plan_id)||!Number.isSafeInteger(candidate.logical_bytes)||
+            !Number.isSafeInteger(candidate.minimum_bytes)||candidate.minimum_bytes<1||
+            candidate.logical_bytes<candidate.minimum_bytes)throw Error('contract');
+          node(result,'p','此产物已解除全部引用。清理将移除 '+candidate.logical_bytes+
+            ' 字节的展示载荷，保留任务摘要和原档。当前门槛为 '+candidate.minimum_bytes+' 字节。');
+          const confirm=node(result,'button','确认清理此载荷');
+          confirm.type='button';
+          confirm.id='ownerTaskCleanupConfirm';
+          confirm.onclick=()=>{
+            confirm.disabled=true;
+            void readTaskHistory(null,'正在复核保护并清理。',receipt=>{
+              if(!matches(receipt)||receipt.plan_id!==candidate.plan_id||receipt.logical_bytes!==candidate.logical_bytes||
+                receipt.reason!=='released_by_owner_policy')throw Error('contract');
+              return readTaskHistoryDetail(item);
+            },false,api,signal=>ownerNet(api,path,'POST',{plan_id:candidate.plan_id},json,signal));
+          };
+        }else if(Object.hasOwn(reasons,candidate.reason)){
+          node(result,'p',reasons[candidate.reason]);
+        }else throw Error('contract');
+        $('ownerTaskHistoryStatus').textContent='已核对清理状态。';
+      },false,api);
+    };
+  }
+
   function readTaskHistoryDetail(item){
     const purpose=item.request.purpose;
     const complete=text=>{$('ownerTaskHistoryStatus').textContent=text+
       (taskHistoryPage?'':' 当前列表仍为上次核实的历史。');};
+    if(purpose===OceanOwnerTracking.purpose){
+      return readTaskHistory('/'+item.id+'?purpose='+purpose,'正在读取冻结短窗记录。',record=>{
+        OceanOwnerTracking.render(taskHistoryDetail,record,item.request,{id:item.id,intent_id:item.intent_id,record_id:item.record_id});
+        taskHistoryDetail.dataset.runId=item.id;complete('已读取短窗追踪记录。');
+      });
+    }
+    if(purpose===OceanOwnerPrediction.purpose){
+      return readTaskHistory('/'+item.id+'?purpose='+purpose,'正在读取预测记录…',record=>{
+        OceanOwnerPrediction.render(taskHistoryDetail,record,item);
+        complete('已读取预测记录。');
+      });
+    }
     if(purpose===taskHistoryArchive){
       return readTaskHistory('/tasks/'+item.id+'/evidence','正在读取冻结准备记录。',value=>{
         const registered=value?.request;
@@ -268,9 +342,10 @@
         taskHistoryDetail.dataset.runId=value.task_id;
         node(taskHistoryDetail,'p','归档准备 · '+registered.start_date+' · 锋面 · '+registered.region_id+' · '+value.bbox.join('、'));
         if(summary)node(taskHistoryDetail,'p','有效 '+summary.valid+' 格，缺测 '+summary.missing+' 格，锋线 '+summary.front+' 格。');
-        else node(taskHistoryDetail,'p',(preparationFailureDetails[value.error]??'准备未完成')+'。没有成功准备产物。');
+        else node(taskHistoryDetail,'p',(preparationFailureDetails[value.failure_reason??value.error]??'准备未完成')+'。没有成功准备产物。');
         renderTaskRoles(value);
         showPreparationProtection(item,value);
+        showPreparationCleanup(item,value);
         complete('已读取所选准备记录。');
       },false,'/data/owner-preparation');
     }
@@ -326,17 +401,19 @@
       const end=filters.offset+filters.limit;
       if(data?.schema_version!=='ocean-owner-task-history/v1'||!requestsMatch(filters,data.filters||{})||
           !hash.test(data.history_id)||(filters.history_id!==null&&filters.history_id!==data.history_id)||
-          !Array.isArray(rows)||!Number.isInteger(data.total)||data.total<0||data.total>192||
+          !Array.isArray(rows)||!Number.isInteger(data.total)||data.total<0||data.total>320||
           rows.length!==Math.min(filters.limit,Math.max(0,data.total-filters.offset))||
           data.next_offset!==(end<data.total?end:null)||
-          !Array.isArray(purposes)||purposes.length>3||new Set(purposes).size!==purposes.length||
-          purposes.some(value=>![legacyPurpose,distancePurpose,taskHistoryArchive].includes(value))||
+          !Array.isArray(purposes)||purposes.length>5||new Set(purposes).size!==purposes.length||
+          purposes.some(value=>![legacyPurpose,distancePurpose,taskHistoryArchive,OceanOwnerTracking.purpose,OceanOwnerPrediction.purpose].includes(value))||
           rows.some(item=>!id.test(item?.id)||!id.test(item.intent_id)||!hash.test(item.record_id)||
             !taskHistoryStatuses.has(item.status)||!purposes.includes(item.request?.purpose)||
             (item.submitted_at!==null&&!validTaskTime(item.submitted_at))||
             (item.finished_at!==null&&!validTaskTime(item.finished_at))||
             !(item.request.purpose===taskHistoryArchive
-              ?validPreparationHistoryRequest(item.request):validRequest(item.request,item.request.purpose))))throw Error('contract');
+              ?validPreparationHistoryRequest(item.request):item.request.purpose===OceanOwnerTracking.purpose
+                ?OceanOwnerTracking.validRequest(item.request):item.request.purpose===OceanOwnerPrediction.purpose
+                  ?OceanOwnerPrediction.validRequest(item.request):validRequest(item.request,item.request.purpose))))throw Error('contract');
       for(const option of $('ownerTaskHistoryPurpose').options){
         option.disabled=Boolean(option.value)&&!purposes.includes(option.value);
       }
@@ -346,8 +423,10 @@
       const entries=$('ownerTaskHistoryItems');entries.replaceChildren();
       for(const item of rows){
         const archive=item.request.purpose===taskHistoryArchive;
-        const type=archive?'归档准备':item.request.purpose===distancePurpose?'距离参照':'已知单元';
-        const conditions=archive?item.request.start_date+' · '+item.request.region_id:describe(item.request);
+        const shortWindow=item.request.purpose===OceanOwnerTracking.purpose;
+        const forecast=item.request.purpose===OceanOwnerPrediction.purpose;
+        const type=archive?'归档准备':shortWindow?'短窗锋面追踪':forecast?'活动持续性预测':item.request.purpose===distancePurpose?'距离参照':'已知单元';
+        const conditions=archive?item.request.start_date+' · '+item.request.region_id:shortWindow?OceanOwnerTracking.describe(item.request):forecast?OceanOwnerPrediction.describe(item.request):describe(item.request);
         const button=node(entries,'button',type+' · '+taskHistoryStatuses.get(item.status)+' · '+conditions+
           ' · '+(item.submitted_at?.slice(0,10)??'时间未知'));
         button.dataset.runId=item.id;
@@ -445,6 +524,7 @@
     referenceMessage();
     syncTaskHistory();
     preparation.sync();
+    tracking.sync();environmentBuilder?.sync();
   }
   function clearPrivate(clearToken=true){
     stopRecovery();
@@ -452,6 +532,7 @@
     clearCancellationStatus();
     hideTaskHistory(true);
     preparation.clear();
+    tracking.clear();environmentBuilder?.clear();
     generation++;controller?.abort();busy=false;prepared=null;selected=null;sessionSource=null;
     for(const url of downloads)URL.revokeObjectURL(url);downloads.clear();
     if(clearToken)$('ownerRunToken').value='';
@@ -968,15 +1049,15 @@
   window.addEventListener('ocean-load-state',()=>{if(sessionSource&&!sameSource(sessionSource,source()))clearPrivate();update();});
   root.addEventListener('toggle',()=>{
     if(root.open){startRecovery();preparation.resume();return;}
-    stopRecovery();stopCancellationObservation();stopTaskHistoryRequest();preparation.stop();update();
+    stopRecovery();stopCancellationObservation();stopTaskHistoryRequest();preparation.stop();tracking.stop();environmentBuilder?.stop();update();
   });
   document.addEventListener('visibilitychange',()=>{
     if(!document.hidden){startRecovery();preparation.resume();return;}
-    stopRecovery();stopCancellationObservation();stopTaskHistoryRequest();preparation.stop();update();
+    stopRecovery();stopCancellationObservation();stopTaskHistoryRequest();preparation.stop();tracking.stop();environmentBuilder?.stop();update();
   });
   window.addEventListener('offline',()=>{
     stopRecovery();stopCancellationObservation();stopTaskHistoryRequest();
-    preparation.stop('网络断开，准备预览暂不可核实。');
+    preparation.stop('网络断开，准备预览暂不可核实。');tracking.stop();environmentBuilder?.disconnect();
     if(!taskHistory.hidden)$('ownerTaskHistoryStatus').textContent='网络断开，历史状态暂不可核实。';
     const from=source();
     if(distanceMode()&&!panel.hidden&&root.open&&sessionSource&&sameSource(from,sessionSource)){

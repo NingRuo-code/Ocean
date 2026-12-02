@@ -988,14 +988,14 @@ def _front_tracking_evidence(
             details.append(
                 f"{step.date}: {step.front_id}，长度 {_format_distance(step.length_km)}，"
                 f"位移 {_format_distance(step.distance_from_previous_km)}，"
-                f"匹配分数 {_format_probability(step.match_score)}，"
-                f"方式 {step.matched_by}"
+                f"匹配分数 {format(step.match_score, '.2f') if step.match_score is not None else '--'}，"
+                f"第 {step.segment_id} 段，{step.status}"
             )
     return [
         AiEvidence(
             id="front-tracking-summary",
             source="tool:front.tracking",
-            label="连续锋面对象追踪",
+            label="短窗锋面对象分段追踪",
             value=(
                 f"{response.tracked_step_count}/{response.days} 日可追踪"
                 if response.tracked_step_count

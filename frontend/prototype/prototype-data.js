@@ -97,6 +97,7 @@
   };
 
   function serverBase() {
+    if (typeof document !== "undefined" && document.querySelector?.('meta[name="ocean-access"][content="public-readonly"]')) return "/api";
     if (typeof location !== "undefined" && location.search) {
       const params = new URLSearchParams(location.search);
       const fromQuery = params.get("api");
@@ -680,21 +681,27 @@
     if (!day) return { status: "unavailable" };
     if (!fishingHoursUnitSupported(day)) return { status: "unit-conflict" };
     if (!Number.isFinite(resolution) || resolution <= 0) return { status: "unknown-resolution" };
-    let cell = null, distance = Infinity, tied = false;
-    for (const candidate of day.cells || []) {
-      if (!fishingCellValid(candidate)) continue;
-      const dx = Math.min(Math.abs(lon - candidate.lon), 360 - Math.abs(lon - candidate.lon)), dy = Math.abs(lat - candidate.lat);
-      if (dx > resolution / 2 + 1e-9 || dy > resolution / 2 + 1e-9) continue;
-      const d = dx * dx + dy * dy;
-      if (Math.abs(d - distance) < 1e-12) tied = true;
-      else if (d < distance) { cell = candidate; distance = d; tied = false; }
+    let cell = null, distance = Infinity, tied = false, method = null;
+    for (const [list, estimated] of [[day.cells, false], [day.estimated_cells, true]]) {
+      for (const candidate of list || []) {
+        if (!fishingCellValid(candidate) || estimated && !["spatial","temporal","arcgis"].includes(candidate.method)) continue;
+        const dx = Math.min(Math.abs(lon - candidate.lon), 360 - Math.abs(lon - candidate.lon)), dy = Math.abs(lat - candidate.lat);
+        if (dx > resolution / 2 + 1e-9 || dy > resolution / 2 + 1e-9) continue;
+        const d = dx * dx + dy * dy;
+        if (Math.abs(d - distance) < 1e-12) tied = true;
+        else if (d < distance) { cell = candidate; distance = d; tied = false; method = estimated ? candidate.method : null; }
+      }
     }
-    return tied ? { status: "ambiguous" } : cell ? { status: "ready", hours: cell.hours } : { status: "unknown-coverage" };
+    if (tied) return { status:"ambiguous" };
+    if (!cell) return { status:"unknown-coverage" };
+    return method ? {status:"estimated", hours:cell.hours, method} : {status:"ready", hours:cell.hours};
   }
   function fishingLoadStatus(day) {
     if (!fishingHoursUnitSupported(day)) return "unit-conflict";
-    const cells = Array.isArray(day?.cells) ? day.cells.filter(fishingCellValid) : [];
-    return !cells.length ? "unknown-coverage" : cells.every(c => c.hours === 0) ? "ready-zero-records" : "ready";
+    const returned = Array.isArray(day?.cells) ? day.cells : [];
+    const cells = returned.filter(fishingCellValid);
+    return !cells.length ? "unknown-coverage" : cells.length < returned.length ? "partial" :
+      cells.every(c => c.hours === 0) ? "ready-zero-records" : "ready";
   }
 
   /** 按需取某天的渔场格点；未启用服务器、当日无数据（404）或取数失败时返回 false

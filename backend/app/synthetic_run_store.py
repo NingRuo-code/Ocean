@@ -13,6 +13,11 @@ from uuid import uuid4
 from .analysis_support import content_id, decode_controlled_json
 from .monthly_distance_reference import DISTANCE_EXECUTION_TIMEOUT_SECONDS
 from .monthly_models import MonthlyDistanceRequest, MonthlyRequest
+from .owner_environment_catalog import CatalogRequest
+from .owner_front_tracking import TrackingRequest
+from .owner_prediction import PredictionRequest
+from .prediction_issuance import BatchRequest, IssuanceRequest
+from .prediction_readiness import ReviewRequest
 from .sqlite_store_initialization import initialize_sqlite_store
 
 APPLICATION_ID = 0x4F52554E
@@ -22,6 +27,12 @@ MAX_DB_BYTES = 64 * 1024 * 1024
 DISTANCE_WRITE_TIMEOUT_SECONDS = DISTANCE_EXECUTION_TIMEOUT_SECONDS + 7
 LEGACY_RUN = "ocean-owner-synthetic-run/v1"
 DISTANCE_RUN = "ocean-owner-qualified-distance-run/v1"
+TRACKING_RUN = "ocean-owner-front-tracking-run/v1"
+CATALOG_RUN = "ocean-owner-environment-catalog-run/v1"
+PREDICTION_RUN = "ocean-owner-activity-persistence-run/v1"
+REVIEW_RUN = "ocean-owner-backtest-admission/v1"
+BATCH_IMPORT = "ocean-owner-prediction-batch/v1"
+ISSUANCE_RUN = "ocean-owner-prediction-issuance/v1"
 DISTANCE_FAILURE_REASONS = ("execution_evidence_changed", "execution_timed_out")
 
 
@@ -30,11 +41,28 @@ class RunStoreError(Exception):
 
 
 class RunStore:
-    def __init__(self, path, *, qualified_distance=False):
+    initialization_sql = ("CREATE TABLE runs(id TEXT PRIMARY KEY, intent TEXT UNIQUE NOT NULL, "
+                          "fingerprint TEXT NOT NULL, payload TEXT NOT NULL)",)
+
+    def __init__(self, path, *, qualified_distance=False, tracking=False, environment_catalog=False, prediction=False,
+                 admission=False, batch_import=False, issuance=False, issuance_request_model=IssuanceRequest):
         self.path = Path(os.path.abspath(path)) if path is not None else None
+        self.issuance_request_model = issuance_request_model
         self.qualified_distance = qualified_distance
         self.schema = DISTANCE_RUN if qualified_distance else LEGACY_RUN
         self.application_id = DISTANCE_APPLICATION_ID if qualified_distance else APPLICATION_ID
+        if tracking:
+            self.schema, self.application_id = TRACKING_RUN, 0x4F54524B
+        if environment_catalog:
+            self.schema, self.application_id = CATALOG_RUN, 0x4F454341
+        if prediction:
+            self.schema, self.application_id = PREDICTION_RUN, 0x4F505244
+        if admission:
+            self.schema, self.application_id = REVIEW_RUN, 0x4F41444D
+        if batch_import:
+            self.schema, self.application_id = BATCH_IMPORT, 0x4F504249
+        if issuance:
+            self.schema, self.application_id = ISSUANCE_RUN, 0x4F504953
 
     def _checked_store_exists(self):
         for path in (*reversed(self.path.parents), self.path):
@@ -64,17 +92,14 @@ class RunStore:
                     application_id=self.application_id,
                     schema_version=1,
                     prefix=".ocean-run-",
-                    statements=(
-                        ("CREATE TABLE runs(id TEXT PRIMARY KEY, intent TEXT UNIQUE NOT NULL, "
-                         "fingerprint TEXT NOT NULL, payload TEXT NOT NULL)"),
-                    ),
+                    statements=self.initialization_sql,
                 )
                 if not self._checked_store_exists():
                     raise RunStoreError("unavailable")
             target = self.path.as_uri() + ("?mode=rw" if write else "?mode=ro")
             # An identical distance intent can wait for the first bounded
             # child and then replay its committed result. Legacy writers use a different database.
-            timeout = DISTANCE_WRITE_TIMEOUT_SECONDS if write and self.qualified_distance else 1
+            timeout = DISTANCE_WRITE_TIMEOUT_SECONDS if write and self.schema in {DISTANCE_RUN, TRACKING_RUN, CATALOG_RUN} else 1
             with closing(sqlite3.connect(target, uri=True, timeout=timeout, isolation_level=None)) as db:
                 if write:
                     db.execute("BEGIN IMMEDIATE")
@@ -113,8 +138,13 @@ class RunStore:
         if schema != self.schema:
             raise RunStoreError("unavailable")
         distance = schema == DISTANCE_RUN
-        model = MonthlyDistanceRequest if distance else MonthlyRequest
-        request = model.model_validate(value["request"]).model_dump()
+        model = {
+            DISTANCE_RUN: MonthlyDistanceRequest, LEGACY_RUN: MonthlyRequest,
+            TRACKING_RUN: TrackingRequest, CATALOG_RUN: CatalogRequest, PREDICTION_RUN: PredictionRequest,
+            REVIEW_RUN: ReviewRequest,
+            BATCH_IMPORT: BatchRequest, ISSUANCE_RUN: self.issuance_request_model,
+        }[schema]
+        request = model.model_validate(value["request"]).model_dump(mode="json")
         if (content_id({"intent_id": value["intent_id"], "input_sha256": value["input_sha256"], "request": request}) != row[2]
                 or value["state_history"] != ["accepted", value["state"]]
                 or value["owner_scope"] != "single_configured_owner"):
@@ -137,15 +167,51 @@ class RunStore:
                         or result["qualification"] != value["qualification"]
                         or result["versions"]["input"] != value["input_sha256"]):
                     raise RunStoreError("unavailable")
+            elif schema == CATALOG_RUN:
+                catalog = result["catalog"]
+                if (catalog["input_id"] != value["input_sha256"] or catalog["input_id"] != request["input_version"]
+                        or any(catalog[key] != request[key] for key in ("policy_id", "method_version", "library_id"))):
+                    raise RunStoreError("unavailable")
+            elif schema == TRACKING_RUN:
+                if (result["kind"] != request["purpose"] or result["evidence_kind"] != "registered_exploratory_front"
+                        or result["input_sha256"] != request["input_version"] or result["input_sha256"] != value["input_sha256"]
+                        or content_id(result["source"]) != request["input_version"] or result["source"]["license"] != "CC BY 4.0"
+                        or result["source"]["evidence_kind"] != "public_archive_exploration"
+                        or result["algorithm_version"] != request["method_version"] or not isinstance(result["tracking"]["steps"], list)):
+                    raise RunStoreError("unavailable")
+            elif schema == REVIEW_RUN:
+                review = result["review"]
+                if (review["issue"] != request["issue"] or review["review_id"] != request["input_version"]
+                        or review["review_id"] != value["input_sha256"]
+                        or content_id({k: v for k, v in review.items() if k != "review_id"}) != review["review_id"]):
+                    raise RunStoreError("unavailable")
+            elif schema == BATCH_IMPORT:
+                if (result["batch"]["batch_sha256"] != value["input_sha256"]
+                        or result["batch"]["batch_id"] != request["batch_id"]):
+                    raise RunStoreError("unavailable")
+            elif schema == ISSUANCE_RUN:
+                prediction = result["prediction"]
+                if (result["prediction_sha256"] != content_id(prediction)
+                        or prediction["input_sha256"] != value["input_sha256"]
+                        or prediction["issue_date"] != request["issue_date"]
+                        or prediction["batch_id"] != request["batch_id"]
+                        or [day["lead_days"] for day in prediction["days"]] != [1, 2, 3]):
+                    raise RunStoreError("unavailable")
+            elif schema == PREDICTION_RUN:
+                if (result["kind"] != request["purpose"] or result["evidence_kind"] != "synthetic_example"
+                        or result["source"]["input_sha256"] != request["input_version"]
+                        or request["input_version"] != value["input_sha256"]
+                        or result["source"]["license"] != "CC0-1.0"
+                        or result["source"]["partition"] != "development_only"):
+                    raise RunStoreError("unavailable")
             elif (result["source"]["input_sha256"] != value["input_sha256"]
                     or result["evidence_kind"] != "synthetic_example"
                     or not result["source"]["license"].startswith("CC0-1.0")):
                 raise RunStoreError("unavailable")
         elif result is not None or value["error"] != {"code": "calculation_failed"}:
             raise RunStoreError("unavailable")
-        if "failure_reason" in value and (
-            not distance or value["state"] != "failed" or value["failure_reason"] not in DISTANCE_FAILURE_REASONS
-        ):
+        allowed_failures = DISTANCE_FAILURE_REASONS if distance else ("execution_evidence_changed",) if schema == TRACKING_RUN else ()
+        if "failure_reason" in value and (value["state"] != "failed" or value["failure_reason"] not in allowed_failures):
             raise RunStoreError("unavailable")
         if "cancelled" in value and (
             not distance or value["state"] != "failed" or value["cancelled"] is not True or "failure_reason" in value
@@ -227,7 +293,11 @@ class RunStore:
                 "submitted_at": started, "finished_at": datetime.now(UTC).isoformat(),
                 "result": result, "error": error, "owner_scope": "single_configured_owner",
                 "execution": "synchronous_atomic_terminal_record; no_queue_or_resume",
-                "source_state": "frozen_synthetic_input; current_source_not_rechecked_on_read",
+                "source_state": ("frozen_owner_issuance" if self.schema == ISSUANCE_RUN else
+                                 "immutable_owner_import" if self.schema == BATCH_IMPORT else
+                                 "saved_admission_review" if self.schema == REVIEW_RUN else
+                                 "frozen_registered_exploratory_front; current_source_not_rechecked_on_read"
+                                 if self.schema in {TRACKING_RUN, CATALOG_RUN} else "frozen_synthetic_input; current_source_not_rechecked_on_read"),
             }
             if qualification is not None:
                 value["qualification"] = qualification
@@ -240,6 +310,9 @@ class RunStore:
                     value["error"] = {"code": "calculation_failed"}
             if environment_id is not None:
                 value["execution_environment_id"] = environment_id
+            if self.schema == TRACKING_RUN and error == {"code":"execution_evidence_changed"}:
+                value["failure_reason"] = "execution_evidence_changed"
+                value["error"] = {"code":"calculation_failed"}
             if retry is not None:
                 value["retry"] = retry
             value["record_id"] = content_id(value)
@@ -255,6 +328,15 @@ class RunStore:
         with self.connection() as db:
             row = db.execute("SELECT id,intent,fingerprint,payload FROM runs WHERE id=?", (identity,)).fetchone() if db else None
             return self.checked(row)
+
+    def latest_completed(self):
+        with self.connection() as db:
+            if db is not None:
+                for row in db.execute("SELECT id,intent,fingerprint,payload FROM runs ORDER BY rowid DESC LIMIT 64"):
+                    record = self.checked(row)
+                    if record["state"] == "completed":
+                        return record
+        return None
 
     def read_intent(self, intent):
         with self.connection() as db:
