@@ -1,0 +1,21 @@
+<section class="view" data-view="region" hidden>
+  <h1 class="serif">区域预测</h1>
+  <form id="region-controls" class="row">
+    <label>日期 <select name="day" required></select></label>
+    <label>选区 <select name="area"><option value="comparison">对照圈</option><option value="main">主圈</option><option value="free">自由选点</option></select></label>
+    <label>半径 <select name="radius"><option>10</option><option>20</option><option>30</option><option selected>50</option><option>100</option></select> km</label>
+    <fieldset id="region-free" hidden><legend>查询中心</legend>
+      <label>东经 <input name="lon" type="number" min="118" max="149.9999" step="any" value="119.375" required></label>
+      <label>北纬 <input name="lat" type="number" min="18" max="44.9999" step="any" value="24.875" required></label>
+      <button class="btn">查询</button>
+    </fieldset>
+  </form>
+  <label>海图点击 <select id="region-action"><option value="center">选查询中心</option><option value="cell">查看海格</option></select></label>
+  <canvas id="region-map" aria-label="海图，蓝圈为查询范围，金框为推荐格。可在自由选点中输入坐标。"></canvas>
+  <div class="row"><strong id="region-result" role="status"></strong><button id="region-locate" class="btn" type="button" disabled>定位推荐点</button></div>
+  <div id="region-coordinates" class="row" hidden><output></output><button class="btn" type="button">复制格心坐标</button></div>
+  <p id="region-hours"></p>
+  <details class="card" id="region-detail"><summary>推荐依据与同格七天历史</summary><div></div></details>
+  <div id="region-inspect" class="card" aria-live="polite" hidden></div>
+  <p class="small">作业量来自 Global Fishing Watch，v3.0.0（CC BY-NC 4.0）。水温采用 NOAA GHRSST 夜间分析。原始锋线来自 Xing 等的逐日锋线位置资料（CC BY 4.0）。海岸线来自 Natural Earth。</p>
+</section>

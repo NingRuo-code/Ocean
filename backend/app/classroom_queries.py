@@ -15,7 +15,7 @@ def center(cell):
     return 118.125 + (cell % 128) / 4, 18.125 + (cell // 128) / 4
 
 
-def create_router(root: FilePath, manifest, release_id, read_effort):
+def create_router(root: FilePath, manifest, release_id, read_effort, *, cell_environment=None):
     router = APIRouter(prefix="/api/classroom/dates")
     catalog = manifest["desktop_demo"]["catalog"]
     files = manifest["files"]  # server startup verifies these against the actual bytes.
@@ -93,6 +93,10 @@ def create_router(root: FilePath, manifest, release_id, read_effort):
                        lat: float = Query(ge=-90, le=90), radius_km: float = Query(gt=0, allow_inf_nan=False)):
         result = identity(day, response)
         iso = result["day"]
+        if cell_environment is not None and (
+            not (118 <= lon < 150 and 18 <= lat < 45) or radius_km not in (10, 20, 30, 50, 100)
+        ):
+            raise HTTPException(422, "请选择当前研究海域与已开放半径")
         points, metadata = forecast(iso)
         observed = effort(iso, catalog["days"][iso]["products"]["effort"]["sha256"])[0]
         circle = (lon, lat)
@@ -111,7 +115,8 @@ def create_router(root: FilePath, manifest, release_id, read_effort):
                            "hours": p["hours"], "prob": p["prob"]}
             actual = observed.get(p["id"])
         known = [observed[p["id"]] for p in candidates if p["id"] in observed]
-        return {**result, **metadata, "center": {"lon": lon, "lat": lat}, "radius_km": radius_km,
+        public_metadata = {"cutoff": metadata["cutoff"]} if cell_environment else metadata
+        return {**result, **public_metadata, "center": {"lon": lon, "lat": lat}, "radius_km": radius_km,
                 "status": "ok" if best else "no_candidate", "recommendation": recommended,
                 "eligible_count": len(candidates), "observed_count": len(known), "observed_hours": actual,
                 "observed_rank": None if actual is None else 1 + sum(x > actual for x in known),
@@ -137,7 +142,8 @@ def create_router(root: FilePath, manifest, release_id, read_effort):
             ref = entry.get("forecast_inputs", {}).get(when, {})
             inputs.append(observe(when, ref.get("product_sha256"), cell, source))
         lon, lat = center(cell)
-        return {**result, **metadata, "cell": cell, "lon": lon, "lat": lat,
+        details = {"cutoff": metadata["cutoff"], "environment": cell_environment(iso, cell)} if cell_environment else metadata
+        return {**result, **details, "cell": cell, "lon": lon, "lat": lat,
                 "prediction": {"hours": predicted[0], "prob": predicted[1]} if predicted else None,
                 "observed_hours": measured.get(cell), "estimated_hours": estimate.get("hours"),
                 "estimate_method": estimate.get("method"), "history": history, "input_observations": inputs,

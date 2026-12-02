@@ -119,14 +119,14 @@ def main():
     p.add_argument("--max-downloads", type=int, default=12)
     args = p.parse_args()
     if (
-        args.first.year != 2024
-        or args.last.year != 2024
+        args.first.year != args.last.year
+        or not (args.first.year == 2024 or (args.first.year == 2023 and "gfw" not in args.sources))
         or args.first > args.last
         or args.max_downloads < 1
         or len(args.sources) != len(set(args.sources))
     ):
         p.error(
-            "choose a 2024 interval, distinct sources and a positive download count"
+            "choose a 2024 interval or 2023 front/SST interval, distinct sources and a positive download count"
         )
     with member_lock(args.state / "producer.lock"):
         process(args)
