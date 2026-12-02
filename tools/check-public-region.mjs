@@ -1,11 +1,12 @@
 import assert from "node:assert/strict";
-import {writeFile} from "node:fs/promises";
+import {readFile, writeFile} from "node:fs/promises";
 import {dirname, join} from "node:path";
 import {launchBrowser, waitFor} from "./lib/browser-driver.mjs";
 
-const [base, output, countString] = process.argv.slice(2);
+const [base, output, countString, privateSchoolReceipt] = process.argv.slice(2);
 const count = Number(countString);
-assert.ok([1,2,3].includes(count));
+assert.ok([1,2,3].includes(count) || (count===366 && privateSchoolReceipt));
+const school = privateSchoolReceipt ? JSON.parse(await readFile(privateSchoolReceipt,"utf8")).days : null;
 const browser = await launchBrowser(process.env.EDGE_PATH || "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe");
 const c = browser.cdp, checks = [];
 const el = name => "document.getElementById("+JSON.stringify("region-"+name)+")";
@@ -65,8 +66,21 @@ try {
         await writeFile(join(dirname(output),"region-desktop.png"),Buffer.from(screenshot.data,"base64"));
       }
     }
+    const annualDays = [];
+    if (school) {
+      for (const day of ["2024-01-01","2024-02-29","2024-06-30","2024-10-01","2024-12-31"]) {
+        const row=school[day], best=row.circles[0].recommendation;
+        await change("day",day);
+        await grid(best.cell);
+        await ready(el("detail")+".textContent.includes("+JSON.stringify(row.cutoff)+") && "+
+          el("detail")+".textContent.includes("+JSON.stringify(day)+")");
+        assert.match(await c.evaluate(el("hours")+".textContent"),new RegExp(best.forecast_hours.toFixed(2).replace(".","\\.")));
+        annualDays.push(day);
+      }
+      await change("day","2024-09-02");await grid(3331);
+    }
     assert.equal(await c.evaluate("document.documentElement.scrollWidth<=innerWidth"),true);
-    checks.push({width,height,days:count,comparison:3331,main:6168,free:3462,radius_candidates:[1,31],history:7,inspected:count===3?3460:null});
+    checks.push({width,height,days:count,comparison:3331,main:6168,free:3462,radius_candidates:[1,31],history:7,inspected:count>=3?3460:null,...(school?{annualDays}:{})});
   }
   await writeFile(output,JSON.stringify({utc:new Date().toISOString(),checks},null,2));
   console.log(checks);
