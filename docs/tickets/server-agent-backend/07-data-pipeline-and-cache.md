@@ -45,3 +45,8 @@ Make local and server data production share the same pipeline shape.
 - This ticket does not implement raw archive ingestion or new server-side source connectors; it documents the shared pipeline shape and reuses existing dry-run/process job entrypoints.
 - Cache pruning currently targets viewport JSON caches only. Raster/history/query cache eviction can be added after their growth is measured on the deployed server.
 - Server cache warming still needs to be run by an operator with server access after the pushed branch is synced.
+
+
+## 2026-12-02 集群原档与私有训练输入
+
+学校实读 2024 年 1,002/1,098 份原档、2023 年 36/1,095 份原档；第三份检查点已有两年合计 48 个区域作业量日产品。09-02 逐格比对 3,260 个实测格，含 1,257 个实测零，学校计算与本机摘要一致。 私有计算只读取已验原档，目标日有在场记录才计入评分。学校输出逐日保存来源及产品摘要。[验收回执](../../reports/desktop-demo-2026-12-08/school-compute-progress.json)

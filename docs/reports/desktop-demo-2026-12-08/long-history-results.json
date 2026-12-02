@@ -1,0 +1,85 @@
+{
+  "r4_sha256": "a9efce77af138ac32b064981d39e139f6369b4dc074c1c387039f2e386a61bff",
+  "sample_sha256": "1673b2e6641573d91552d3a381081abf2f2e3cc6fff88ed83fd6166b44f3162a",
+  "historical_source_days": 124,
+  "official": {
+    "scheduled": 60,
+    "paired": 50,
+    "status_counts": {
+      "paired": 50,
+      "a_top_cell_lacks_observation": 4,
+      "fewer_than_two_real_targets": 6
+    },
+    "frozen_pick_changed_on_common_set": 0,
+    "methods": {
+      "frozen": {
+        "mean_loss_hours": 362.479014,
+        "top_hit_rate": 0.18,
+        "mean_absolute_error_hours": 337.9860658097382
+      },
+      "recent": {
+        "mean_loss_hours": 372.995448,
+        "top_hit_rate": 0.18,
+        "mean_absolute_error_hours": 450.451772
+      },
+      "equal": {
+        "mean_loss_hours": 318.356428,
+        "top_hit_rate": 0.24,
+        "mean_absolute_error_hours": 488.2266666666667
+      },
+      "mean30": {
+        "mean_loss_hours": 205.815322,
+        "top_hit_rate": 0.3,
+        "mean_absolute_error_hours": 420.5110595570371,
+        "paired_using_window": 50
+      },
+      "mean90": {
+        "mean_loss_hours": 360.764776,
+        "top_hit_rate": 0.18,
+        "mean_absolute_error_hours": 281.96393777648444,
+        "paired_using_window": 50
+      }
+    }
+  },
+  "study": {
+    "scheduled": 1080,
+    "paired": 582,
+    "status_counts": {
+      "paired": 582,
+      "fewer_than_two_real_targets": 388,
+      "a_top_cell_lacks_observation": 110
+    },
+    "frozen_pick_changed_on_common_set": 0,
+    "methods": {
+      "frozen": {
+        "mean_loss_hours": 184.14321907216495,
+        "top_hit_rate": 0.3316151202749141,
+        "mean_absolute_error_hours": 146.2038798504328
+      },
+      "recent": {
+        "mean_loss_hours": 169.79845927835052,
+        "top_hit_rate": 0.33676975945017185,
+        "mean_absolute_error_hours": 229.4547176975945
+      },
+      "equal": {
+        "mean_loss_hours": 172.38541254295532,
+        "top_hit_rate": 0.3470790378006873,
+        "mean_absolute_error_hours": 195.01201254295532
+      },
+      "mean30": {
+        "mean_loss_hours": 182.433376975945,
+        "top_hit_rate": 0.3711340206185567,
+        "mean_absolute_error_hours": 158.881805047763,
+        "paired_using_window": 580
+      },
+      "mean90": {
+        "mean_loss_hours": 211.86184020618558,
+        "top_hit_rate": 0.36254295532646047,
+        "mean_absolute_error_hours": 149.037662775554,
+        "paired_using_window": 580
+      }
+    }
+  },
+  "circle-days_sha256": "d156f9ecbbac95e0ce98939574ec63c910fd1555d0576693735d956078271a31",
+  "source-pins_sha256": "f088e0fbaafc350713a9b980da34f39be5e090661613f5574dfca37eb2572700"
+}

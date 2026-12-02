@@ -1,0 +1,211 @@
+{
+  "scope": "published archive inventory only",
+  "gfw_record": "https://zenodo.org/api/records/14982712",
+  "front_record": "https://zenodo.org/records/20356239",
+  "front_directory_sha256": "889b093839ebdee3a12294af2e95ab7bf374c31e6b12a8ba21688646d92eb89d",
+  "years": {
+    "2012": {
+      "calendar_days": 366,
+      "gfw": {
+        "filename": "fleet-daily-csvs-100-v3-2012.zip",
+        "bytes": 112521310,
+        "checksum": "md5:623e8f35cfae5b79201941079f7eb369"
+      },
+      "front": {
+        "listed_days": 366
+      },
+      "noaa_night": {
+        "url": "https://coastwatch.noaa.gov/data/pub0012/coastwatch/sst_blended/sst5km/night/ghrsst_ospo/2012/",
+        "status": "directory_unavailable",
+        "http": 404
+      }
+    },
+    "2013": {
+      "calendar_days": 365,
+      "gfw": {
+        "filename": "fleet-daily-csvs-100-v3-2013.zip",
+        "bytes": 389485603,
+        "checksum": "md5:1b38df9465727636e170074855d053ce"
+      },
+      "front": {
+        "listed_days": 365
+      },
+      "noaa_night": {
+        "url": "https://coastwatch.noaa.gov/data/pub0012/coastwatch/sst_blended/sst5km/night/ghrsst_ospo/2013/",
+        "status": "directory_unavailable",
+        "http": 404
+      }
+    },
+    "2014": {
+      "calendar_days": 365,
+      "gfw": {
+        "filename": "fleet-daily-csvs-100-v3-2014.zip",
+        "bytes": 477653260,
+        "checksum": "md5:eb8930eee742f3ca8c5a910ed87e34c9"
+      },
+      "front": {
+        "listed_days": 365
+      },
+      "noaa_night": {
+        "url": "https://coastwatch.noaa.gov/data/pub0012/coastwatch/sst_blended/sst5km/night/ghrsst_ospo/2014/",
+        "status": "listed",
+        "daily_names_in_current_product": 206,
+        "first": "2014-06-02",
+        "last": "2014-12-31",
+        "names_sha256": "b0c23c159926a7ec675e025f40397988c16de7fad78fa1d2d8f1b922344db5d3"
+      }
+    },
+    "2015": {
+      "calendar_days": 365,
+      "gfw": {
+        "filename": "fleet-daily-csvs-100-v3-2015.zip",
+        "bytes": 585338100,
+        "checksum": "md5:d546cf28355a02352df009376fcc216d"
+      },
+      "front": {
+        "listed_days": 365
+      },
+      "noaa_night": {
+        "url": "https://coastwatch.noaa.gov/data/pub0012/coastwatch/sst_blended/sst5km/night/ghrsst_ospo/2015/",
+        "status": "listed",
+        "daily_names_in_current_product": 359,
+        "first": "2015-01-01",
+        "last": "2015-12-31",
+        "names_sha256": "7f3b56587c7eb6c2b0ee29da4bd15bebc2d3403229b433fcd10804900631c957"
+      }
+    },
+    "2016": {
+      "calendar_days": 366,
+      "gfw": {
+        "filename": "fleet-daily-csvs-100-v3-2016.zip",
+        "bytes": 807072405,
+        "checksum": "md5:c06de397e3e075fd94eae5a90e144e15"
+      },
+      "front": {
+        "listed_days": 366
+      },
+      "noaa_night": {
+        "url": "https://coastwatch.noaa.gov/data/pub0012/coastwatch/sst_blended/sst5km/night/ghrsst_ospo/2016/",
+        "status": "listed",
+        "daily_names_in_current_product": 360,
+        "first": "2016-01-01",
+        "last": "2016-12-31",
+        "names_sha256": "ca7f3681cacdf69337bb6e95aeee79eac5ecf8b07c073a435471c1dc39e109b4"
+      }
+    },
+    "2017": {
+      "calendar_days": 365,
+      "gfw": {
+        "filename": "fleet-daily-csvs-100-v3-2017.zip",
+        "bytes": 1186047346,
+        "checksum": "md5:ff164d5f59ac31c4a8d4132b45dfac88"
+      },
+      "front": {
+        "listed_days": 365
+      },
+      "noaa_night": {
+        "url": "https://coastwatch.noaa.gov/data/pub0012/coastwatch/sst_blended/sst5km/night/ghrsst_ospo/2017/",
+        "status": "listed",
+        "daily_names_in_current_product": 364,
+        "first": "2017-01-01",
+        "last": "2017-12-31",
+        "names_sha256": "075e1fade382eb99b4cc75766f5b5a4e901362991a6e6534f87553d88fea5006"
+      }
+    },
+    "2018": {
+      "calendar_days": 365,
+      "gfw": {
+        "filename": "fleet-daily-csvs-100-v3-2018.zip",
+        "bytes": 1473240468,
+        "checksum": "md5:c81b213da78fdeb26ab75223b1e08a56"
+      },
+      "front": {
+        "listed_days": 365
+      },
+      "noaa_night": {
+        "url": "https://coastwatch.noaa.gov/data/pub0012/coastwatch/sst_blended/sst5km/night/ghrsst_ospo/2018/",
+        "status": "listed",
+        "daily_names_in_current_product": 361,
+        "first": "2018-01-01",
+        "last": "2018-12-31",
+        "names_sha256": "3057a4016c9ce71754ddc0ab0d9fb8dec1732789321770364cbbb7239d556d7f"
+      }
+    },
+    "2019": {
+      "calendar_days": 365,
+      "gfw": {
+        "filename": "fleet-daily-csvs-100-v3-2019.zip",
+        "bytes": 1641197196,
+        "checksum": "md5:c5c42b6e954ab27add6dddf876e73bfb"
+      },
+      "front": {
+        "listed_days": 365
+      },
+      "noaa_night": {
+        "url": "https://coastwatch.noaa.gov/data/pub0012/coastwatch/sst_blended/sst5km/night/ghrsst_ospo/2019/",
+        "status": "listed",
+        "daily_names_in_current_product": 364,
+        "first": "2019-01-01",
+        "last": "2019-12-31",
+        "names_sha256": "836bbcb509a3389018532a4b231cf80ad649a9f590868fe606d473c9d03d0ba8"
+      }
+    },
+    "2020": {
+      "calendar_days": 366,
+      "gfw": {
+        "filename": "fleet-daily-csvs-100-v3-2020.zip",
+        "bytes": 1820455365,
+        "checksum": "md5:311b093b2abae011ad68c6d77fffd82e"
+      },
+      "front": {
+        "listed_days": 366
+      },
+      "noaa_night": {
+        "url": "https://coastwatch.noaa.gov/data/pub0012/coastwatch/sst_blended/sst5km/night/ghrsst_ospo/2020/",
+        "status": "listed",
+        "daily_names_in_current_product": 366,
+        "first": "2020-01-01",
+        "last": "2020-12-31",
+        "names_sha256": "597d90c7694caa4329416af6127eb34e095fca4e58c587221abbb9b17c4d220a"
+      }
+    },
+    "2021": {
+      "calendar_days": 365,
+      "gfw": {
+        "filename": "fleet-daily-csvs-100-v3-2021.zip",
+        "bytes": 2064393433,
+        "checksum": "md5:53227a541f8d5f51de1c60cdc7726b7b"
+      },
+      "front": {
+        "listed_days": 365
+      },
+      "noaa_night": {
+        "url": "https://coastwatch.noaa.gov/data/pub0012/coastwatch/sst_blended/sst5km/night/ghrsst_ospo/2021/",
+        "status": "listed",
+        "daily_names_in_current_product": 364,
+        "first": "2021-01-01",
+        "last": "2021-12-31",
+        "names_sha256": "52f96dea7b381363105e82ea70168c0bb2bf5bb9162dabd57b28e601924fd647"
+      }
+    },
+    "2022": {
+      "calendar_days": 365,
+      "gfw": {
+        "filename": "fleet-daily-csvs-100-v3-2022.zip",
+        "bytes": 2446659534,
+        "checksum": "md5:ed3695b3074e61f30ee812e642ef6cc9"
+      },
+      "front": {
+        "listed_days": 365
+      },
+      "noaa_night": {
+        "url": "https://coastwatch.noaa.gov/data/pub0012/coastwatch/sst_blended/sst5km/night/ghrsst_ospo/2022/",
+        "status": "listed",
+        "daily_names_in_current_product": 365,
+        "first": "2022-01-01",
+        "last": "2022-12-31",
+        "names_sha256": "85d9683ce252e63ca48f12228ec91e199018eb7b8f600763b6d9ec603dab3d23"
+      }
+    }
+  }
+}
