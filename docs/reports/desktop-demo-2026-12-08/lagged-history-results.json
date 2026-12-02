@@ -1,0 +1,117 @@
+{
+  "scope": "historical development; unweighted per circle-day",
+  "r4_sha256": "a9efce77af138ac32b064981d39e139f6369b4dc074c1c387039f2e386a61bff",
+  "study_sample_sha256": "1673b2e6641573d91552d3a381081abf2f2e3cc6fff88ed83fd6166b44f3162a",
+  "selected": "w211",
+  "weights": [
+    2,
+    1,
+    1
+  ],
+  "training_official": {
+    "scheduled": 62,
+    "paired": 53,
+    "status_counts": {
+      "paired": 53,
+      "fewer_than_two_real_targets": 9
+    },
+    "frozen_pick_changed_on_common_set": 0,
+    "methods": {
+      "frozen": {
+        "mean_loss_hours": 2.6734094339622647,
+        "top_hit_rate": 0.8113207547169812,
+        "mean_absolute_error_hours": 675.490666975302
+      },
+      "recent": {
+        "mean_loss_hours": 29.677622641509434,
+        "top_hit_rate": 0.7924528301886793,
+        "mean_absolute_error_hours": 300.10598301886796
+      },
+      "equal": {
+        "mean_loss_hours": 2.6734094339622647,
+        "top_hit_rate": 0.8113207547169812,
+        "mean_absolute_error_hours": 316.3113704402516
+      },
+      "w321": {
+        "mean_loss_hours": 3.761737735849057,
+        "top_hit_rate": 0.7924528301886793,
+        "mean_absolute_error_hours": 309.55372119496855
+      },
+      "w421": {
+        "mean_loss_hours": 3.761737735849057,
+        "top_hit_rate": 0.7924528301886793,
+        "mean_absolute_error_hours": 306.6491926325247
+      },
+      "w211": {
+        "mean_loss_hours": 2.6734094339622647,
+        "top_hit_rate": 0.8113207547169812,
+        "mean_absolute_error_hours": 307.3407588050315
+      }
+    }
+  },
+  "evaluation_official": {
+    "scheduled": 122,
+    "paired": 111,
+    "status_counts": {
+      "paired": 111,
+      "fewer_than_two_real_targets": 7,
+      "a_top_cell_lacks_observation": 4
+    },
+    "frozen_pick_changed_on_common_set": 0,
+    "methods": {
+      "frozen": {
+        "mean_loss_hours": 364.86051981981984,
+        "top_hit_rate": 0.25225225225225223,
+        "mean_absolute_error_hours": 299.64164099698456
+      },
+      "recent": {
+        "mean_loss_hours": 386.4642261261261,
+        "top_hit_rate": 0.21621621621621623,
+        "mean_absolute_error_hours": 445.61457657657655
+      },
+      "equal": {
+        "mean_loss_hours": 358.4713315315315,
+        "top_hit_rate": 0.25225225225225223,
+        "mean_absolute_error_hours": 414.93460045045043
+      },
+      "w211": {
+        "mean_loss_hours": 371.0714045045045,
+        "top_hit_rate": 0.25225225225225223,
+        "mean_absolute_error_hours": 395.9865219219219
+      }
+    }
+  },
+  "evaluation_study": {
+    "scheduled": 1080,
+    "paired": 608,
+    "status_counts": {
+      "paired": 608,
+      "fewer_than_two_real_targets": 388,
+      "a_top_cell_lacks_observation": 84
+    },
+    "frozen_pick_changed_on_common_set": 0,
+    "methods": {
+      "frozen": {
+        "mean_loss_hours": 177.49171101973684,
+        "top_hit_rate": 0.3404605263157895,
+        "mean_absolute_error_hours": 142.9178017390684
+      },
+      "recent": {
+        "mean_loss_hours": 163.64720871710526,
+        "top_hit_rate": 0.34210526315789475,
+        "mean_absolute_error_hours": 225.42575723684212
+      },
+      "equal": {
+        "mean_loss_hours": 166.58257680921054,
+        "top_hit_rate": 0.34868421052631576,
+        "mean_absolute_error_hours": 192.05569103618421
+      },
+      "w211": {
+        "mean_loss_hours": 169.45964934210525,
+        "top_hit_rate": 0.3404605263157895,
+        "mean_absolute_error_hours": 193.2417438185307
+      }
+    }
+  },
+  "circle_days_sha256": "303f540838e2735f2b47b298ec6ab5ca00aff0ef7f84a51bf03154b7fa91119e"
+}
