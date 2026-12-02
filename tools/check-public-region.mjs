@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import {writeFile} from "node:fs/promises";
+import {dirname, join} from "node:path";
 import {launchBrowser, waitFor} from "./lib/browser-driver.mjs";
 
 const [base, output, countString] = process.argv.slice(2);
@@ -47,6 +48,10 @@ try {
       await c.evaluate("(()=>{const m="+el("map")+",r=m.getBoundingClientRect();m.dispatchEvent(new MouseEvent('click',{clientX:r.left+r.width/2,clientY:r.top+r.height/2}));})()");
       await ready(el("inspect")+".querySelectorAll('tr').length===7");
       assert.match(await c.evaluate(el("inspect")+".textContent"),/海格 3460/);
+      if(width===1440){
+        const screenshot=await c.send("Page.captureScreenshot",{format:"png",captureBeyondViewport:false});
+        await writeFile(join(dirname(output),"region-desktop.png"),Buffer.from(screenshot.data,"base64"));
+      }
     }
     assert.equal(await c.evaluate("document.documentElement.scrollWidth<=innerWidth"),true);
     checks.push({width,height,days:count,comparison:3331,main:6168,free:3462,radius_candidates:[1,31],history:7,inspected:count===3?3460:null});
