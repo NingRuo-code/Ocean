@@ -17,7 +17,7 @@
   const unitNames={reusable:'同版本复用',to_prepare:'待准备',blocked:'受限'};
   const taskNames={accepted:'已受理',processing:'处理中',validating:'校验中',registering:'登记中',ready:'已就绪',failed:'准备失败'};
   const taskErrors={processing_failed:'处理或校验失败',evidence_changed:'登记证据已变化',
-    worker_interrupted:'处理进程中断'};
+    worker_interrupted:'处理进程中断',artifact_capacity:'展示载荷超过当前存储额度，原有产物已保留。请先预览并清理合适的普通产物，再新建准备任务'};
   const canDescribe=(labels,value)=>typeof value==='string'&&Object.hasOwn(labels,value);
 
   function node(parent,tag,text){
@@ -102,7 +102,8 @@
       submit.disabled=refresh.disabled||!registry||!source.value;
       taskRead.disabled=refresh.disabled||!task;
       replay.disabled=taskRead.disabled;
-      if(execute)execute.disabled=refresh.disabled||Boolean(task&&(!task.finished||task.plan===execute.dataset.planId));
+      if(execute)execute.disabled=refresh.disabled||Boolean(task&&(!task.finished||
+        (task.plan===execute.dataset.planId&&execute.dataset.retryAfter!==task.id)));
     }
 
     function stop(message){
@@ -259,6 +260,8 @@
       if(data.can_execute){
         execute=node(result,'button','准备这一日锋面');
         execute.type='button';execute.id='ownerPreparationExecute';execute.dataset.planId=data.plan_id;
+        // A capacity failure can be retried with a fresh intent after explicitly previewing the same plan.
+        if(task?.failureReason==='artifact_capacity'&&task.plan===data.plan_id)execute.dataset.retryAfter=task.id;
         execute.onclick=()=>startPreparation(data.plan_id,expected);
         sync();
       }
@@ -283,11 +286,14 @@
           throw Error('contract');
       }else if(artifact!==null)throw Error('contract');
       if(value.state==='failed'?!canDescribe(taskErrors,value.error):value.error!==null)throw Error('contract');
+      const detail=value.failure_reason??value.error;
+      if(detail&&!canDescribe(taskErrors,detail))throw Error('contract');
       task.id=value.id;
       task.submission=null;
       replay.hidden=true;
       task.finished=['ready','failed'].includes(value.state);
-      taskMessage.textContent=taskNames[value.state]+(value.error?' · '+taskErrors[value.error]:'');
+      task.failureReason=value.state==='failed'?detail:null;
+      taskMessage.textContent=taskNames[value.state]+(detail?' · '+taskErrors[detail]:'');
       taskDetails.replaceChildren();
       taskDetails.dataset.state=value.state;
       node(taskDetails,'p',value.state_history.map(stage=>taskNames[stage]).join(' → '));

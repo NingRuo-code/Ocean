@@ -1,0 +1,40 @@
+{
+  "as_of": "2026-11-22",
+  "geometry": {"center": [124, 30], "radius_km": 20},
+  "sources": [
+    {
+      "name": "GFW 固定 v3.0.0 · 2025-03-11",
+      "scope": "覆盖 2012–2024。0.01° 日表按船旗和渔具汇总，只有日期、格坐标、分组、在场小时、表观捕捞小时和 MMSI 数共八列。",
+      "url": "https://zenodo.org/records/14982712"
+    },
+    {
+      "name": "GFW 的跨日归属说明",
+      "scope": "每日首个 AIS 位置可承接前日间隔。归档文件没有重分这些间隔所需的起止时刻。",
+      "url": "https://globalfishingwatch.org/faqs/why-do-some-mmsis-downloadable-fishing-effort-data-add-up-to-more-than-24-hours/"
+    },
+    {
+      "name": "GFW 监测 SQL · d084666",
+      "scope": "该查询以 DATE(timestamp) 汇总动态日表。固定 v3 CSV 的导出及跨午夜分摊仍缺版本对应关系。",
+      "url": "https://github.com/GlobalFishingWatch/data-testing/blob/d084666a64917c1bcf87f8ae0e8dfd4869e31ec5/monitoring/monitoring/snapshots/fishing_effort/snapshot_published_fishing_effort_v3_0_0_vs_v2_5_1.sql"
+    },
+    {
+      "name": "GFW 卫星接收质量研究 · 814305b",
+      "scope": "2017–2019 的月度、1° 接收质量估计；无法给出 2024 年 8 月 0.01° 原生格的有效时段。",
+      "url": "https://github.com/GlobalFishingWatch/AIS-disabling-high-seas/blob/814305b4b562de8f9f4b52a27a32baaae7fac20b/ais_disabling/config.py"
+    }
+  ],
+  "project_records_checked": [143, 144, 145, 181, 184, 190, 191, 193],
+  "prospective_design": {
+    "status": "local_design_only",
+    "registered_on": "2026-11-22",
+    "first_issue": "2027-01-11", "last_issue": "2027-01-17",
+    "cutoff_utc": "12:00:00", "leads_days": [1, 2, 3],
+    "first_lag_input": "2027-01-08", "last_lag_input": "2027-01-16",
+    "first_target": "2027-01-12", "last_target": "2027-01-20",
+    "development_cutoff_exclusive_utc": "2027-01-01T00:00:00Z",
+    "isolation": "同一固定圆只评估时间留出。训练和验证须在 2027-01-01 00:00 UTC 前结束并可用；1 月 1–7 日留空。季节常态只用冻结训练资料。按签发日成组核对共享航次、事件和对照；七天间隔不足以隔离的事件整组排除，无法核清则保留待验。",
+    "first_reveal": "在 1 月 8 日窗口开始前确认合法标签方案、独立保管、分区与最终固定方法。各日中午前保存当时可用的版本、预测及摘要；所有签发均完成，最后目标日结束且有合格标签后，才由保管人首次揭示，留存 UTC 时刻及版本。迟到的签发留空。",
+    "availability": "固定 GFW v3 只到 2024，需另有覆盖 2027 的活动、接收及环境产品。后发输入只能进入另记的事后回测。目前登记范围和流程，未放行实验。",
+    "targets_opened": false
+  }
+}

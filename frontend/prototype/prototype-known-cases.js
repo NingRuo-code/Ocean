@@ -1,7 +1,8 @@
 /* S01 only: explicit public exploration lookup and original A reading. */
 (function () {
   const pane=document.createElement("section");pane.id="knownCasesPane";pane.className="card";pane.dataset.state="idle";
-  pane.innerHTML='<h3>相似历史案例 <span class="tag">合成探索</span></h3><p id="caseConditions" class="result-brief"></p><p id="caseStale" class="result-stale" role="status"></p><button id="caseSearch">按已应用条件检索</button><p id="caseStatus" role="status">仅查明确允许的已知库。</p><p class="result-note">当前按同点、公里范围和月份检索；季节与环境相似性待接入。顺序不代表渔场优劣。</p><div id="caseCandidates" class="case-candidates"></div><button id="caseMore" hidden>查看原条件的更多案例</button><button id="caseReopen" disabled hidden aria-controls="evidencePanel" aria-expanded="false">重开已读案例证据</button><details class="case-scope"><summary>库范围与当前缺项</summary><p id="caseScope"></p><p>A月背景、B事件、环境候选和私人案例分开；当前只读合成A月背景。真实目录、响应与特征尚未接入，定位/短窗匹配待后续。没有资料不表示0响应；不能据此做独立验证。</p></details>';
+  pane.innerHTML='<h3>相似历史案例 <span class="tag">月背景合成探索</span></h3><p id="caseConditions" class="result-brief"></p><p id="caseStale" class="result-stale" role="status"></p><button id="caseSearch">按已应用条件检索</button><p id="caseStatus" role="status">仅查明确允许的已知库。</p><p class="result-note">合成月背景按同点、公里范围和月份检索，顺序不代表渔场优劣。下方登记环境目录可按季节筛选。</p><div id="caseCandidates" class="case-candidates"></div><button id="caseMore" hidden>查看原条件的更多案例</button><button id="caseReopen" disabled hidden aria-controls="evidencePanel" aria-expanded="false">重开已读案例证据</button><details class="case-scope"><summary>库范围与当前缺项</summary><p id="caseScope"></p><p>A月背景、B事件、环境候选和私人案例分开。此处只读合成A月背景。真实环境候选在下方独立读取。事件响应、环境特征比较和定位仍待接入。缺少响应资料时标为未知。</p></details>';
+  window.OceanEnvironmentCatalog?.publicPanel(pane,current);
   const evidence=document.createElement("section");evidence.id="caseEvidence";
   const {source,sameSource,json}=OceanPublicRead;
   const id=/^sha256:[0-9a-f]{64}$/,keys=["reference_date","longitude","latitude","radius_km","library_id","case_type"];
@@ -30,7 +31,8 @@
     $("caseStatus").textContent=(messages[error.message]||"读取失败，请重试。")+(record?" 以下保留原条件的旧检索。":"");
     pane.dataset.errorCode=/^http_\d+$/.test(error.message)||["offline","contract","source_changed"].includes(error.message)?error.message:"read_failed";
   }
-  function visible(){return !pane.hidden&&state.tab==="clim"&&!$("resultPanel").hidden;}
+  function visible(){return !pane.hidden && (Boolean(pane.closest("#caseArchive.embedded-module")) ||
+    (state.tab==="clim" && !$("resultPanel").hidden));}
   function stopped(){pane.dataset.state=record?"ready":"idle";$("caseStatus").textContent=record?"读取已停止；以下保留原条件的旧检索。":"读取已停止，可明确重新检索。";}
   function cancel(){generation++;controller?.abort();if(pane.dataset.state==="loading")stopped();}
   function publishable(active){

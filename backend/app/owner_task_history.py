@@ -9,8 +9,8 @@ from .analysis_support import content_id
 from .comparison_models import Identity
 from .monthly_models import ClosedModel
 
-OwnerPurpose = Literal["monthly_spatial_example", "monthly_distance_reference"]
-HistoryPurpose = Literal["monthly_spatial_example", "monthly_distance_reference", "archive_preparation"]
+OwnerPurpose = Literal["monthly_spatial_example", "monthly_distance_reference", "short_window_front_tracking", "known_activity_persistence"]
+HistoryPurpose = Literal["monthly_spatial_example", "monthly_distance_reference", "archive_preparation", "short_window_front_tracking", "known_activity_persistence"]
 HistoryStatus = Literal["completed", "failed", "cancelled", "interrupted"]
 
 
@@ -20,7 +20,7 @@ class OwnerHistoryQuery(ClosedModel):
     start_date: date | None = None
     end_date: date | None = None
     limit: Annotated[int, Field(ge=1, le=16)] = 8
-    offset: Annotated[int, Field(ge=0, le=192)] = 0
+    offset: Annotated[int, Field(ge=0, le=320)] = 0
     history_id: Identity | None = None
 
     @model_validator(mode="after")

@@ -19,7 +19,7 @@
       if(!states[layer?.state]||(layer.last_success_at!==null&&!timestamp(layer.last_success_at)))throw Error('invalid_layer');
     }
     if(value.release&&(!/^sha256:[a-f0-9]{64}$/.test(value.release.release_id)||
-       !/^[a-f0-9]{40}$/.test(value.release.source_commit)||value.release.profile!=='isolated-read-only/v1'))throw Error('invalid_release');
+       !/^[a-f0-9]{40}$/.test(value.release.source_commit)||!['isolated-read-only/v1','public-ocean-v2'].includes(value.release.profile)))throw Error('invalid_release');
     return value;
   }
   function textRow(label,text,target=rows){
@@ -34,6 +34,7 @@
   }
   function render(value,source){
     rows.replaceChildren();records.replaceChildren();saved=value;
+    const compact=document.documentElement.dataset.embedded==='status';
     const clockAge=(Date.now()-Date.parse(value.sampled_at))/1000;
     const age=Math.max(value.sample_age_seconds,clockAge);
     const stale=age>value.max_age_seconds||clockAge< -5;
@@ -50,16 +51,20 @@
         for(const [label,item] of [['锋面',layer.front],['海温',layer.sst]]){
           if(!Number.isInteger(item.registered_days)||item.registered_days<0||item.registered_days>3660||
              [item.start,item.end].some(d=>d!==null&&!/^\d{4}-\d{2}-\d{2}$/.test(d)))throw Error('invalid_registry');
-          text+='；'+label+' '+item.registered_days+'天 '+(item.start??'未知')+' 至 '+(item.end??'未知');
+          const range=item.registered_days+'天 '+(item.start??'未知')+' 至 '+(item.end??'未知');
+          if(compact)textRow(label+'归档',range,records);
+          else text+='；'+label+' '+range;
         }
-        text+='；历史归档，清单导出 '+(layer.generated_at??'未知')+'，更新频率未知，图层文件完整性未验证';
+        const note='历史归档，清单导出 '+(layer.generated_at??'未知')+'，更新频率未知，图层文件完整性未验证';
+        if(compact)textRow('清单范围',note,records);
+        else text+='；'+note;
       }
       if(key==='fishing_effort'&&layer.state==='registered')text+='；仅清单，文件与研究资格未核';
       textRow(name,text);
       if(layer.last_success_at)textRow(name+'最近成功',layer.last_success_at,records);
     }
-    textRow('访问路径','当前浏览器入口已收到响应；回环与代理需分别核实');
-    textRow('边界','清单登记与合成样例不代表真实活动数据或研究就绪；未触发分析。');
+    textRow('访问路径','当前浏览器入口已收到响应；回环与代理需分别核实',compact?records:rows);
+    textRow('边界','清单登记与合成样例不代表真实活动数据或研究就绪；未触发分析。',compact?records:rows);
     textRow('采样政策',value.policy_version+' · 最短30秒，90秒后陈旧',records);
     textRow('发布身份',value.release?value.release.release_id+' / '+value.release.source_commit:'未登记，不能推断生产版本',records);
     if(!stale)staleTimer=setTimeout(()=>{

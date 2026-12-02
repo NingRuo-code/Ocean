@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ocean · 渔场向导</title>
+<link rel="stylesheet" href="styles/ocean-shell.css">
+<link rel="stylesheet" href="styles/ocean-integration.css">
+<link rel="stylesheet" href="styles/regional-forecast.css">
+</head>
+<body>
+<!-- 图标集：线性 24px，1.75 描边（shadcn / Lucide 风格） -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-waves" viewBox="0 0 24 24"><path d="M2 9c2 0 2-2 4-2s2 2 4 2 2-2 4-2 2 2 4 2 2-2 4-2M2 15c2 0 2-2 4-2s2 2 4 2 2-2 4-2 2 2 4 2 2-2 4-2"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5M10 21v-6h4v6"/></symbol>
+  <symbol id="i-map" viewBox="0 0 24 24"><path d="M9 4 3 6.5V20l6-2.5 6 2.5 6-2.5V4l-6 2.5L9 4zM9 4v13.5M15 6.5V20"/></symbol>
+  <symbol id="i-forecast" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/><circle cx="12" cy="15.5" r="2.5"/></symbol>
+  <symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7M3 4v5h5M12 7.5V12l3 2"/></symbol>
+  <symbol id="i-ai" viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 15l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"/></symbol>
+  <symbol id="i-evidence" viewBox="0 0 24 24"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h5M14 3l5 5v2M14 3v5h5"/><circle cx="16" cy="16" r="3"/><path d="M18.2 18.2 21 21"/></symbol>
+  <symbol id="i-archive" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v11a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8M10 12h4"/></symbol>
+  <symbol id="i-data" viewBox="0 0 24 24"><ellipse cx="12" cy="5.5" rx="7" ry="2.5"/><path d="M5 5.5v13c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5v-13M5 12c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5"/></symbol>
+  <symbol id="i-status" viewBox="0 0 24 24"><path d="M3 12h4l2.5-6 5 12 2.5-6H21"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></symbol>
+  <symbol id="i-panel" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></symbol>
+  <symbol id="i-open" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s7-6 7-11.5A7 7 0 0 0 5 9.5C5 15 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></symbol>
+  <symbol id="i-radius" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 12h9"/><circle cx="12" cy="12" r="1"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 3 2 8l10 5 10-5zM2 13l10 5 10-5"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+  <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+</svg>
+
+<div class="shell" id="shell" data-rail="closed">
+  <aside class="rail" id="rail" aria-label="功能">
+    <div class="logo" title="渔场向导"><svg class="i"><use href="#i-waves"/></svg></div>
+    <nav id="navTop">
+      <span class="rail-indicator" id="railIndicator" aria-hidden="true"></span>
+      <button class="ri" data-view="home" aria-label="概览"><svg class="i"><use href="#i-home"/></svg><span class="lbl">概览</span></button>
+      <button class="ri" data-view="map" aria-label="海图"><svg class="i"><use href="#i-map"/></svg><span class="lbl">海图</span></button>
+      <button class="ri" data-view="region" aria-label="区域预测"><svg class="i"><use href="#i-target"/></svg><span class="lbl">区域预测</span></button>
+      <button class="ri" data-view="forecast" aria-label="选区建议"><svg class="i"><use href="#i-forecast"/></svg><span class="lbl">选区建议</span></button>
+      <button class="ri" data-view="history" aria-label="历史"><svg class="i"><use href="#i-history"/></svg><span class="lbl">历史</span></button>
+      <button class="ri" data-view="ai" aria-label="AI 分析"><svg class="i"><use href="#i-ai"/></svg><span class="lbl">AI 分析</span></button>
+      <div class="sep"></div>
+      <button class="ri" data-view="evidence" aria-label="研究依据"><svg class="i"><use href="#i-evidence"/></svg><span class="lbl">研究依据</span></button>
+      <button class="ri" data-view="cases" aria-label="案例与任务"><svg class="i"><use href="#i-archive"/></svg><span class="lbl">案例与任务</span></button>
+      <button class="ri" data-view="data" aria-label="数据说明"><svg class="i"><use href="#i-data"/></svg><span class="lbl">数据说明</span></button>
+      <button class="ri" data-view="status" aria-label="服务状态"><svg class="i"><use href="#i-status"/></svg><span class="lbl">服务状态</span></button>
+    </nav>
+    <button class="ri" id="moreBtn" aria-label="更多功能"><svg class="i"><use href="#i-panel"/></svg><span>更多</span></button><div class="grow"></div>
+    <button class="ri" id="themeBtn" aria-label="切换浅色"><svg class="i"><use href="#i-sun" id="themeIcon"/></svg><span class="lbl" id="themeLbl">浅色</span></button>
+    <button class="ri" data-view="user" aria-label="本人"><svg class="i"><use href="#i-user"/></svg><span class="lbl">本人</span></button>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <button class="icon-btn" id="railToggle" aria-label="展开侧栏" aria-expanded="false"><svg class="i"><use href="#i-panel"/></svg></button>
+      <div class="crumb">渔场向导 <span id="crumbView">/ 概览</span></div>
+      <div class="ctx" aria-label="当前范围">
+        <span class="chip"><svg class="i"><use href="#i-pin"/></svg><span id="ctxArea"></span></span>
+        <span class="chip"><svg class="i"><use href="#i-radius"/></svg><span id="ctxRadius"></span></span>
+        <span class="chip"><svg class="i"><use href="#i-cal"/></svg><input aria-label="当前日期" type="date" id="ctxDate"></span>
+      </div>
+    </header>
+
+    <div class="scroll" id="scroll">
+      <!-- ========== 概览（对应参考图首页） ========== -->
+      <section class="view" data-view="home">
+        <div class="hero-grid">
+          <div class="hero">
+            <h1 class="hero serif" id="heroTitle"><span class="hl">捕捞作业</span><br><span class="hl">海域推荐</span></h1>
+            <div class="row hero-actions">
+              <button class="btn primary" data-go="region"><svg class="i"><use href="#i-target"/></svg>查看区域预测</button>
+              <button class="btn" data-go="map">打开海图</button>
+            </div>
+          </div>
+          <div class="card area-card">
+            <div class="top">
+              <div class="thumb"><svg viewBox="0 0 64 64" width="64" height="64" aria-hidden="true"><defs><radialGradient id="tg" cx="70%" cy="70%" r="80%"><stop offset="0" stop-color="#eb7958"/><stop offset=".45" stop-color="#744992"/><stop offset="1" stop-color="#2c3395"/></radialGradient></defs><rect width="64" height="64" fill="#15191b"/><rect width="64" height="64" fill="url(#tg)" opacity=".5"/><path d="M0 8 L14 10 L10 24 L16 34 L8 46 L12 64 L0 64Z" fill="#0e0f0a" stroke="#383b30"/><circle cx="34" cy="33" r="9" fill="none" stroke="#5db8a6" stroke-width="2"/><circle cx="34" cy="33" r="2" fill="#5db8a6"/></svg></div>
+              <div class="name"><span id="areaName"></span><small id="areaSummary"></small></div>
+            </div>
+            <div class="bottom" data-legacy-home>
+              <b>提前一天给一句结论。</b>
+              <span>只用签发截止前已经发布的资料。</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid3" style="margin-top:22px">
+          <button class="card feature" data-go="map"><span class="ico"><svg class="i"><use href="#i-layers"/></svg></span><h3>海图</h3><p>锋面、水温和捕捞活动叠在同一张图上，缺测的地方画斜线，不当成零。</p></button>
+          <button class="card feature" data-go="forecast"><span class="ico"><svg class="i"><use href="#i-forecast"/></svg></span><h3>选区建议</h3><p>查看所选日期和海域的推荐格。</p></button>
+          <button class="card feature" data-go="evidence"><span class="ico"><svg class="i"><use href="#i-evidence"/></svg></span><h3>研究依据</h3><p>查看当前格的预测依据与当天作业记录。</p></button>
+        </div>
+
+        <div class="card week" data-legacy-home>
+          <h3 id="homeWeekTitle">本周回放</h3>
+          <div class="day-grid" id="homeDays"></div>
+        </div>
+
+        <div class="foot" data-legacy-home><span>历史资料回放</span><span id="homeFootNote"></span></div>
+      </section>
+
+      <!-- ========== 海图 ========== -->
+      <section class="view wide" data-view="map" hidden>
+        <div class="archive-picker">
+          <label for="hotspotDates">历史捕捞活动热点</label>
+          <select id="hotspotDates"><option value="">选择归档日期</option></select>
+          <span id="hotspotStatus" role="status"></span>
+          <button class="btn" id="hotspotRetry" hidden>重新读取</button>
+          <div id="hotspotLegend" hidden><i aria-hidden="true"></i> 0 → 1 · GFW 表观捕捞活动出现分数 · 展示阈值 0.24
+            <small>训练与评价 0.25°，显示 0.05°。未提供有效观测掩膜，低分格的实际活动未知。点击海图可查格心与分数。</small>
+          </div>
+        </div>
+        <span id="mapDockAnchor" hidden></span><div class="map-wrap" id="mapWrap">
+          <iframe id="mapFrame" title="交互海图"></iframe>
+          <div class="map-tools"><button class="btn" id="layersToggle" aria-controls="shellLayers">图层</button><button class="btn" id="scopeToggle">更换海域</button></div>
+          <div id="shellLayers" class="float layers" aria-label="图层">
+            <h3>图层</h3>
+            <button class="sw" data-layer="sst" aria-pressed="true"><i style="background:linear-gradient(90deg,#042333,#744992,#eb7958,#e8fa5b)"></i>水温<span class="tg"></span></button>
+            <button class="sw" data-layer="fronts" aria-pressed="true"><i style="background:#faf9f5;height:2px"></i>锋面<span class="tg"></span></button>
+            <button class="sw" data-layer="acts" aria-pressed="true"><i style="background:#bbbbdb;width:8px;height:8px;border-radius:50%;margin:0 3px"></i>捕捞活动<span class="tg"></span></button>
+            <button class="sw" data-layer="nodata" aria-pressed="true"><i style="background:repeating-linear-gradient(45deg,#cfd6dc 0 1.5px,transparent 1.5px 4px);border:1px solid #8c959c"></i>无观测<span class="tg"></span></button>
+            <div class="intensity">
+              <span class="small">水温强度</span>
+              <span class="seg" role="group" aria-label="水温强度">
+                <button data-alpha=".3" aria-pressed="false">弱</button>
+                <button data-alpha=".48" aria-pressed="true">中</button>
+                <button data-alpha=".66" aria-pressed="false">强</button>
+              </span>
+            </div>
+          </div>
+          <div class="float legend-card" aria-label="水温图例">
+            <span class="small">海表水温</span>
+            <div class="ramp"><i></i></div>
+            <div class="ends"><span>冷</span><span>暖</span></div>
+            <span class="small" style="display:block;margin-top:8px">捕捞活动（小时）</span>
+            <div class="ramp act"><i></i></div>
+            <div class="ends"><span>少</span><span>多</span></div>
+            <span class="small" style="display:block;margin-top:6px">色表：NCL cmocean_thermal、MPL_Purples</span>
+          </div>
+
+          <span id="mapMonthlyLegend" class="float" style="left:12px;bottom:12px" hidden></span>
+          <div class="float map-ctrl"><button aria-label="放大"><svg class="i"><use href="#i-plus"/></svg></button><button aria-label="缩小"><svg class="i"><use href="#i-minus"/></svg></button><button aria-label="回到选定海域" id="recenter"><svg class="i"><use href="#i-target"/></svg></button></div>
+          <div class="float map-day">
+            <span class="glyph lg" id="mapGlyph"></span>
+            <span><span class="small" id="mapDayLabel"></span><br><span class="serif" id="mapVerdict"></span></span>
+            <button class="btn" data-go="forecast">看原因</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========== 选区建议（七日回放） ========== -->
+      <section class="view wide" data-view="region" hidden>
+        <div class="region-head"><h2 class="sec serif">区域预测</h2></div>
+        <div class="region-tools">
+          <label>日期 <select id="regionDay" aria-label="区域回放日期"></select></label>
+          <button class="btn" id="regionScope">选择海域</button>
+          <button class="btn" id="regionPickPoint" hidden>图上选点</button>
+          <details class="region-layers"><summary>预测图层</summary><div class="seg" role="group" aria-label="预测图层"><button id="regionBase" aria-pressed="true">只看推荐位置</button><button id="regionHours" aria-pressed="false">预计作业时间</button><button id="regionProb" aria-pressed="false">出现捕捞作业的概率</button></div></details>
+          <a class="btn" id="regionLink" href="#region">分享位置</a>
+          <span class="small" role="status" id="regionLinkStatus"></span>
+          <input id="regionLinkFallback" aria-label="当前视图链接" type="url" readonly hidden>
+        </div>
+        <div class="region-layout">
+          <div class="region-chart"><div id="regionMapDock"></div>
+            <canvas id="regionMap" aria-label="区域预测分布图，可点击选点，也可使用坐标与半径按钮选点"></canvas>
+            <div class="region-legend"><span id="regionScale"></span><button class="btn" id="regionZoom" aria-pressed="false">放大选区</button></div>
+          </div>
+          <div id="regionResultAnchor" hidden></div><div id="regionalResult" class="card region-results" aria-live="polite">
+            <p class="small" id="regionAt" hidden></p>
+            <div class="recommendation-row"><ol id="regionPicks"></ol><button type="button" class="btn" id="regionFocus" data-focus-cell hidden>定位推荐点</button></div><p class="small" id="regionStatus"></p>
+            <details id="regionAlternatives" hidden><summary>其他可选位置</summary><label id="rankTools" hidden>排列方式 <select id="rankOrder"><option value="hours">预计作业时间</option><option value="distance">距离优先</option></select></label><ol id="regionOtherPicks"></ol></details>
+            <div id="choiceForm" hidden><label>改选理由（可选）<input id="choiceReason" maxlength="1500"></label>
+            <button class="btn" id="choiceSave">保存我的方案</button></div>
+            <p id="choiceStatus" role="status"></p><a id="savedChoice" hidden>复开已保存方案</a>
+          </div>
+        </div>
+        <details class="region-source"><summary>预测说明</summary><span id="regionKind"></span><p id="regionCell"></p><p id="monthlySource" hidden>使用此前的捕捞记录估算各格所有船的总作业时间。</p><p id="legacySource">此回放使用当天锋面及此前的作业记录。</p><p>概率表示该海格当天出现捕捞作业的可能性。判断渔获或收益还需要渔获记录。</p><label>预测记录 <select id="regionMode"><option value="regional">历史回放</option><option value="monthly">逐日模拟</option></select></label> <a id="monthReport" href="monthly-report.html" hidden>查看八月统计</a><p>锋面：Xing 等（Zenodo 20356239，CC BY 4.0）。作业记录：Global Fishing Watch（Zenodo 14982712，v3.0.0，CC BY-NC 4.0）。</p></details>
+      </section>
+      <section class="view" data-view="forecast" hidden>
+        <article id="selectionAdvice" hidden>
+          <h2 class="sec serif">选区建议</h2>
+          <div class="row"><button class="btn" data-shift="-1" aria-label="上一天">‹</button><label>日期 <input type="date" id="adviceDate" min="2024-08-01" max="2024-09-30"></label><button class="btn" data-shift="1" aria-label="下一天">›</button><button class="btn" id="adviceScope">选择海域</button></div>
+          <p id="adviceScopeText" class="lead"></p><button class="btn" data-go="evidence">查看推荐依据</button>
+          <div class="card recommendation-row"><strong id="adviceGrid" aria-live="polite"></strong><a class="btn" id="adviceLocate" hidden>定位推荐点</a></div>
+        </article>
+        <div id="legacyAdvice">
+        <div class="row" style="justify-content:space-between;align-items:center">
+          <span class="seg" role="group" aria-label="资料">
+            <button id="modeReal" aria-pressed="true">真实资料</button>
+            <button id="modeDrill" aria-pressed="false">隔离演练</button>
+          </span>
+          <span class="badge" id="srcBadge">历史回放</span>
+        </div>
+        <div class="verdict-line serif" role="status" aria-live="polite" aria-atomic="true" id="verdictLine">
+          <span class="glyph lg" id="vGlyph" aria-hidden="true"></span><span id="vText"></span>
+        </div>
+        <p class="reason" id="vReason"></p>
+        <div class="days" id="days" role="radiogroup" aria-label="选择目标日"></div>
+        <p class="small" id="weekCaption"></p>
+        <button class="btn" id="retryAdvice" hidden>重新查询</button><div class="two">
+          <details class="card" id="adviceEvidence" open>
+            <summary>查看依据</summary>
+            <dl class="trace" id="trace"></dl>
+          </details>
+          <div class="card" id="frontCard">
+            <h3>事后锋面强度</h3>
+            <div class="metric" id="frontVal" style="margin-top:10px"></div>
+            <p class="small" id="frontNote" style="margin-top:6px"></p>
+          </div>
+        </div>
+        <button class="btn" data-go="region" style="margin-top:16px">查看区域预测</button>
+        <div id="adviceRegionDock"></div></div>
+      </section>
+
+      <!-- ========== 历史 ========== -->
+      <section class="view" data-view="history" hidden>
+        <article id="gridHistory" hidden>
+          <h2 class="sec serif">近七日作业量</h2>
+          <p id="historyContext" class="lead" aria-live="polite"></p>
+          <figure id="historyFigure" class="card" hidden><figcaption>记录作业量（船·小时）</figcaption>
+            <ol id="historyColumns"></ol>
+          </figure>
+          <nav class="module-links"><a class="btn" id="historyMap">返回海图</a><a id="historyFront" class="btn">锋面历史回放</a></nav>
+        </article><div id="frontHistory">
+        <h2 class="sec serif">这一周的锋面</h2>
+        <p class="lead">按所选海域和日期读取事后锋面强度。</p>
+        <div class="card" style="margin-top:22px">
+          <div class="bars" id="bars"></div>
+          <p class="small">单位 °C/100 km。缺测和不可读取的日期单独标注。</p>
+        </div></div>
+      </section>
+
+      <!-- ========== AI 分析 ========== -->
+      <section class="view workspace-view" data-view="ai" hidden>
+        <form id="selectionQuestion" hidden class="card"><label>询问当前选区或月报 <input id="selectionPrompt" required maxlength="1500"></label>
+        <label><input type="checkbox" id="includePlanReason">附上当前已保存方案的私人理由</label>
+        <button class="btn">提问</button><p role="status" id="selectionAnswer"></p><div id="selectionSources"></div><button type="button" class="btn" id="confirmDraft" hidden>确认并提交草稿</button></form>
+        <header class="workspace-head"><h2 class="sec serif">AI 分析</h2><span class="small">本地规则解读</span></header>
+        <article class="analysis-reading">
+          <p id="analysisContext" class="small"></p>
+          <h3 id="analysisVerdict" class="serif"></h3>
+          <p id="analysisReason"></p>
+          <div class="analysis-front"><span>事后锋面强度</span><strong id="analysisFront"></strong></div>
+          <details id="analysisSource"><summary>数据依据</summary><p id="analysisIdentity"></p></details>
+        </article>
+        <div class="module-links"><button class="btn" data-go="forecast">查看选区建议</button><button class="btn" data-go="map">打开海图</button></div>
+      </section>
+
+      <!-- ========== 研究依据 ========== -->
+      <section class="view" data-view="evidence" hidden>
+        <article id="selectionEvidence" hidden>
+          <h2 class="sec serif">推荐依据</h2><p class="lead" id="evidenceScope"></p>
+          <div id="evidenceReading" aria-live="polite"></div>
+          <a id="evidenceReturn" class="btn">返回海图</a>
+        </article><div id="legacyEvidence">
+        <h2 class="sec serif">一周计数</h2>
+        <p class="lead">签收线为 7 / 5 / 3：七天都要展示，至少五天给出提前一天的明确建议，其中至少三天能用真实作业日志核验。</p>
+        <div class="card" style="margin-top:22px">
+          <h3 id="tallyTitle"></h3>
+          <div class="tally" id="tally"></div>
+          <p class="small" id="tallyNote" style="margin-top:14px"></p>
+        </div>
+        <a class="btn" id="researchLink">打开当前条件的研究依据 ↗</a>
+        <details id="hotspotStudy" class="card" hidden>
+          <summary>历史活动热点 · 次日预测准入</summary>
+          <p>原模型需要目标日锋面及梯度、前一日锋面和全天努力量。签发截止为前一日 12:00 UTC，此时前一日尚未结束。</p>
+          <p>本机候选只检查截止前已发布的完整观测。当前缺少逐版发布凭据、覆盖掩膜和独立标签，次日热点指标待评估。</p>
+          <code>python tools/check_hotspot_inputs.py <span id="hotspotStudyDay"></span></code>
+        </details></div></section>
+
+      <!-- ========== 案例与任务 ========== -->
+      <section class="view workspace-view" data-view="cases" hidden>
+        <header class="workspace-head"><h2 class="sec serif">案例与任务</h2></header>
+        <details id="classDemos" class="card case-disclosure" hidden>
+          <summary>演示交互</summary>
+          <p class="small">2024-09-02 · 九月 B · 半径 50 公里</p>
+          <nav class="case-links" aria-label="选择演示海域">
+            <a class="card" href="september.html?experiment=B&amp;day=2024-09-02&amp;area=comparison&amp;revision=40c98d21347612c272b130a3122d88e2013d9b6f4118c6df132c7e213c048f8a#map"><strong>对照海域</strong><span>推荐格 3331</span><span aria-hidden="true">→</span></a>
+            <a class="card" href="september.html?experiment=B&amp;day=2024-09-02&amp;area=main&amp;revision=40c98d21347612c272b130a3122d88e2013d9b6f4118c6df132c7e213c048f8a#map"><strong>主海域</strong><span>推荐格 6168</span><span aria-hidden="true">→</span></a>
+          </nav>
+        </details>
+        <details class="card case-disclosure" id="caseTools" open><summary>计算与任务</summary>
+        <a class="btn" id="caseWorkbench" href="prototype-fishing.html#ownerRuns">任务工作台 ↗</a>
+        <section id="selectionJobs" hidden class="card"><h3>选区计算</h3>
+        <form id="jobSubmit"><label>日期或自然月 <input id="jobPeriod" required placeholder="2024-08"></label>
+        <label>计算模式 <select id="jobMode"><option value="archive-simulation">整月归档模拟</option><option value="prospective">严格次日签发</option></select></label>
+        <label>模型版本 <select id="jobModel"><option>ocean-lagged-activity-202408/v1</option></select></label>
+        <label><input type="checkbox" id="jobRecalculate">请求重新计算</label>
+        <button class="btn" id="jobSubmitButton">提交任务</button></form><p id="jobCoverage"></p><button class="btn" id="reloadJobs">刷新任务</button>
+        <p id="jobFeedback" role="status"></p><div id="jobList"></div></section>
+        </details>
+        <details class="card case-disclosure" id="caseArchive" open><summary>案例资料</summary><div class="module-host"></div></details>
+      </section>
+
+      <!-- ========== 数据说明 ========== -->
+      <section class="view" data-view="data" hidden>
+        <h2 class="sec serif">数据从哪里来</h2>
+        <div class="list source-list">
+          <details class="card source-row">
+            <summary class="li"><span class="t"><b>捕捞作业记录</b><span>用历史记录估算各格作业量，用当天记录核验推荐。</span></span></summary>
+            <div class="source-detail">
+              <p>Global Fishing Watch v3.0.0 的 AIS 表观捕捞活动。将 0.01° 日记录汇总到 0.25° 海格。<span id="effortDateScope"></span></p>
+              <p>单位为船·小时，即格内各船作业时长之和。有船在场且作业时长为零时显示 0；缺少记录的格留空。许可为 CC BY-NC 4.0。</p>
+              <div class="source-links"><a href="https://zenodo.org/records/14982712" target="_blank" rel="noopener noreferrer">GFW 数据与许可</a></div>
+            </div>
+          </details>
+          <details class="card source-row">
+            <summary class="li"><span class="t"><b>海表水温</b><span>回看当天海表温度的空间分布。</span></span></summary>
+            <div class="source-detail">
+              <p id="sstSource">2024 年 9 月 2 日演示采用 NOAA OSPO 的夜间海表水温分析。卫星观测融合为 0.05° 格网，水面温度从开尔文换算为摄氏度（°C）。</p>
+              <p id="sstBounds">演示图层覆盖东经 116°–128°、北纬 22°–34°，按 0.5 °C 分档着色。</p>
+              <div class="source-links"><a href="https://coastwatch.noaa.gov/cwn/products/noaa-geo-polar-blended-global-sea-surface-temperature-analysis-level-4.html" target="_blank" rel="noopener noreferrer">NOAA 产品说明</a> <a href="https://coastwatch.noaa.gov/data/pub0012/coastwatch/sst_blended/sst5km/night/ghrsst_ospo/2024/20240902000000-OSPO-L4_GHRSST-SSTfnd-Geo_Polar_Blended_Night-GLOB-v02.0-fv01.0.nc" target="_blank" rel="noopener noreferrer">9 月 2 日原始日档（NetCDF）</a></div>
+            </div>
+          </details>
+          <details class="card source-row">
+            <summary class="li"><span class="t"><b>锋线位置</b><span>查看当天海面温度锋线经过的位置。</span></span></summary>
+            <div class="source-detail">
+              <p id="frontSource">2024 年 9 月 2 日演示采用 Xing 等发布的锋线位置日档。图层以 0.05° 像元标出锋线，供事后查看当天海况。</p>
+              <p id="frontCount">对照海域 50 公里圈内有 10 个锋线像元，主海域有 4 个。这里统计落在圈内的像元数。许可为 CC BY 4.0。</p>
+              <div class="source-links"><a href="https://zenodo.org/records/20356239" target="_blank" rel="noopener noreferrer">锋线数据与许可</a></div>
+            </div>
+          </details>
+          <details class="card source-row">
+            <summary class="li"><span class="t"><b>底图</b><span>用海岸线、陆地和等深线辨认查询海域。</span></span></summary>
+            <div class="source-detail">
+              <p>Natural Earth 提供公有领域地理底图。东海详图采用 1∶1000 万比例尺，保留海岸线以及 200 米、1000 米等深线。</p>
+              <p>底图属于静态地理资料。缩小视野后，西太平洋和全球视图分别使用 1∶5000 万和 1∶1.1 亿底图。</p>
+              <div class="source-links"><a href="https://www.naturalearthdata.com/downloads/10m-physical-vectors/" target="_blank" rel="noopener noreferrer">Natural Earth 地理数据</a></div>
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <!-- ========== 服务状态 ========== -->
+      <section class="view workspace-view" data-view="status" hidden>
+        <section class="card" id="selectionStatusPanel" hidden><h3>选区服务</h3><p id="publishedStatus"></p><p id="computeStatus"></p><button class="btn" id="refreshSelectionStatus">刷新</button></section>
+        <header class="workspace-head"><h2 class="sec serif">服务状态</h2></header><div class="module-host"></div>
+      </section>
+
+      <!-- ========== 本人 ========== -->
+      <section class="view workspace-view" data-view="user" hidden>
+        <header class="workspace-head"><h2 class="sec serif">我的研究</h2><a id="personalServiceLink" class="btn" hidden>打开本机服务 ↗</a></header>
+        <section class="card" id="personalPlans" hidden><h3>我的选区方案</h3><a id="plansReturn" class="btn" hidden>返回海图</a>
+        <form id="memberLogin"><label>组员访问凭据 <input type="password" id="memberKey" autocomplete="off" required></label><button class="btn">登录</button></form>
+        <p id="memberStatus" role="status"></p><button id="memberLogout" class="btn" hidden>退出</button>
+        <ul id="planList"></ul><p id="lastRegion"></p></section>
+        <div class="module-host"></div>
+      </section>
+    </div>
+  </div>
+</div>
+<div class="tip" id="tip" role="tooltip"></div>
+
+<dialog id="scopeDialog"><form id="scopeForm"><h2>当前海域</h2><label>经度<input name="lon" type="number" required min="-180" max="180" step="any"></label><label>纬度<input name="lat" type="number" required min="-90" max="90" step="any"></label><label>作业半径<select name="radius"><option value="10">10 km</option><option value="20">20 km</option><option value="30">30 km</option><option value="50">50 km</option><option value="100">100 km</option></select></label><div class="row"><button class="btn primary">应用海域</button><button class="btn" type="button" data-dismiss>取消</button></div></form></dialog>
+<dialog id="moreDialog"><h2>更多功能</h2><nav id="extraNav"></nav><button class="btn" data-dismiss>关闭</button></dialog>
+<script src="vendor/motion-14.14.0.js"></script>
+<script src="ocean-advice-client.js"></script>
+<script src="chart-navigation.js"></script>
+<script src="regional-forecast.js"></script>
+<!-- monthly-member-module -->
+<script src="prototype-shell.js"></script>
+</body></html>

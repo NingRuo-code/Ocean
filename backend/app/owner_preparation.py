@@ -84,6 +84,10 @@ class OwnerResultReference(ClosedModel):
     retained: StrictBool
 
 
+class CleanupConfirmation(ClosedModel):
+    plan_id: Identity
+
+
 class ReusableUnit(ClosedModel):
     date: date
     region_id: RegistryId
@@ -363,7 +367,7 @@ class PreparationRoute(APIRoute):
 def create_owner_preparation_router(settings):
     router = APIRouter(prefix="/data/owner-preparation", route_class=PreparationRoute,
                        dependencies=[Depends(owner_requirement(settings))])
-    store = PreparationStore(settings.owner_preparation_store_path)
+    store = PreparationStore(settings.owner_preparation_store_path, payload_budget=settings.owner_preparation_payload_budget_bytes)
     analysis_paths = (settings.synthetic_run_store_path, settings.qualified_distance_run_store_path)
     if any(path is not None and store.path == Path(os.path.abspath(path)) for path in analysis_paths):
         store = PreparationStore(None)
@@ -498,7 +502,8 @@ def create_owner_preparation_router(settings):
         return build_preview(request, registry_snapshot())[0]
 
     def store_failure(exc):
-        status = {"not_found": 404, "intent_conflict": 409, "busy": 429, "capacity": 503}.get(str(exc), 503)
+        status = {"not_found": 404, "intent_conflict": 409, "protection_changed": 409,
+                  "busy": 429, "capacity": 503}.get(str(exc), 503)
         return HTTPException(status, "Private preparation task is unavailable",
                              headers={"Cache-Control": "no-store"})
 
@@ -606,6 +611,22 @@ def create_owner_preparation_router(settings):
             raise store_failure(exc) from None
         return {"schema_version": "ocean-owner-artifact-protection/v1", "task_id": task_id,
                 "artifact_id": artifact_id, **visible_protection(artifact_id, task_id=task_id)}
+
+    @router.get("/tasks/{task_id}/cleanup")
+    def preview_cleanup(task_id: IntentId, response: Response):
+        response.headers["Cache-Control"] = "no-store"
+        try:
+            return store.cleanup(task_id, settings.owner_preparation_cleanup_min_bytes)
+        except RunStoreError as exc:
+            raise store_failure(exc) from None
+
+    @router.post("/tasks/{task_id}/cleanup")
+    def confirm_cleanup(task_id: IntentId, body: CleanupConfirmation, response: Response):
+        response.headers["Cache-Control"] = "no-store"
+        try:
+            return store.cleanup(task_id, settings.owner_preparation_cleanup_min_bytes, body.plan_id)
+        except RunStoreError as exc:
+            raise store_failure(exc) from None
 
     @router.get("/tasks/{task_id}/evidence")
     def read_task_evidence(task_id: IntentId, response: Response):

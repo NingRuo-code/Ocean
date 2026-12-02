@@ -4,6 +4,12 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>渔场向导 · 面向渔场预测的海洋锋面分析系统（原型）</title>
+<script>
+  // Explicit legacy research and prediction links retain their original entry points.
+  if (!location.search && /^#(home|map|forecast|history|ai|evidence|cases|data|status|user)$/.test(location.hash)) {
+    location.replace("index.html" + location.hash);
+  }
+</script>
 <style>
   :root {
     --bg: #0b1420;
@@ -388,6 +394,7 @@
   }
 </style>
 <link rel="stylesheet" href="prototype-workbench.css">
+<link rel="stylesheet" href="fishing-advice.css">
 </head>
 <body>
 <div class="app">
@@ -551,6 +558,20 @@
 
         <!-- 历史 -->
         <section class="pane" id="pane-clim">
+          <div class="card" id="demoEffortCard">
+            <h3>东海三日表观捕捞小时</h3>
+            <p class="hint">固定范围 120–128°E、27–34°N，按 0.01° 格网左下角纳入。2024 年 8 月 5–7 日为归档日期。</p>
+            <button type="button" id="readEffortSummary">读取三日真实统计</button>
+            <p id="effortSummaryStatus" role="status"></p>
+            <div style="overflow-x:auto">
+              <table id="effortSummaryTable" hidden>
+                <thead><tr><th>日期</th><th>表观捕捞小时</th><th>记录为零的格数</th><th>无记录格数</th></tr></thead>
+                <tbody id="effortSummaryRows"></tbody>
+              </table>
+            </div>
+            <p class="hint">无记录格的小时数未知。逐格 AIS 接收支持与 UTC 日界待核，当前仅展示已报告小时。</p>
+            <p class="hint"><a href="https://zenodo.org/records/14982712" target="_blank" rel="noopener noreferrer">Global Fishing Watch v3.0.0</a> · CC BY-NC 4.0 · 2024 年暂定数据，按区域汇总。</p>
+          </div>
           <div class="card">
             <h3>历史锋面频率 <span class="tag ok" id="climHint">—</span></h3>
             <div class="seg seg-sm" id="climPeriod">
@@ -659,6 +680,7 @@
 <script src="prototype-evidence.js"></script>
 <script src="data/published-months.js"></script>
 <script src="prototype-public-read.js"></script>
+  <script src="prototype-effort-summary.js"></script>
 <script src="prototype-service-status.js"></script>
 <script src="prototype-month-evidence.js"></script>
 <script src="prototype-month-reading.js"></script>
@@ -667,11 +689,52 @@
 <script src="prototype-controlled-month-report.js"></script>
 <script src="prototype-month-draft.js"></script>
 <script src="prototype-owner-preparation.js"></script>
+<script src="prototype-environment-query-history.js"></script>
+<script src="prototype-environment-catalog.js"></script>
+<script src="prototype-owner-tracking.js"></script>
 <script src="prototype-synthetic-runs.js"></script>
+<script src="prototype-baseline-evaluation.js?v=batch-review-1"></script>
+<script src="prototype-integrated-acceptance.js"></script>
+<script src="prototype-prediction-issuance.js?v=batch-review-1"></script>
+<script src="prototype-decision-study.js"></script>
+<script src="prototype-owner-prediction.js?v=decision-study-1"></script>
 <script src="prototype-known-cases.js"></script>
 <script src="prototype-case-chart.js"></script>
 <script src="prototype-synthetic-cases.js"></script>
 <script src="prototype-preferences.js"></script>
+<template id="dailyPredictionTemplate">
+  <section id="dailyPrediction" aria-labelledby="adviceQuestion">
+    <h2 id="adviceQuestion">这天值得捕捞吗？</h2>
+    <div class="advice-modes" role="group" aria-label="查询资料">
+      <button type="button" id="adviceRealMode" aria-pressed="true">真实资料</button>
+      <button type="button" id="adviceDemoMode" aria-pressed="false">模型演示</button>
+    </div>
+    <p id="adviceLocation" class="location"></p>
+    <label id="adviceDateLabel" for="adviceDate">捕捞日期（UTC）</label>
+    <input id="adviceDate" type="date" required>
+    <select id="adviceDemoDate" hidden></select>
+    <div class="answer" role="status" aria-live="polite" aria-atomic="true">
+      <small id="adviceDemoBadge" hidden>演示结果 · 合成数据</small>
+      <strong id="adviceVerdict"></strong>
+      <p id="adviceReason" class="reason"></p>
+    </div>
+    <button id="adviceRetry" type="button" hidden>重新查询</button>
+    <button id="adviceDemoArea" type="button" hidden>查看演示海域</button>
+    <a id="adviceEvidenceLink" href="?view=research#prediction">查看依据</a>
+    <details id="adviceFront" hidden>
+      <summary>锋面强度</summary>
+      <p id="adviceFrontValue" role="status"></p>
+      <p id="adviceFrontSource"></p>
+    </details>
+  </section>
+</template>
+<script src="data/fishing-advice-demo.js"></script>
+<script src="fishing-advice-model.js"></script>
+<script src="ocean-advice-client.js"></script>
+<script src="fishing-advice.js"></script>
+<script src="prototype-advice-evidence.js"></script>
+<script src="historical-hotspot-layer.js"></script>
+<script src="prototype-embedded-view.js"></script>
 </body>
 </html>
 

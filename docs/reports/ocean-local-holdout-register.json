@@ -1,0 +1,26 @@
+{
+  "revision": "2026-11-22.1",
+  "geometry": {"center": [124, 30], "radius_km": 20},
+  "windows": [
+    {"first_issue": "2024-10-01", "last_issue": "2024-10-31", "first_input": "2024-09-28", "last_target": "2024-11-03", "role": "candidate", "contact": "uncertain_by_group"},
+    {"first_issue": "2024-12-01", "last_issue": "2024-12-28", "first_input": "2024-11-28", "last_target": "2024-12-31", "role": "candidate", "contact": "no_group_record"},
+    {"first_issue": "2024-11-11", "last_issue": "2024-11-21", "first_input": "2024-11-08", "last_target": "2024-11-24", "role": "proposed_calendar_only", "contact": "no_group_record"}
+  ],
+  "training_manifest": null,
+  "validation_manifest": null,
+  "event_and_spatial_isolation": null,
+  "paired_selection_record": null,
+  "frozen_experiment": null,
+  "prior_work": [
+    "demand/9.3.md", "demand/9.16.md", "demand/9.16 实验课内容.md", "demand/9.18老师建议.txt",
+    "demand/9.3-项目沟通记录优化版.docx", "demand/面向海洋锋面时空任务的离线智能分析系统.docx",
+    "docs/reports/g3-known-validation-2026-10-26/summary.json",
+    "docs/reports/ocean-access-coverage-holdout-2026-11-22.md"
+  ],
+  "directory_evidence": {
+    "proposed_days_listed_per_source": 17,
+    "first": "2024-11-08", "last": "2024-11-24",
+    "gfw_directory_sha256": "ebfafdc79183ddbf29dfffbd92d9db4084625cc3a9981e8fe0383618348843c6",
+    "front_directory_sha256": "889b093839ebdee3a12294af2e95ab7bf374c31e6b12a8ba21688646d92eb89d"
+  }
+}

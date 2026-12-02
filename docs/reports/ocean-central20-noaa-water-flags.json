@@ -1,0 +1,46 @@
+{
+  "scope": "NOAA 0.05 degree product classification only",
+  "geometry": {
+    "center": [
+      124,
+      30
+    ],
+    "radius_km": 20
+  },
+  "reception_duration": null,
+  "days": [
+    {
+      "date": "2024-08-05",
+      "file": "20240805000000-OSPO-L4_GHRSST-SSTfnd-Geo_Polar_Blended_Night-GLOB-v02.0-fv01.0.nc",
+      "sha256": "a7775a68888a4dfbc5759ab95ad5bf3c2cbefdfc06e6953b26592e8c6d386a5f",
+      "cells": {
+        "water": 64
+      },
+      "area_km2": {
+        "water": 1256.620079
+      }
+    },
+    {
+      "date": "2024-08-06",
+      "file": "20240806000000-OSPO-L4_GHRSST-SSTfnd-Geo_Polar_Blended_Night-GLOB-v02.0-fv01.0.nc",
+      "sha256": "030d3a39935dd01b1e091647eb012852e6e8393e6285e6a4c932cc26ddd1354b",
+      "cells": {
+        "water": 64
+      },
+      "area_km2": {
+        "water": 1256.620079
+      }
+    },
+    {
+      "date": "2024-08-07",
+      "file": "20240807000000-OSPO-L4_GHRSST-SSTfnd-Geo_Polar_Blended_Night-GLOB-v02.0-fv01.0.nc",
+      "sha256": "f5aebc2cc4510e027002d0850c5ee1f2f2496e15a7e98b3f452b2a03288d0517",
+      "cells": {
+        "water": 64
+      },
+      "area_km2": {
+        "water": 1256.620079
+      }
+    }
+  ]
+}

@@ -1,15 +1,24 @@
 """Owner-only adapter over the same small synthetic month calculation."""
 
 import hashlib
+from datetime import date
 from asyncio import Task, create_task, shield
 from dataclasses import dataclass
+from pathlib import Path
 from subprocess import SubprocessError, TimeoutExpired
 from typing import Annotated, Literal, get_args
+from urllib.parse import quote
 
 from anyio import CapacityLimiter, Semaphore, WouldBlock, to_thread
 from fastapi import APIRouter, Depends, HTTPException, Query, Response
 from pydantic import Field
 
+from . import owner_front_tracking, owner_prediction, prediction_issuance
+from . import prediction_scores
+from . import prediction_evaluation
+from . import prediction_model_evaluation
+from .prediction_readiness import inventory as prediction_inventory
+from .prediction_readiness import ReviewRequest, review_issue, save_review
 from .analysis_support import content_id, decode_controlled_json, read_controlled_input
 from .audited_support import snapshot_digest
 from .comparison_models import Identity
@@ -47,7 +56,7 @@ from .synthetic_run_store import RunStore, RunStoreError
 class OwnerSubmission(ClosedModel):
     intent_id: Annotated[str, Field(pattern=r"^[0-9a-f]{32}$")]
     input_sha256: Identity
-    request: MonthlyRequest | MonthlyDistanceRequest
+    request: MonthlyRequest | MonthlyDistanceRequest | owner_front_tracking.TrackingRequest | owner_prediction.PredictionRequest
 
 
 class OwnerRetrySubmission(OwnerSubmission):
@@ -129,6 +138,47 @@ def create_synthetic_run_router(settings, example_path, calculate, method_versio
     preparation_store = PreparationStore(settings.owner_preparation_store_path)
     if preparation_store.path in {store.path, distance_store.path}:
         preparation_store = PreparationStore(None)
+    tracking_store = RunStore(settings.owner_tracking_run_store_path, tracking=True)
+    if tracking_store.path in {store.path, distance_store.path, preparation_store.path, settings.case_store_path}:
+        tracking_store = RunStore(None, tracking=True)
+    prediction_store = RunStore(settings.owner_prediction_run_store_path, prediction=True)
+    reserved = (settings.case_store_path, settings.synthetic_run_store_path,
+                settings.qualified_distance_run_store_path, settings.owner_preparation_store_path,
+                settings.owner_tracking_run_store_path, settings.owner_environment_catalog_store_path)
+    if prediction_store.path in {Path(path).absolute() for path in reserved if path is not None}:
+        prediction_store = RunStore(None, prediction=True)
+    review_path = prediction_store.path
+    if review_path is not None:
+        review_path = review_path.with_name(review_path.name + ".admission")
+    admission_store = RunStore(review_path if review_path not in {Path(p).absolute() for p in reserved if p is not None} else None, admission=True)
+    blocked_paths = {Path(path).absolute() for path in reserved if path is not None}
+
+    def prediction_sidecar(suffix, **kind):
+        path = prediction_store.path
+        sibling = path.with_name(path.name + suffix) if path is not None else None
+        return RunStore(sibling if sibling not in blocked_paths else None, **kind)
+
+    import_store = prediction_sidecar(".batches", batch_import=True)
+    issuance_store = prediction_sidecar(".issuances", issuance=True)
+    ledger_path = prediction_store.path
+    if ledger_path is not None:
+        ledger_path = ledger_path.with_name(ledger_path.name + ".scores")
+    ledger = prediction_scores.ScoreLedger(ledger_path if ledger_path not in blocked_paths else None)
+    evaluation_path = prediction_store.path
+    if evaluation_path is not None:
+        evaluation_path = evaluation_path.with_name(evaluation_path.name + ".evaluation")
+    experiment = prediction_evaluation.Evaluation(
+        prediction_evaluation.ExperimentStore(evaluation_path if evaluation_path not in blocked_paths else None),
+        import_store, settings.owner_prediction_batch_registry_path, issuance_store, ledger)
+    batch_registry = settings.owner_prediction_batch_registry_path
+    model_path = prediction_store.path.with_suffix(prediction_store.path.suffix+".model-evaluation") if prediction_store.path else None
+    model_study = prediction_model_evaluation.ModelEvaluation(
+        prediction_evaluation.ExperimentStore(model_path if model_path not in blocked_paths else None),
+        import_store,batch_registry,issuance_store,ledger)
+    prediction_worker = CapacityLimiter(1)
+    active_prediction = None
+    run_stores = {"monthly_spatial_example": store, "monthly_distance_reference": distance_store,
+                  owner_front_tracking.PURPOSE: tracking_store, owner_prediction.PURPOSE: prediction_store}
     active_distance_work = set()
     active_distance_runs = {}
 
@@ -181,7 +231,7 @@ def create_synthetic_run_router(settings, example_path, calculate, method_versio
         return await shield(task)
 
     def store_for(purpose):
-        return distance_store if purpose == "monthly_distance_reference" else store
+        return run_stores[purpose]
 
     def guarded(work, *, distance_submission=False):
         try:
@@ -352,12 +402,208 @@ def create_synthetic_run_router(settings, example_path, calculate, method_versio
             submission_key=(submission.intent_id, fingerprint),
         )
 
+    async def submit_prediction(submission):
+        nonlocal active_prediction
+        fingerprint = content_id(submission.model_dump(mode="json"))
+        if active_prediction is not None:
+            intent, expected, task = active_prediction
+            if submission.intent_id != intent:
+                raise HTTPException(503, "Prediction worker is busy",
+                                    headers={"Cache-Control": "no-store", "Retry-After": "1",
+                                             "X-Ocean-Submission-State": "rejected"})
+            if fingerprint != expected:
+                raise HTTPException(409, "Synthetic run intent_conflict", headers={"Cache-Control": "no-store"})
+            return await shield(task)
+
+        def finished(task):
+            nonlocal active_prediction
+            active_prediction = None
+            if not task.cancelled():
+                task.exception()
+
+        task = create_task(to_thread.run_sync(
+            lambda: guarded(lambda: owner_prediction.submit(prediction_store, submission)),
+            limiter=prediction_worker,
+        ))
+        active_prediction = submission.intent_id, fingerprint, task
+        task.add_done_callback(finished)
+        return await shield(task)
+
     @router.post("")
     async def submit(submission: OwnerSubmission, response: Response):
         response.headers["Cache-Control"] = "no-store"
         if isinstance(submission.request, MonthlyDistanceRequest):
             return await submit_qualified(submission, submission.model_dump())
+        if isinstance(submission.request, owner_front_tracking.TrackingRequest):
+            return await to_thread.run_sync(lambda: guarded(lambda: owner_front_tracking.submit(settings, tracking_store, submission)))
+        if isinstance(submission.request, owner_prediction.PredictionRequest):
+            return await submit_prediction(submission)
         return await to_thread.run_sync(submit_legacy, submission)
+
+    @router.get("/prediction-batches")
+    def prediction_batches(response: Response, targets: bool = False):
+        response.headers["Cache-Control"] = "no-store"
+        return prediction_issuance.catalog(batch_registry, targets)
+
+    @router.post("/prediction-batches/import")
+    def import_prediction_batch(request: prediction_issuance.BatchRequest, response: Response):
+        response.headers["Cache-Control"] = "no-store"
+        if request.batch_id in (*prediction_evaluation.TARGETS,*prediction_model_evaluation.TARGETS):
+            raise HTTPException(409,"Evaluation targets require a frozen experiment and all three issuances")
+        return guarded(lambda: prediction_issuance.import_batch(import_store, batch_registry, request))
+
+    @router.post("/prediction-batches/check")
+    def check_prediction_batch(request: prediction_issuance.BatchRequest, response: Response):
+        if request.batch_id in (*prediction_evaluation.TARGETS, *prediction_model_evaluation.TARGETS):
+            raise HTTPException(409, "Target access requires the frozen experiment")
+        return checked_evaluation(response, lambda: prediction_issuance.check_batch(import_store, batch_registry, request))
+
+    @router.get("/baseline-evaluation")
+    def read_baseline_evaluation(response: Response):
+        response.headers["Cache-Control"] = "no-store"
+        return guarded(experiment.read)
+
+    def checked_evaluation(response, work):
+        response.headers["Cache-Control"] = "no-store"
+        try:
+            return guarded(work)
+        except HTTPException as err:
+            if err.status_code in (409, 422) and isinstance(err.detail, str):
+                reason = err.detail[:400]
+                if reason.isascii() and reason.isprintable():
+                    header = {"X-Ocean-Evaluation-Reason": reason}
+                else:
+                    header = {"X-Ocean-Evaluation-Reason-UTF8": quote(reason, safe="")}
+                err.headers = {**(err.headers or {}), **header}
+            raise
+
+    from . import business_studies, prediction_formal, prediction_spatial_replay
+    from .prediction_august_windows import august_audit
+
+    business_studies.install(router, prediction_sidecar(".business-studies").path, issuance_store, batch_registry, guarded)
+
+    @router.get("/august-window-audit")
+    def august_window_report(response: Response):
+        return checked_evaluation(response, lambda: august_audit(
+            import_store, batch_registry, conditions=experiment.conditions(),
+        ))
+
+    prediction_formal.install(router, experiment, model_study, checked_evaluation)
+
+    @router.get("/spatial-replay")
+    def read_spatial_replay(response: Response):
+        return checked_evaluation(response, lambda: prediction_spatial_replay.spatial_workbench(model_study.store))
+
+    @router.post("/spatial-replay")
+    def run_spatial_replay(response: Response):
+        return checked_evaluation(response, lambda: prediction_spatial_replay.spatial_workbench(model_study.store, execute=True))
+
+    @router.post("/baseline-evaluation")
+    def run_baseline_evaluation(request: prediction_evaluation.Action, response: Response):
+        return checked_evaluation(response,lambda:experiment.execute(request))
+
+    @router.get("/baseline-evaluation/real-conditions")
+    def real_baseline_conditions(response: Response):
+        response.headers["Cache-Control"] = "no-store"
+        return guarded(experiment.conditions)
+
+    @router.get("/model-evaluation")
+    def read_model_study(response: Response):
+        response.headers["Cache-Control"]="no-store"
+        return guarded(model_study.read)
+
+    @router.post("/model-evaluation")
+    def run_model_study(request: prediction_model_evaluation.Action,response: Response):
+        return checked_evaluation(response,lambda:model_study.execute(request))
+
+    @router.get("/model-evaluation/replay")
+    def replay_model_study(response: Response):
+        return checked_evaluation(response,model_study.replay)
+
+    @router.get("/model-evaluation/artifacts")
+    def frozen_model_artifacts(response: Response):
+        return checked_evaluation(response,model_study.artifacts)
+
+    @router.post("/model-evaluation/development-comparison")
+    def admitted_models(request: prediction_evaluation.DevelopmentExecution,response: Response):
+        return checked_evaluation(response,lambda:model_study.compare_authorized(request,experiment))
+
+    @router.post("/baseline-evaluation/development-baseline")
+    def run_admitted_baseline(request: prediction_evaluation.DevelopmentExecution, response: Response):
+        response.headers["Cache-Control"] = "no-store"
+        return guarded(lambda: experiment.authorized_development(request))
+
+    @router.get("/prediction-batches/imports/{import_id}")
+    def read_prediction_import(import_id: prediction_issuance.RunId, response: Response):
+        response.headers["Cache-Control"] = "no-store"
+        return guarded(lambda: prediction_issuance.read_import(import_store, batch_registry, import_id))
+
+    @router.post("/prediction-issuances/options")
+    def issuance_options(request: prediction_issuance.IssuanceRequest, response: Response):
+        response.headers["Cache-Control"] = "no-store"
+        return guarded(lambda: prediction_issuance.options(import_store, batch_registry, request))
+
+    @router.post("/prediction-issuances")
+    def submit_issuance(request: prediction_issuance.IssuanceSubmission, response: Response):
+        response.headers["Cache-Control"] = "no-store"
+        return guarded(lambda: prediction_issuance.submit(import_store, issuance_store, batch_registry, request))
+
+    @router.get("/prediction-issuances")
+    def issuance_history(response: Response):
+        response.headers["Cache-Control"] = "no-store"
+        return {"runs": guarded(issuance_store.catalog)}
+
+    @router.get("/prediction-issuances/{run_id}")
+    def read_issuance(run_id: prediction_issuance.RunId, response: Response):
+        response.headers["Cache-Control"] = "no-store"
+        return guarded(lambda: issuance_store.read(run_id))
+
+    @router.get("/prediction-issuances/{run_id}/scores")
+    def prediction_evaluations(run_id: prediction_issuance.RunId, response: Response):
+        response.headers["Cache-Control"] = "no-store"
+        return guarded(lambda: prediction_scores.history(issuance_store, ledger, import_store, batch_registry, run_id))
+
+    @router.post("/prediction-issuances/{run_id}/scores")
+    def append_evaluation(run_id: prediction_issuance.RunId, request: prediction_scores.ScoreRequest, response: Response):
+        response.headers["Cache-Control"] = "no-store"
+        return guarded(lambda: prediction_scores.append(issuance_store, ledger, import_store, batch_registry, run_id, request))
+
+    @router.get("/prediction-readiness")
+    def prediction_readiness(response: Response):
+        response.headers["Cache-Control"] = "no-store"
+        return prediction_inventory()
+
+    @router.get("/prediction-readiness/{issue}")
+    def prediction_issue_review(issue: date, response: Response):
+        response.headers["Cache-Control"] = "no-store"
+        return review_issue(issue)
+
+    @router.post("/prediction-reviews")
+    def save_prediction_review(request: ReviewRequest, response: Response):
+        response.headers["Cache-Control"] = "no-store"
+        return guarded(lambda: save_review(admission_store, request))
+
+    @router.get("/prediction-reviews")
+    def prediction_review_history(response: Response):
+        response.headers["Cache-Control"] = "no-store"
+        return {"runs": guarded(admission_store.catalog)}
+
+    @router.get("/prediction-reviews/{record_id}")
+    def read_prediction_review(record_id: str, response: Response):
+        response.headers["Cache-Control"] = "no-store"
+        return guarded(lambda: admission_store.read(record_id))
+
+    @router.post("/prediction-options")
+    def prediction_options(draft: owner_prediction.PredictionDraft, response: Response):
+        response.headers["Cache-Control"] = "no-store"
+        guarded(prediction_store.check_available)
+        return owner_prediction.prepare(draft)
+
+    @router.post("/tracking-options")
+    def tracking_options(draft: owner_front_tracking.TrackingDraft, response: Response):
+        response.headers["Cache-Control"] = "no-store"
+        guarded(tracking_store.check_available)
+        return owner_front_tracking.prepare(settings, draft)
 
     def failed_distance_parent(run_id):
         parent = guarded(lambda: distance_store.read(run_id))
@@ -437,8 +683,7 @@ def create_synthetic_run_router(settings, example_path, calculate, method_versio
     @router.get("/history")
     def task_history(filters: Annotated[OwnerHistoryQuery, Query()], response: Response):
         response.headers["Cache-Control"] = "no-store"
-        stores = {"monthly_spatial_example": store, "monthly_distance_reference": distance_store,
-                  "archive_preparation": preparation_store}
+        stores = {**run_stores, "archive_preparation": preparation_store}
         configured = [purpose for purpose, runs in stores.items() if runs.path is not None]
         purposes = [filters.purpose] if filters.purpose is not None else configured
         if not purposes or any(purpose not in configured for purpose in purposes):
@@ -454,6 +699,10 @@ def create_synthetic_run_router(settings, example_path, calculate, method_versio
                       purpose: OwnerPurpose = "monthly_spatial_example"):
         response.headers["Cache-Control"] = "no-store"
         record = guarded(lambda: store_for(purpose).read(run_id))
+        if purpose == owner_front_tracking.PURPOSE:
+            return owner_front_tracking.evidence(record)
+        if purpose == owner_prediction.PURPOSE:
+            return owner_prediction.evidence(record)
         source = settings.monthly_distance_input_path if purpose == "monthly_distance_reference" else example_path
         return analysis_evidence(record, source)
 

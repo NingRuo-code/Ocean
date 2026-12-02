@@ -17,7 +17,7 @@ from urllib.request import Request, urlopen
 from verify_august_archive_members import ROOT, check_member, load_catalog, member_path
 
 HEADER = struct.Struct("<4s5H3I2H")
-RANGE_BYTES = {"front": 128 * 1024, "gfw": 1024 * 1024}
+RANGE_BYTES = {"front": 128 * 1024, "gfw": 1024 * 1024, "intensity": 1024 * 1024}
 
 
 class ArchiveError(ValueError):
@@ -59,7 +59,7 @@ def read_range(url: str, total: int, start: int, stop: int) -> bytes:
     raise ArchiveError("range_retries_exhausted")
 
 
-def member_bytes(source: str, archive: dict, item: dict, name: str) -> bytes:
+def member_bytes(source: str, archive: dict, item: dict, name: str, *, whole_range=False) -> bytes:
     total = archive["archive_bytes"]
     url = f"https://zenodo.org/records/{archive['record']}/files/{archive['archive']}?download=1"
     offset = item["header_offset"]
@@ -82,10 +82,18 @@ def member_bytes(source: str, archive: dict, item: dict, name: str) -> bytes:
     if not start < stop <= archive["central_directory_offset"]:
         raise ArchiveError("invalid_member_extent")
     chunk = RANGE_BYTES[source]
-    compressed = b"".join(
-        read_range(url, total, cursor, min(cursor + chunk, stop))
-        for cursor in range(start, stop, chunk)
-    )
+    compressed = None
+    if whole_range and stop - start > chunk:
+        try:
+            compressed = read_range(url, total, start, stop)
+        except ArchiveError as error:
+            if str(error) not in {"range_mismatch", "range_retries_exhausted"}:
+                raise
+    if compressed is None:
+        compressed = b"".join(
+            read_range(url, total, cursor, min(cursor + chunk, stop))
+            for cursor in range(start, stop, chunk)
+        )
     decoder = zlib.decompressobj(-zlib.MAX_WBITS)
     try:
         payload = decoder.decompress(compressed, item["raw_bytes"] + 1)

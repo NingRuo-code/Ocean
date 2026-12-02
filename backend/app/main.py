@@ -7,6 +7,8 @@ from fastapi import FastAPI, HTTPException, Query, Response
 from fastapi.middleware.cors import CORSMiddleware
 
 from . import fishing_effort
+from .historical_hotspots import router as historical_hotspots_router
+from .fishing_advice import daily_advice, rehearsal_day
 from .ai_agent import (
     analyze_request,
     capabilities_response,
@@ -43,6 +45,7 @@ from .known_cases import create_known_case_router
 from .main_analysis import compute_analysis_response
 from .monthly_analysis import create_monthly_router
 from .operational_status import create_status_router
+from .owner_environment_catalog import create_environment_catalog_router
 from .owner_preparation import create_owner_preparation_router
 from .query_service import (
     build_current_state_query,
@@ -95,8 +98,10 @@ from .schemas import (
 from .viewport import build_cached_viewport
 
 app = FastAPI(title=settings.app_name, version="0.1.0")
+app.include_router(historical_hotspots_router, prefix=settings.api_prefix)
 app.include_router(create_monthly_router(settings))
 app.include_router(create_known_case_router(settings.api_prefix))
+app.include_router(create_environment_catalog_router(settings))
 app.include_router(create_status_router(settings))
 app.add_middleware(
     CORSMiddleware,
@@ -140,9 +145,42 @@ def _raster_cache_path(
     return cache_dir / "rasters" / f"{digest.hexdigest()}.png"
 
 
+@app.get(f"{settings.api_prefix}/query/demo-effort", response_class=Response)
+def demo_effort_summary() -> Response:
+    """Publish only the verified three-day aggregate prepared for this demo."""
+    path = settings.demo_effort_summary_path
+    headers = {"Cache-Control": "no-store"}
+    if path is None:
+        raise HTTPException(status_code=404, detail="Summary not published", headers=headers)
+    try:
+        with path.open("rb") as stream:
+            payload = stream.read(4097)
+    except OSError:
+        raise HTTPException(status_code=503, detail="Summary unavailable", headers=headers) from None
+    # Pins the verified regional projection. A changed file must never introduce new public fields.
+    expected = "212dcf44d08906cf2e70374631ab074bd0014bbe5b4e2aec01c952fe47d5d218"
+    if len(payload) > 4096 or hashlib.sha256(payload).hexdigest() != expected:
+        raise HTTPException(status_code=503, detail="Summary unavailable", headers=headers)
+    return Response(content=payload, media_type="application/json", headers=headers)
+
+
 @app.get(f"{settings.api_prefix}/health", response_model=HealthResponse)
 def health() -> HealthResponse:
     return HealthResponse(status="ok", service=settings.app_name, offline=True)
+
+
+@app.get(f"{settings.api_prefix}/fishing-advice/{{day}}")
+def fishing_advice(
+    day: date_type, response: Response,
+    lon: float = Query(124, ge=-180, le=180, allow_inf_nan=False),
+    lat: float = Query(30, ge=-90, le=90, allow_inf_nan=False),
+    radius_km: float = Query(20, gt=0, allow_inf_nan=False),
+    rehearsal: bool = False,
+):
+    response.headers["Cache-Control"] = "no-store"
+    if rehearsal:
+        return rehearsal_day(day, lon, lat, radius_km)
+    return daily_advice(day, lon, lat, radius_km)
 
 
 @app.get(f"{settings.api_prefix}/viewport", response_model=ViewportResponse)
@@ -352,8 +390,9 @@ def fishing_availability() -> FishingAvailabilityResponse:
         summaries.append(
             FishingDaySummary(
                 date=day,
+                source_status=info["source_status"],
                 cell_count=int(info.get("cell_count") or 0),
-                total_hours=float(info.get("total_hours") or 0.0),
+                total_hours=fishing_effort.reported_hours(info.get("total_hours")),
                 vessel_count=int(info.get("vessel_count") or 0),
                 file=str(info.get("file") or f"{fishing_effort.DAY_FILE_PREFIX}{day.strftime('%Y%m%d')}.json"),
             )
@@ -375,18 +414,27 @@ def fishing_availability() -> FishingAvailabilityResponse:
     )
 
 
-@app.get(f"{settings.api_prefix}/fishing/{{observation_date}}", response_model=FishingDayResponse)
-def fishing_day(observation_date: date_type) -> FishingDayResponse:
-    """单日渔场格点（0.1°）。hours 是 AIS 表观捕捞努力量，不是渔获量。"""
+def read_fishing_day(observation_date: date_type, *, require_hours: bool):
     try:
         day = fishing_effort.load_day(observation_date)
     except fishing_effort.FishingDataUnavailable as error:
         raise HTTPException(status_code=404, detail=str(error)) from error
+    source, version = fishing_effort.display_source(day)
+    if require_hours and source["unit"] == "unknown":
+        raise HTTPException(status_code=409, detail="来源单位冲突，无法提供活动小时")
+    return day, source, version
+
+
+@app.get(f"{settings.api_prefix}/fishing/{{observation_date}}", response_model=FishingDayResponse)
+def fishing_day(observation_date: date_type) -> FishingDayResponse:
+    """单日渔场格点（0.1°）。hours 是 AIS 表观捕捞努力量，不是渔获量。"""
+    day, source, version = read_fishing_day(observation_date, require_hours=False)
+    has_hours = source["unit"] != "unknown"
     cells = [
         FishingCell(
             lon=float(cell["lon"]),
             lat=float(cell["lat"]),
-            hours=float(cell.get("hours") or 0.0),
+            hours=fishing_effort.reported_hours(cell.get("hours")) if has_hours else None,
             vessel_count=int(cell.get("vessel_count") or 0),
             top_gears=[str(gear) for gear in (cell.get("top_gears") or [])],
         )
@@ -396,8 +444,10 @@ def fishing_day(observation_date: date_type) -> FishingDayResponse:
     bounds = fishing_effort.bounds_of(day)
     return FishingDayResponse(
         date=observation_date,
+        version=version,
+        source_sha256=day["_source_sha256"] if version else None,
         cell_count=int(day.get("cell_count") or len(cells)),
-        total_hours=float(day.get("total_hours") or 0.0),
+        total_hours=fishing_effort.reported_hours(day.get("total_hours")) if has_hours else None,
         vessel_count=int(day.get("vessel_count") or 0),
         flag_count=int(day["flag_count"]) if isinstance(day.get("flag_count"), int) else None,
         spatial_resolution_deg=fishing_effort.cell_size_deg(day),
@@ -405,7 +455,7 @@ def fishing_day(observation_date: date_type) -> FishingDayResponse:
         cells=cells,
         raster_url=f"{settings.api_prefix}/fishing/{observation_date.isoformat()}/raster",
         raster_bounds=bounds,
-        source=FishingSource(**fishing_effort.SOURCE),
+        source=FishingSource(**source),
     )
 
 
@@ -457,25 +507,26 @@ def fishing_point(
     latitude: float = Query(..., ge=-90, le=90),
 ) -> FishingPointResponse:
     """某一格的当日作业情况（就近匹配 0.1° 格点，命中不了就明说没有记录）。"""
-    try:
-        day = fishing_effort.load_day(observation_date)
-    except fishing_effort.FishingDataUnavailable as error:
-        raise HTTPException(status_code=404, detail=str(error)) from error
+    day, source, _ = read_fishing_day(observation_date, require_hours=True)
     hit = fishing_effort.point_lookup(day, longitude, latitude)
+    message = "这一格当天没有 AIS 作业记录，覆盖未知"
+    if hit:
+        message = None if hit["hours"] is not None else "有格点记录，活动小时未知"
+        if not hit["matched"]:
+            message = "仅有邻格参考，查询格活动小时未知"
     return FishingPointResponse(
         date=observation_date,
         longitude=longitude,
         latitude=latitude,
         matched=hit is not None,
+        exact_cell=bool(hit and hit["matched"]),
         cell_lon=hit["cell_lon"] if hit else None,
         cell_lat=hit["cell_lat"] if hit else None,
         hours=hit["hours"] if hit else None,
         vessel_count=hit["vessel_count"] if hit else None,
         top_gears=hit["top_gears"] if hit else [],
-        source=FishingSource(**fishing_effort.SOURCE),
-        message=None
-        if hit
-        else "这一格当天没有 AIS 作业记录（0.1° 格点；只有被 AIS 覆盖的渔船才计入，未覆盖渔船不出现）",
+        source=FishingSource(**source),
+        message=message,
     )
 
 
@@ -485,13 +536,11 @@ def fishing_raster(
     max_hours: float | None = Query(None, gt=0, le=10000),
 ) -> Response:
     """渔场热力 PNG（半透明格，无作业记录的格子完全透明；坐标范围走 X-Raster-Bounds）。"""
-    try:
-        day = fishing_effort.load_day(observation_date)
-    except fishing_effort.FishingDataUnavailable as error:
-        raise HTTPException(status_code=404, detail=str(error)) from error
+    day, _, _ = read_fishing_day(observation_date, require_hours=True)
     hours, _vessels, bounds = fishing_effort.cell_grid(day)
     suffix = f"-{max_hours:g}" if max_hours else ""
-    cache_path = settings.cache_dir / "rasters" / f"fishing-{observation_date.strftime('%Y%m%d')}{suffix}.png"
+    digest = day["_source_sha256"].removeprefix("sha256:")
+    cache_path = settings.cache_dir / "rasters" / f"fishing-v2-{observation_date:%Y%m%d}-{digest}{suffix}.png"
     cache_hit = cache_path.is_file()
     if cache_hit:
         content = cache_path.read_bytes()

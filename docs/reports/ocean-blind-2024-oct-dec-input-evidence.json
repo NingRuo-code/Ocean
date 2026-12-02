@@ -1,0 +1,1265 @@
+{
+  "region": "East China Sea",
+  "scope": "blind_input_inventory",
+  "directory_sha256": {
+    "front": "889b093839ebdee3a12294af2e95ab7bf374c31e6b12a8ba21688646d92eb89d",
+    "gfw": "ebfafdc79183ddbf29dfffbd92d9db4084625cc3a9981e8fe0383618348843c6"
+  },
+  "noaa_directory": "https://coastwatch.noaa.gov/data/pub0012/coastwatch/sst_blended/sst5km/night/ghrsst_ospo/2024/",
+  "candidates": [
+    {
+      "first_issue": "2024-10-01",
+      "last_issue": "2024-10-31",
+      "lead_days": [
+        1,
+        2,
+        3
+      ],
+      "directory_by_date": {
+        "2024-10-01": {
+          "front_entries": 1,
+          "gfw_entries": 1
+        },
+        "2024-10-02": {
+          "front_entries": 1,
+          "gfw_entries": 1
+        },
+        "2024-10-03": {
+          "front_entries": 1,
+          "gfw_entries": 1
+        },
+        "2024-10-04": {
+          "front_entries": 1,
+          "gfw_entries": 1
+        },
+        "2024-10-05": {
+          "front_entries": 1,
+          "gfw_entries": 1
+        },
+        "2024-10-06": {
+          "front_entries": 1,
+          "gfw_entries": 1
+        },
+        "2024-10-07": {
+          "front_entries": 1,
+          "gfw_entries": 1
+        },
+        "2024-10-08": {
+          "front_entries": 1,
+          "gfw_entries": 1
+        },
+        "2024-10-09": {
+          "front_entries": 1,
+          "gfw_entries": 1
+        },
+        "2024-10-10": {
+          "front_entries": 1,
+          "gfw_entries": 1
+        },
+        "2024-10-11": {
+          "front_entries": 1,
+          "gfw_entries": 1
+        },
+        "2024-10-12": {
+          "front_entries": 1,
+          "gfw_entries": 1
+        },
+        "2024-10-13": {
+          "front_entries": 1,
+          "gfw_entries": 1
+        },
+        "2024-10-14": {
+          "front_entries": 1,
+          "gfw_entries": 1
+        },
+        "2024-10-15": {
+          "front_entries": 1,
+          "gfw_entries": 1
+        },
+        "2024-10-16": {
+          "front_entries": 1,
+          "gfw_entries": 1
+        },
+        "2024-10-17": {
+          "front_entries": 1,
+          "gfw_entries": 1
+        },
+        "2024-10-18": {
+          "front_entries": 1,
+          "gfw_entries": 1
+        },
+        "2024-10-19": {
+          "front_entries": 1,
+          "gfw_entries": 1
+        },
+        "2024-10-20": {
+          "front_entries": 1,
+          "gfw_entries": 1
+        },
+        "2024-10-21": {
+          "front_entries": 1,
+          "gfw_entries": 1
+        },
+        "2024-10-22": {
+          "front_entries": 1,
+          "gfw_entries": 1
+        },
+        "2024-10-23": {
+          "front_entries": 1,
+          "gfw_entries": 1
+        },
+        "2024-10-24": {
+          "front_entries": 1,
+          "gfw_entries": 1
+        },
+        "2024-10-25": {
+          "front_entries": 1,
+          "gfw_entries": 1
+        },
+        "2024-10-26": {
+          "front_entries": 1,
+          "gfw_entries": 1
+        },
+        "2024-10-27": {
+          "front_entries": 1,
+          "gfw_entries": 1
+        },
+        "2024-10-28": {
+          "front_entries": 1,
+          "gfw_entries": 1
+        },
+        "2024-10-29": {
+          "front_entries": 1,
+          "gfw_entries": 1
+        },
+        "2024-10-30": {
+          "front_entries": 1,
+          "gfw_entries": 1
+        },
+        "2024-10-31": {
+          "front_entries": 1,
+          "gfw_entries": 1
+        },
+        "2024-11-01": {
+          "front_entries": 1,
+          "gfw_entries": 1
+        },
+        "2024-11-02": {
+          "front_entries": 1,
+          "gfw_entries": 1
+        },
+        "2024-11-03": {
+          "front_entries": 1,
+          "gfw_entries": 1
+        }
+      },
+      "sst_headers_by_observation_day": {
+        "2024-09-30": {
+          "file": "20240930000000-OSPO-L4_GHRSST-SSTfnd-Geo_Polar_Blended_Night-GLOB-v02.0-fv01.0.nc",
+          "id": "Geo_Polar_Blended_Night-OSPO-L4-GLOB-v1.0",
+          "start_time": "20240930T000000Z",
+          "stop_time": "20241001T000000Z",
+          "date_created": "20241001T113012Z",
+          "last_modified": "Tue, 01 Oct 2024 11:31:19 GMT",
+          "header_sha256": "5d0be2df18e236d6514c13a63373ce43b0b36a792c1589950dfbd6d4b849dc48",
+          "created_after_observation_day": true
+        },
+        "2024-10-01": {
+          "file": "20241001000000-OSPO-L4_GHRSST-SSTfnd-Geo_Polar_Blended_Night-GLOB-v02.0-fv01.0.nc",
+          "id": "Geo_Polar_Blended_Night-OSPO-L4-GLOB-v1.0",
+          "start_time": "20241001T000000Z",
+          "stop_time": "20241002T000000Z",
+          "date_created": "20241002T113304Z",
+          "last_modified": "Wed, 02 Oct 2024 11:36:20 GMT",
+          "header_sha256": "78aadc60cb47a961532297e87b5b40525bae0bf26b883ecae20e203756f1df59",
+          "created_after_observation_day": true
+        },
+        "2024-10-02": {
+          "file": "20241002000000-OSPO-L4_GHRSST-SSTfnd-Geo_Polar_Blended_Night-GLOB-v02.0-fv01.0.nc",
+          "id": "Geo_Polar_Blended_Night-OSPO-L4-GLOB-v1.0",
+          "start_time": "20241002T000000Z",
+          "stop_time": "20241003T000000Z",
+          "date_created": "20241003T113258Z",
+          "last_modified": "Thu, 03 Oct 2024 11:36:07 GMT",
+          "header_sha256": "80ae4af0cdb086c9f5efe38d4c3270610ef3fee6d5cb61690fe4b343f5c6c431",
+          "created_after_observation_day": true
+        },
+        "2024-10-03": {
+          "file": "20241003000000-OSPO-L4_GHRSST-SSTfnd-Geo_Polar_Blended_Night-GLOB-v02.0-fv01.0.nc",
+          "id": "Geo_Polar_Blended_Night-OSPO-L4-GLOB-v1.0",
+          "start_time": "20241003T000000Z",
+          "stop_time": "20241004T000000Z",
+          "date_created": "20241004T113418Z",
+          "last_modified": "Fri, 04 Oct 2024 11:36:08 GMT",
+          "header_sha256": "5ab44f09d54598378cd40f4c41ff2d0d8f74f2d5e85b93070716ba1c5c375ea0",
+          "created_after_observation_day": true
+        },
+        "2024-10-04": {
+          "file": "20241004000000-OSPO-L4_GHRSST-SSTfnd-Geo_Polar_Blended_Night-GLOB-v02.0-fv01.0.nc",
+          "id": "Geo_Polar_Blended_Night-OSPO-L4-GLOB-v1.0",
+          "start_time": "20241004T000000Z",
+          "stop_time": "20241005T000000Z",
+          "date_created": "20241005T113354Z",
+          "last_modified": "Sat, 05 Oct 2024 11:36:05 GMT",
+          "header_sha256": "2983e93979da2e147d19151adf944f72656dfa82befbcbb3fb0cd24d979ea396",
+          "created_after_observation_day": true
+        },
+        "2024-10-05": {
+          "file": "20241005000000-OSPO-L4_GHRSST-SSTfnd-Geo_Polar_Blended_Night-GLOB-v02.0-fv01.0.nc",
+          "id": "Geo_Polar_Blended_Night-OSPO-L4-GLOB-v1.0",
+          "start_time": "20241005T000000Z",
+          "stop_time": "20241006T000000Z",
+          "date_created": "20241006T113314Z",
+          "last_modified": "Sun, 06 Oct 2024 11:36:05 GMT",
+          "header_sha256": "2ee9486fc7bc8ea86debb3e52a12e49a0d1e2b06194857e8aa8a9de6cc1958e6",
+          "created_after_observation_day": true
+        },
+        "2024-10-06": {
+          "file": "20241006000000-OSPO-L4_GHRSST-SSTfnd-Geo_Polar_Blended_Night-GLOB-v02.0-fv01.0.nc",
+          "id": "Geo_Polar_Blended_Night-OSPO-L4-GLOB-v1.0",
+          "start_time": "20241006T000000Z",
+          "stop_time": "20241007T000000Z",
+          "date_created": "20241007T113437Z",
+          "last_modified": "Mon, 07 Oct 2024 11:36:10 GMT",
+          "header_sha256": "004904666c6eebe8454d8e024f6faad0882b89922a496b0e51ea689ea9ba623e",
+          "created_after_observation_day": true
+        },
+        "2024-10-07": {
+          "file": "20241007000000-OSPO-L4_GHRSST-SSTfnd-Geo_Polar_Blended_Night-GLOB-v02.0-fv01.0.nc",
+          "id": "Geo_Polar_Blended_Night-OSPO-L4-GLOB-v1.0",
+          "start_time": "20241007T000000Z",
+          "stop_time": "20241008T000000Z",
+          "date_created": "20241008T113339Z",
+          "last_modified": "Tue, 08 Oct 2024 11:36:10 GMT",
+          "header_sha256": "a178cb69057a54159db1ddf3d956cd3e23f4bab0c4be3dd1a206bdcbda54ee9a",
+          "created_after_observation_day": true
+        },
+        "2024-10-08": {
+          "file": "20241008000000-OSPO-L4_GHRSST-SSTfnd-Geo_Polar_Blended_Night-GLOB-v02.0-fv01.0.nc",
+          "id": "Geo_Polar_Blended_Night-OSPO-L4-GLOB-v1.0",
+          "start_time": "20241008T000000Z",
+          "stop_time": "20241009T000000Z",
+          "date_created": "20241009T113319Z",
+          "last_modified": "Wed, 09 Oct 2024 11:36:07 GMT",
+          "header_sha256": "65875dded3ff1bf8e3bbf3c0084dc71948595805487b88733480cbf9f6a91909",
+          "created_after_observation_day": true
+        },
+        "2024-10-09": {
+          "file": "20241009000000-OSPO-L4_GHRSST-SSTfnd-Geo_Polar_Blended_Night-GLOB-v02.0-fv01.0.nc",
+          "id": "Geo_Polar_Blended_Night-OSPO-L4-GLOB-v1.0",
+          "start_time": "20241009T000000Z",
+          "stop_time": "20241010T000000Z",
+          "date_created": "20241010T113342Z",
+          "last_modified": "Thu, 10 Oct 2024 11:36:11 GMT",
+          "header_sha256": "f56b20179f11803671d6aa730b51661a5a9c5de82ae7f29dd894c5897faaccc2",
+          "created_after_observation_day": true
+        },
+        "2024-10-10": {
+          "file": "20241010000000-OSPO-L4_GHRSST-SSTfnd-Geo_Polar_Blended_Night-GLOB-v02.0-fv01.0.nc",
+          "id": "Geo_Polar_Blended_Night-OSPO-L4-GLOB-v1.0",
+          "start_time": "20241010T000000Z",
+          "stop_time": "20241011T000000Z",
+          "date_created": "20241011T113327Z",
+          "last_modified": "Fri, 11 Oct 2024 11:36:08 GMT",
+          "header_sha256": "465a32ead1c4c0fc427998156e1cb3cb900f1c454c07da41fc8d5944d7c42996",
+          "created_after_observation_day": true
+        },
+        "2024-10-11": {
+          "file": "20241011000000-OSPO-L4_GHRSST-SSTfnd-Geo_Polar_Blended_Night-GLOB-v02.0-fv01.0.nc",
+          "id": "Geo_Polar_Blended_Night-OSPO-L4-GLOB-v1.0",
+          "start_time": "20241011T000000Z",
+          "stop_time": "20241012T000000Z",
+          "date_created": "20241012T113247Z",
+          "last_modified": "Sat, 12 Oct 2024 11:36:13 GMT",
+          "header_sha256": "491353cc9181bd86e44034e69d6027910d5eb21b6bc3491a1ff6b0b206405102",
+          "created_after_observation_day": true
+        },
+        "2024-10-12": {
+          "file": "20241012000000-OSPO-L4_GHRSST-SSTfnd-Geo_Polar_Blended_Night-GLOB-v02.0-fv01.0.nc",
+          "id": "Geo_Polar_Blended_Night-OSPO-L4-GLOB-v1.0",
+          "start_time": "20241012T000000Z",
+          "stop_time": "20241013T000000Z",
+          "date_created": "20241013T113126Z",
+          "last_modified": "Sun, 13 Oct 2024 11:36:11 GMT",
+          "header_sha256": "1c845f0d3f5e5445c8a474dae50e143aea5901fe1efddd96dc1a3910819ae367",
+          "created_after_observation_day": true
+        },
+        "2024-10-13": {
+          "file": "20241013000000-OSPO-L4_GHRSST-SSTfnd-Geo_Polar_Blended_Night-GLOB-v02.0-fv01.0.nc",
+          "id": "Geo_Polar_Blended_Night-OSPO-L4-GLOB-v1.0",
+          "start_time": "20241013T000000Z",
+          "stop_time": "20241014T000000Z",
+          "date_created": "20241014T113311Z",
+          "last_modified": "Mon, 14 Oct 2024 11:36:15 GMT",
+          "header_sha256": "c0ab4615c4a3894943f31a4402a227e5f4b1e1e83e423c6016ffae4c31bceb94",
+          "created_after_observation_day": true
+        },
+        "2024-10-14": {
+          "file": "20241014000000-OSPO-L4_GHRSST-SSTfnd-Geo_Polar_Blended_Night-GLOB-v02.0-fv01.0.nc",
+          "id": "Geo_Polar_Blended_Night-OSPO-L4-GLOB-v1.0",
+          "start_time": "20241014T000000Z",
+          "stop_time": "20241015T000000Z",
+          "date_created": "20241015T113335Z",
+          "last_modified": "Tue, 15 Oct 2024 11:36:13 GMT",
+          "header_sha256": "2fc00c5108f63a5a2026c54bdab610486867a55506bd538275122fae1bc82707",
+          "created_after_observation_day": true
+        },
+        "2024-10-15": {
+          "file": "20241015000000-OSPO-L4_GHRSST-SSTfnd-Geo_Polar_Blended_Night-GLOB-v02.0-fv01.0.nc",
+          "id": "Geo_Polar_Blended_Night-OSPO-L4-GLOB-v1.0",
+          "start_time": "20241015T000000Z",
+          "stop_time": "20241016T000000Z",
+          "date_created": "20241016T113345Z",
+          "last_modified": "Wed, 16 Oct 2024 11:36:14 GMT",
+          "header_sha256": "6dba6020a463d9e3566f2a463ac5813e7324ce1c31ffbd1111ce18af9ddd792a",
+          "created_after_observation_day": true
+        },
+        "2024-10-16": {
+          "file": "20241016000000-OSPO-L4_GHRSST-SSTfnd-Geo_Polar_Blended_Night-GLOB-v02.0-fv01.0.nc",
+          "id": "Geo_Polar_Blended_Night-OSPO-L4-GLOB-v1.0",
+          "start_time": "20241016T000000Z",
+          "stop_time": "20241017T000000Z",
+          "date_created": "20241017T113300Z",
+          "last_modified": "Thu, 17 Oct 2024 11:36:15 GMT",
+          "header_sha256": "3375c0f8edefa7a038001ea2b53062c3346860a30a31bc6edfe5a33e031c8a29",
+          "created_after_observation_day": true
+        },
+        "2024-10-17": {
+          "file": "20241017000000-OSPO-L4_GHRSST-SSTfnd-Geo_Polar_Blended_Night-GLOB-v02.0-fv01.0.nc",
+          "id": "Geo_Polar_Blended_Night-OSPO-L4-GLOB-v1.0",
+          "start_time": "20241017T000000Z",
+          "stop_time": "20241018T000000Z",
+          "date_created": "20241018T113326Z",
+          "last_modified": "Fri, 18 Oct 2024 11:36:15 GMT",
+          "header_sha256": "e20d270845bed1c67b8cdbe2421abeb8282d98dc2f88562ae0fc10d4ace06bb5",
+          "created_after_observation_day": true
+        },
+        "2024-10-18": {
+          "file": "20241018000000-OSPO-L4_GHRSST-SSTfnd-Geo_Polar_Blended_Night-GLOB-v02.0-fv01.0.nc",
+          "id": "Geo_Polar_Blended_Night-OSPO-L4-GLOB-v1.0",
+          "start_time": "20241018T000000Z",
+          "stop_time": "20241019T000000Z",
+          "date_created": "20241019T113226Z",
+          "last_modified": "Sat, 19 Oct 2024 11:36:15 GMT",
+          "header_sha256": "8e3f09b5102198a869df81839237ff6c19d9f982edd8ec5474e3ae9d8e67e4bb",
+          "created_after_observation_day": true
+        },
+        "2024-10-19": {
+          "file": "20241019000000-OSPO-L4_GHRSST-SSTfnd-Geo_Polar_Blended_Night-GLOB-v02.0-fv01.0.nc",
+          "id": "Geo_Polar_Blended_Night-OSPO-L4-GLOB-v1.0",
+          "start_time": "20241019T000000Z",
+          "stop_time": "20241020T000000Z",
+          "date_created": "20241020T113157Z",
+          "last_modified": "Sun, 20 Oct 2024 11:36:15 GMT",
+          "header_sha256": "ee89b3611637a8dc4e63e97284f56fec9aa6ef01dfca4283355ac769e4b40814",
+          "created_after_observation_day": true
+        },
+        "2024-10-20": {
+          "file": "20241020000000-OSPO-L4_GHRSST-SSTfnd-Geo_Polar_Blended_Night-GLOB-v02.0-fv01.0.nc",
+          "id": "Geo_Polar_Blended_Night-OSPO-L4-GLOB-v1.0",
+          "start_time": "20241020T000000Z",
+          "stop_time": "20241021T000000Z",
+          "date_created": "20241021T113459Z",
+          "last_modified": "Mon, 21 Oct 2024 11:36:15 GMT",
+          "header_sha256": "2a93d2ec83e604a48f0ad54227cb50e15b69bec639422b731bc9e54bc99bb9cc",
+          "created_after_observation_day": true
+        },
+        "2024-10-21": {
+          "file": "20241021000000-OSPO-L4_GHRSST-SSTfnd-Geo_Polar_Blended_Night-GLOB-v02.0-fv01.0.nc",
+          "id": "Geo_Polar_Blended_Night-OSPO-L4-GLOB-v1.0",
+          "start_time": "20241021T000000Z",
+          "stop_time": "20241022T000000Z",
+          "date_created": "20241022T113248Z",
+          "last_modified": "Tue, 22 Oct 2024 11:36:14 GMT",
+          "header_sha256": "74a8446d78a7cacf5dd03774c48f637d36035a9f8748e8a88231704c44a00350",
+          "created_after_observation_day": true
+        },
+        "2024-10-22": {
+          "file": "20241022000000-OSPO-L4_GHRSST-SSTfnd-Geo_Polar_Blended_Night-GLOB-v02.0-fv01.0.nc",
+          "id": "Geo_Polar_Blended_Night-OSPO-L4-GLOB-v1.0",
+          "start_time": "20241022T000000Z",
+          "stop_time": "20241023T000000Z",
+          "date_created": "20241023T113334Z",
+          "last_modified": "Wed, 23 Oct 2024 11:36:16 GMT",
+          "header_sha256": "e8b1226bf0ec0bb71fcb8992295076d5074bba05e3419700c25a306dc43fbf9a",
+          "created_after_observation_day": true
+        },
+        "2024-10-23": {
+          "file": "20241023000000-OSPO-L4_GHRSST-SSTfnd-Geo_Polar_Blended_Night-GLOB-v02.0-fv01.0.nc",
+          "id": "Geo_Polar_Blended_Night-OSPO-L4-GLOB-v1.0",
+          "start_time": "20241023T000000Z",
+          "stop_time": "20241024T000000Z",
+          "date_created": "20241024T113314Z",
+          "last_modified": "Thu, 24 Oct 2024 11:36:17 GMT",
+          "header_sha256": "a9e735113aeefa08985bb0ecccf11f86a90d17693130b059be6e722707e7c65e",
+          "created_after_observation_day": true
+        },
+        "2024-10-24": {
+          "file": "20241024000000-OSPO-L4_GHRSST-SSTfnd-Geo_Polar_Blended_Night-GLOB-v02.0-fv01.0.nc",
+          "id": "Geo_Polar_Blended_Night-OSPO-L4-GLOB-v1.0",
+          "start_time": "20241024T000000Z",
+          "stop_time": "20241025T000000Z",
+          "date_created": "20241025T113447Z",
+          "last_modified": "Fri, 25 Oct 2024 11:36:18 GMT",
+          "header_sha256": "88654b5f46440179be7ee16e1d3057c13099d29be870d8ae021ff0cac0a91b5b",
+          "created_after_observation_day": true
+        },
+        "2024-10-25": {
+          "file": "20241025000000-OSPO-L4_GHRSST-SSTfnd-Geo_Polar_Blended_Night-GLOB-v02.0-fv01.0.nc",
+          "id": "Geo_Polar_Blended_Night-OSPO-L4-GLOB-v1.0",
+          "start_time": "20241025T000000Z",
+          "stop_time": "20241026T000000Z",
+          "date_created": "20241026T113300Z",
+          "last_modified": "Sat, 26 Oct 2024 11:36:16 GMT",
+          "header_sha256": "f0364e0ce4873b397a3da264b917a6e06c8752f6ab9e659f49470338b23d84f8",
+          "created_after_observation_day": true
+        },
+        "2024-10-26": {
+          "file": "20241026000000-OSPO-L4_GHRSST-SSTfnd-Geo_Polar_Blended_Night-GLOB-v02.0-fv01.0.nc",
+          "id": "Geo_Polar_Blended_Night-OSPO-L4-GLOB-v1.0",
+          "start_time": "20241026T000000Z",
+          "stop_time": "20241027T000000Z",
+          "date_created": "20241027T113310Z",
+          "last_modified": "Sun, 27 Oct 2024 11:36:19 GMT",
+          "header_sha256": "53dbae59377f6e8cd349ac7d7c856843b2654113384feca1d3c55424f2cc3f54",
+          "created_after_observation_day": true
+        },
+        "2024-10-27": {
+          "file": "20241027000000-OSPO-L4_GHRSST-SSTfnd-Geo_Polar_Blended_Night-GLOB-v02.0-fv01.0.nc",
+          "id": "Geo_Polar_Blended_Night-OSPO-L4-GLOB-v1.0",
+          "start_time": "20241027T000000Z",
+          "stop_time": "20241028T000000Z",
+          "date_created": "20241028T113351Z",
+          "last_modified": "Mon, 28 Oct 2024 11:36:17 GMT",
+          "header_sha256": "8798668a153439f2e8417170eac69fadc58481d2e6fb4d63a86059b3b1fed9d9",
+          "created_after_observation_day": true
+        },
+        "2024-10-28": {
+          "file": "20241028000000-OSPO-L4_GHRSST-SSTfnd-Geo_Polar_Blended_Night-GLOB-v02.0-fv01.0.nc",
+          "id": "Geo_Polar_Blended_Night-OSPO-L4-GLOB-v1.0",
+          "start_time": "20241028T000000Z",
+          "stop_time": "20241029T000000Z",
+          "date_created": "20241029T113033Z",
+          "last_modified": "Tue, 29 Oct 2024 11:31:20 GMT",
+          "header_sha256": "d14251ca052cf2331404a07b0a22d4412100cf80e490507f6f09fbdaaa4151ac",
+          "created_after_observation_day": true
+        },
+        "2024-10-29": {
+          "file": "20241029000000-OSPO-L4_GHRSST-SSTfnd-Geo_Polar_Blended_Night-GLOB-v02.0-fv01.0.nc",
+          "id": "Geo_Polar_Blended_Night-OSPO-L4-GLOB-v1.0",
+          "start_time": "20241029T000000Z",
+          "stop_time": "20241030T000000Z",
+          "date_created": "20241030T113343Z",
+          "last_modified": "Wed, 30 Oct 2024 11:36:20 GMT",
+          "header_sha256": "b2b44dbe4b09ee35868126a30c2c9e8042d04ecaaf7b3d764180c16c0642562b",
+          "created_after_observation_day": true
+        },
+        "2024-10-30": {
+          "file": "20241030000000-OSPO-L4_GHRSST-SSTfnd-Geo_Polar_Blended_Night-GLOB-v02.0-fv01.0.nc",
+          "id": "Geo_Polar_Blended_Night-OSPO-L4-GLOB-v1.0",
+          "start_time": "20241030T000000Z",
+          "stop_time": "20241031T000000Z",
+          "date_created": "20241031T113339Z",
+          "last_modified": "Thu, 31 Oct 2024 11:36:07 GMT",
+          "header_sha256": "bbb7e4efe395798b1cacc9ce21dd32a15b248ae309f3f69b5b484675605d7779",
+          "created_after_observation_day": true
+        },
+        "2024-10-31": {
+          "file": "20241031000000-OSPO-L4_GHRSST-SSTfnd-Geo_Polar_Blended_Night-GLOB-v02.0-fv01.0.nc",
+          "id": "Geo_Polar_Blended_Night-OSPO-L4-GLOB-v1.0",
+          "start_time": "20241031T000000Z",
+          "stop_time": "20241101T000000Z",
+          "date_created": "20241101T113324Z",
+          "last_modified": "Fri, 01 Nov 2024 11:36:16 GMT",
+          "header_sha256": "2507073a21293b1ee09583bc55531143c776ab4f0ea0fe205588956cd60e49bc",
+          "created_after_observation_day": true
+        }
+      },
+      "example_noon_utc_cutoffs": {
+        "2024-10-01T12:00:00+00:00": {
+          "lag_0_created_by_cutoff": false,
+          "lag_0_modified_by_cutoff": false,
+          "lag_1_created_by_cutoff": true,
+          "lag_1_modified_by_cutoff": true
+        },
+        "2024-10-02T12:00:00+00:00": {
+          "lag_0_created_by_cutoff": false,
+          "lag_0_modified_by_cutoff": false,
+          "lag_1_created_by_cutoff": true,
+          "lag_1_modified_by_cutoff": true
+        },
+        "2024-10-03T12:00:00+00:00": {
+          "lag_0_created_by_cutoff": false,
+          "lag_0_modified_by_cutoff": false,
+          "lag_1_created_by_cutoff": true,
+          "lag_1_modified_by_cutoff": true
+        },
+        "2024-10-04T12:00:00+00:00": {
+          "lag_0_created_by_cutoff": false,
+          "lag_0_modified_by_cutoff": false,
+          "lag_1_created_by_cutoff": true,
+          "lag_1_modified_by_cutoff": true
+        },
+        "2024-10-05T12:00:00+00:00": {
+          "lag_0_created_by_cutoff": false,
+          "lag_0_modified_by_cutoff": false,
+          "lag_1_created_by_cutoff": true,
+          "lag_1_modified_by_cutoff": true
+        },
+        "2024-10-06T12:00:00+00:00": {
+          "lag_0_created_by_cutoff": false,
+          "lag_0_modified_by_cutoff": false,
+          "lag_1_created_by_cutoff": true,
+          "lag_1_modified_by_cutoff": true
+        },
+        "2024-10-07T12:00:00+00:00": {
+          "lag_0_created_by_cutoff": false,
+          "lag_0_modified_by_cutoff": false,
+          "lag_1_created_by_cutoff": true,
+          "lag_1_modified_by_cutoff": true
+        },
+        "2024-10-08T12:00:00+00:00": {
+          "lag_0_created_by_cutoff": false,
+          "lag_0_modified_by_cutoff": false,
+          "lag_1_created_by_cutoff": true,
+          "lag_1_modified_by_cutoff": true
+        },
+        "2024-10-09T12:00:00+00:00": {
+          "lag_0_created_by_cutoff": false,
+          "lag_0_modified_by_cutoff": false,
+          "lag_1_created_by_cutoff": true,
+          "lag_1_modified_by_cutoff": true
+        },
+        "2024-10-10T12:00:00+00:00": {
+          "lag_0_created_by_cutoff": false,
+          "lag_0_modified_by_cutoff": false,
+          "lag_1_created_by_cutoff": true,
+          "lag_1_modified_by_cutoff": true
+        },
+        "2024-10-11T12:00:00+00:00": {
+          "lag_0_created_by_cutoff": false,
+          "lag_0_modified_by_cutoff": false,
+          "lag_1_created_by_cutoff": true,
+          "lag_1_modified_by_cutoff": true
+        },
+        "2024-10-12T12:00:00+00:00": {
+          "lag_0_created_by_cutoff": false,
+          "lag_0_modified_by_cutoff": false,
+          "lag_1_created_by_cutoff": true,
+          "lag_1_modified_by_cutoff": true
+        },
+        "2024-10-13T12:00:00+00:00": {
+          "lag_0_created_by_cutoff": false,
+          "lag_0_modified_by_cutoff": false,
+          "lag_1_created_by_cutoff": true,
+          "lag_1_modified_by_cutoff": true
+        },
+        "2024-10-14T12:00:00+00:00": {
+          "lag_0_created_by_cutoff": false,
+          "lag_0_modified_by_cutoff": false,
+          "lag_1_created_by_cutoff": true,
+          "lag_1_modified_by_cutoff": true
+        },
+        "2024-10-15T12:00:00+00:00": {
+          "lag_0_created_by_cutoff": false,
+          "lag_0_modified_by_cutoff": false,
+          "lag_1_created_by_cutoff": true,
+          "lag_1_modified_by_cutoff": true
+        },
+        "2024-10-16T12:00:00+00:00": {
+          "lag_0_created_by_cutoff": false,
+          "lag_0_modified_by_cutoff": false,
+          "lag_1_created_by_cutoff": true,
+          "lag_1_modified_by_cutoff": true
+        },
+        "2024-10-17T12:00:00+00:00": {
+          "lag_0_created_by_cutoff": false,
+          "lag_0_modified_by_cutoff": false,
+          "lag_1_created_by_cutoff": true,
+          "lag_1_modified_by_cutoff": true
+        },
+        "2024-10-18T12:00:00+00:00": {
+          "lag_0_created_by_cutoff": false,
+          "lag_0_modified_by_cutoff": false,
+          "lag_1_created_by_cutoff": true,
+          "lag_1_modified_by_cutoff": true
+        },
+        "2024-10-19T12:00:00+00:00": {
+          "lag_0_created_by_cutoff": false,
+          "lag_0_modified_by_cutoff": false,
+          "lag_1_created_by_cutoff": true,
+          "lag_1_modified_by_cutoff": true
+        },
+        "2024-10-20T12:00:00+00:00": {
+          "lag_0_created_by_cutoff": false,
+          "lag_0_modified_by_cutoff": false,
+          "lag_1_created_by_cutoff": true,
+          "lag_1_modified_by_cutoff": true
+        },
+        "2024-10-21T12:00:00+00:00": {
+          "lag_0_created_by_cutoff": false,
+          "lag_0_modified_by_cutoff": false,
+          "lag_1_created_by_cutoff": true,
+          "lag_1_modified_by_cutoff": true
+        },
+        "2024-10-22T12:00:00+00:00": {
+          "lag_0_created_by_cutoff": false,
+          "lag_0_modified_by_cutoff": false,
+          "lag_1_created_by_cutoff": true,
+          "lag_1_modified_by_cutoff": true
+        },
+        "2024-10-23T12:00:00+00:00": {
+          "lag_0_created_by_cutoff": false,
+          "lag_0_modified_by_cutoff": false,
+          "lag_1_created_by_cutoff": true,
+          "lag_1_modified_by_cutoff": true
+        },
+        "2024-10-24T12:00:00+00:00": {
+          "lag_0_created_by_cutoff": false,
+          "lag_0_modified_by_cutoff": false,
+          "lag_1_created_by_cutoff": true,
+          "lag_1_modified_by_cutoff": true
+        },
+        "2024-10-25T12:00:00+00:00": {
+          "lag_0_created_by_cutoff": false,
+          "lag_0_modified_by_cutoff": false,
+          "lag_1_created_by_cutoff": true,
+          "lag_1_modified_by_cutoff": true
+        },
+        "2024-10-26T12:00:00+00:00": {
+          "lag_0_created_by_cutoff": false,
+          "lag_0_modified_by_cutoff": false,
+          "lag_1_created_by_cutoff": true,
+          "lag_1_modified_by_cutoff": true
+        },
+        "2024-10-27T12:00:00+00:00": {
+          "lag_0_created_by_cutoff": false,
+          "lag_0_modified_by_cutoff": false,
+          "lag_1_created_by_cutoff": true,
+          "lag_1_modified_by_cutoff": true
+        },
+        "2024-10-28T12:00:00+00:00": {
+          "lag_0_created_by_cutoff": false,
+          "lag_0_modified_by_cutoff": false,
+          "lag_1_created_by_cutoff": true,
+          "lag_1_modified_by_cutoff": true
+        },
+        "2024-10-29T12:00:00+00:00": {
+          "lag_0_created_by_cutoff": false,
+          "lag_0_modified_by_cutoff": false,
+          "lag_1_created_by_cutoff": true,
+          "lag_1_modified_by_cutoff": true
+        },
+        "2024-10-30T12:00:00+00:00": {
+          "lag_0_created_by_cutoff": false,
+          "lag_0_modified_by_cutoff": false,
+          "lag_1_created_by_cutoff": true,
+          "lag_1_modified_by_cutoff": true
+        },
+        "2024-10-31T12:00:00+00:00": {
+          "lag_0_created_by_cutoff": false,
+          "lag_0_modified_by_cutoff": false,
+          "lag_1_created_by_cutoff": true,
+          "lag_1_modified_by_cutoff": true
+        }
+      }
+    },
+    {
+      "first_issue": "2024-12-01",
+      "last_issue": "2024-12-28",
+      "lead_days": [
+        1,
+        2,
+        3
+      ],
+      "directory_by_date": {
+        "2024-12-01": {
+          "front_entries": 1,
+          "gfw_entries": 1
+        },
+        "2024-12-02": {
+          "front_entries": 1,
+          "gfw_entries": 1
+        },
+        "2024-12-03": {
+          "front_entries": 1,
+          "gfw_entries": 1
+        },
+        "2024-12-04": {
+          "front_entries": 1,
+          "gfw_entries": 1
+        },
+        "2024-12-05": {
+          "front_entries": 1,
+          "gfw_entries": 1
+        },
+        "2024-12-06": {
+          "front_entries": 1,
+          "gfw_entries": 1
+        },
+        "2024-12-07": {
+          "front_entries": 1,
+          "gfw_entries": 1
+        },
+        "2024-12-08": {
+          "front_entries": 1,
+          "gfw_entries": 1
+        },
+        "2024-12-09": {
+          "front_entries": 1,
+          "gfw_entries": 1
+        },
+        "2024-12-10": {
+          "front_entries": 1,
+          "gfw_entries": 1
+        },
+        "2024-12-11": {
+          "front_entries": 1,
+          "gfw_entries": 1
+        },
+        "2024-12-12": {
+          "front_entries": 1,
+          "gfw_entries": 1
+        },
+        "2024-12-13": {
+          "front_entries": 1,
+          "gfw_entries": 1
+        },
+        "2024-12-14": {
+          "front_entries": 1,
+          "gfw_entries": 1
+        },
+        "2024-12-15": {
+          "front_entries": 1,
+          "gfw_entries": 1
+        },
+        "2024-12-16": {
+          "front_entries": 1,
+          "gfw_entries": 1
+        },
+        "2024-12-17": {
+          "front_entries": 1,
+          "gfw_entries": 1
+        },
+        "2024-12-18": {
+          "front_entries": 1,
+          "gfw_entries": 1
+        },
+        "2024-12-19": {
+          "front_entries": 1,
+          "gfw_entries": 1
+        },
+        "2024-12-20": {
+          "front_entries": 1,
+          "gfw_entries": 1
+        },
+        "2024-12-21": {
+          "front_entries": 1,
+          "gfw_entries": 1
+        },
+        "2024-12-22": {
+          "front_entries": 1,
+          "gfw_entries": 1
+        },
+        "2024-12-23": {
+          "front_entries": 1,
+          "gfw_entries": 1
+        },
+        "2024-12-24": {
+          "front_entries": 1,
+          "gfw_entries": 1
+        },
+        "2024-12-25": {
+          "front_entries": 1,
+          "gfw_entries": 1
+        },
+        "2024-12-26": {
+          "front_entries": 1,
+          "gfw_entries": 1
+        },
+        "2024-12-27": {
+          "front_entries": 1,
+          "gfw_entries": 1
+        },
+        "2024-12-28": {
+          "front_entries": 1,
+          "gfw_entries": 1
+        },
+        "2024-12-29": {
+          "front_entries": 1,
+          "gfw_entries": 1
+        },
+        "2024-12-30": {
+          "front_entries": 1,
+          "gfw_entries": 1
+        },
+        "2024-12-31": {
+          "front_entries": 1,
+          "gfw_entries": 1
+        }
+      },
+      "sst_headers_by_observation_day": {
+        "2024-11-30": {
+          "file": "20241130000000-OSPO-L4_GHRSST-SSTfnd-Geo_Polar_Blended_Night-GLOB-v02.0-fv01.0.nc",
+          "id": "Geo_Polar_Blended_Night-OSPO-L4-GLOB-v1.0",
+          "start_time": "20241130T000000Z",
+          "stop_time": "20241201T000000Z",
+          "date_created": "20241201T113303Z",
+          "last_modified": "Sun, 01 Dec 2024 11:36:21 GMT",
+          "header_sha256": "079dd3fe695d64ae8927928da59136a666e86de619dbcfa3e8bd9d5438b6e35d",
+          "created_after_observation_day": true
+        },
+        "2024-12-01": {
+          "file": "20241201000000-OSPO-L4_GHRSST-SSTfnd-Geo_Polar_Blended_Night-GLOB-v02.0-fv01.0.nc",
+          "id": "Geo_Polar_Blended_Night-OSPO-L4-GLOB-v1.0",
+          "start_time": "20241201T000000Z",
+          "stop_time": "20241202T000000Z",
+          "date_created": "20241202T113324Z",
+          "last_modified": "Mon, 02 Dec 2024 11:36:23 GMT",
+          "header_sha256": "21d16e5774aabacf7e7756952c2d0059183577e1a89ca969145efb46c8426571",
+          "created_after_observation_day": true
+        },
+        "2024-12-02": {
+          "file": "20241202000000-OSPO-L4_GHRSST-SSTfnd-Geo_Polar_Blended_Night-GLOB-v02.0-fv01.0.nc",
+          "id": "Geo_Polar_Blended_Night-OSPO-L4-GLOB-v1.0",
+          "start_time": "20241202T000000Z",
+          "stop_time": "20241203T000000Z",
+          "date_created": "20241203T113038Z",
+          "last_modified": "Tue, 03 Dec 2024 11:31:23 GMT",
+          "header_sha256": "6c606adc1b818b129da43efd7499e95524e5f090494b25977ed437f508060eb0",
+          "created_after_observation_day": true
+        },
+        "2024-12-03": {
+          "file": "20241203000000-OSPO-L4_GHRSST-SSTfnd-Geo_Polar_Blended_Night-GLOB-v02.0-fv01.0.nc",
+          "id": "Geo_Polar_Blended_Night-OSPO-L4-GLOB-v1.0",
+          "start_time": "20241203T000000Z",
+          "stop_time": "20241204T000000Z",
+          "date_created": "20241204T113328Z",
+          "last_modified": "Wed, 04 Dec 2024 11:36:23 GMT",
+          "header_sha256": "4cce2657df5cad9a10e515d79dcac5cf6fddb8b7e47b7b35152792cf7fad9e8e",
+          "created_after_observation_day": true
+        },
+        "2024-12-04": {
+          "file": "20241204000000-OSPO-L4_GHRSST-SSTfnd-Geo_Polar_Blended_Night-GLOB-v02.0-fv01.0.nc",
+          "id": "Geo_Polar_Blended_Night-OSPO-L4-GLOB-v1.0",
+          "start_time": "20241204T000000Z",
+          "stop_time": "20241205T000000Z",
+          "date_created": "20241205T113348Z",
+          "last_modified": "Thu, 05 Dec 2024 11:36:05 GMT",
+          "header_sha256": "bc1e5f45462b259b5bcdec2150f6c632413c37d146a59b580baa7e7ebdd6c2c6",
+          "created_after_observation_day": true
+        },
+        "2024-12-05": {
+          "file": "20241205000000-OSPO-L4_GHRSST-SSTfnd-Geo_Polar_Blended_Night-GLOB-v02.0-fv01.0.nc",
+          "id": "Geo_Polar_Blended_Night-OSPO-L4-GLOB-v1.0",
+          "start_time": "20241205T000000Z",
+          "stop_time": "20241206T000000Z",
+          "date_created": "20241206T113455Z",
+          "last_modified": "Fri, 06 Dec 2024 11:36:08 GMT",
+          "header_sha256": "9c4317ef8d9cad42caeab7327618297870f57e70f1663a444477e355a06f56b2",
+          "created_after_observation_day": true
+        },
+        "2024-12-06": {
+          "file": "20241206000000-OSPO-L4_GHRSST-SSTfnd-Geo_Polar_Blended_Night-GLOB-v02.0-fv01.0.nc",
+          "id": "Geo_Polar_Blended_Night-OSPO-L4-GLOB-v1.0",
+          "start_time": "20241206T000000Z",
+          "stop_time": "20241207T000000Z",
+          "date_created": "20241207T113312Z",
+          "last_modified": "Sat, 07 Dec 2024 11:36:03 GMT",
+          "header_sha256": "5d18574b5977f8f6870285a22a0d311992435724292419dabdf5b29cb3f62670",
+          "created_after_observation_day": true
+        },
+        "2024-12-07": {
+          "file": "20241207000000-OSPO-L4_GHRSST-SSTfnd-Geo_Polar_Blended_Night-GLOB-v02.0-fv01.0.nc",
+          "id": "Geo_Polar_Blended_Night-OSPO-L4-GLOB-v1.0",
+          "start_time": "20241207T000000Z",
+          "stop_time": "20241208T000000Z",
+          "date_created": "20241208T113301Z",
+          "last_modified": "Sun, 08 Dec 2024 11:36:09 GMT",
+          "header_sha256": "a1b0de8d6e9b5058068c44f11729da2ac50372c5c5c8de29c8750c244e1537d7",
+          "created_after_observation_day": true
+        },
+        "2024-12-08": {
+          "file": "20241208000000-OSPO-L4_GHRSST-SSTfnd-Geo_Polar_Blended_Night-GLOB-v02.0-fv01.0.nc",
+          "id": "Geo_Polar_Blended_Night-OSPO-L4-GLOB-v1.0",
+          "start_time": "20241208T000000Z",
+          "stop_time": "20241209T000000Z",
+          "date_created": "20241209T113449Z",
+          "last_modified": "Mon, 09 Dec 2024 11:36:06 GMT",
+          "header_sha256": "11b7da674953c7d03a4ded9946bdf6b1093f05df92e2014ae51e20d6316c3c6f",
+          "created_after_observation_day": true
+        },
+        "2024-12-09": {
+          "file": "20241209000000-OSPO-L4_GHRSST-SSTfnd-Geo_Polar_Blended_Night-GLOB-v02.0-fv01.0.nc",
+          "id": "Geo_Polar_Blended_Night-OSPO-L4-GLOB-v1.0",
+          "start_time": "20241209T000000Z",
+          "stop_time": "20241210T000000Z",
+          "date_created": "20241210T113345Z",
+          "last_modified": "Tue, 10 Dec 2024 11:36:08 GMT",
+          "header_sha256": "b3b3fead2a980fee9fa2af9e81e6dc2f6b7f2db5144a65ccaf96d486b139c2c5",
+          "created_after_observation_day": true
+        },
+        "2024-12-10": {
+          "file": "20241210000000-OSPO-L4_GHRSST-SSTfnd-Geo_Polar_Blended_Night-GLOB-v02.0-fv01.0.nc",
+          "id": "Geo_Polar_Blended_Night-OSPO-L4-GLOB-v1.0",
+          "start_time": "20241210T000000Z",
+          "stop_time": "20241211T000000Z",
+          "date_created": "20241211T113058Z",
+          "last_modified": "Wed, 11 Dec 2024 11:36:05 GMT",
+          "header_sha256": "d3edda1df12f6059d20164e73e63561c5ac604b134451e6a671dda74178dead7",
+          "created_after_observation_day": true
+        },
+        "2024-12-11": {
+          "file": "20241211000000-OSPO-L4_GHRSST-SSTfnd-Geo_Polar_Blended_Night-GLOB-v02.0-fv01.0.nc",
+          "id": "Geo_Polar_Blended_Night-OSPO-L4-GLOB-v1.0",
+          "start_time": "20241211T000000Z",
+          "stop_time": "20241212T000000Z",
+          "date_created": "20241212T113345Z",
+          "last_modified": "Thu, 12 Dec 2024 11:36:10 GMT",
+          "header_sha256": "3eeec2a2510041ecaa8a28080eb2a6df3165ae2c47789da23b7b7ca26831f9f1",
+          "created_after_observation_day": true
+        },
+        "2024-12-12": {
+          "file": "20241212000000-OSPO-L4_GHRSST-SSTfnd-Geo_Polar_Blended_Night-GLOB-v02.0-fv01.0.nc",
+          "id": "Geo_Polar_Blended_Night-OSPO-L4-GLOB-v1.0",
+          "start_time": "20241212T000000Z",
+          "stop_time": "20241213T000000Z",
+          "date_created": "20241213T113302Z",
+          "last_modified": "Fri, 13 Dec 2024 11:36:06 GMT",
+          "header_sha256": "37cd0dfd6b37b6e0387449db0e6125ad95127fe5b63af9ac469f2bde3a1ba81d",
+          "created_after_observation_day": true
+        },
+        "2024-12-13": {
+          "file": "20241213000000-OSPO-L4_GHRSST-SSTfnd-Geo_Polar_Blended_Night-GLOB-v02.0-fv01.0.nc",
+          "id": "Geo_Polar_Blended_Night-OSPO-L4-GLOB-v1.0",
+          "start_time": "20241213T000000Z",
+          "stop_time": "20241214T000000Z",
+          "date_created": "20241214T113253Z",
+          "last_modified": "Sat, 14 Dec 2024 11:36:11 GMT",
+          "header_sha256": "663387f6f05fb2ed333d09bb42f3139405eec545da787484b0e93bc94105b981",
+          "created_after_observation_day": true
+        },
+        "2024-12-14": {
+          "file": "20241214000000-OSPO-L4_GHRSST-SSTfnd-Geo_Polar_Blended_Night-GLOB-v02.0-fv01.0.nc",
+          "id": "Geo_Polar_Blended_Night-OSPO-L4-GLOB-v1.0",
+          "start_time": "20241214T000000Z",
+          "stop_time": "20241215T000000Z",
+          "date_created": "20241215T113221Z",
+          "last_modified": "Sun, 15 Dec 2024 11:36:11 GMT",
+          "header_sha256": "d0bf5ca048b659b485bac270177f2a8373ca075124b06fc86f200fced592ebee",
+          "created_after_observation_day": true
+        },
+        "2024-12-15": {
+          "file": "20241215000000-OSPO-L4_GHRSST-SSTfnd-Geo_Polar_Blended_Night-GLOB-v02.0-fv01.0.nc",
+          "id": "Geo_Polar_Blended_Night-OSPO-L4-GLOB-v1.0",
+          "start_time": "20241215T000000Z",
+          "stop_time": "20241216T000000Z",
+          "date_created": "20241216T113257Z",
+          "last_modified": "Mon, 16 Dec 2024 11:36:12 GMT",
+          "header_sha256": "6162d9763d4ae1b3a26c2e340c6088cd446f87be9c170afcc3a60fba209cc658",
+          "created_after_observation_day": true
+        },
+        "2024-12-16": {
+          "file": "20241216000000-OSPO-L4_GHRSST-SSTfnd-Geo_Polar_Blended_Night-GLOB-v02.0-fv01.0.nc",
+          "id": "Geo_Polar_Blended_Night-OSPO-L4-GLOB-v1.0",
+          "start_time": "20241216T000000Z",
+          "stop_time": "20241217T000000Z",
+          "date_created": "20241217T113310Z",
+          "last_modified": "Tue, 17 Dec 2024 11:36:12 GMT",
+          "header_sha256": "55f78db94335209c8c9c0b116eb02adeb4f6156b565b45e61f8595945bcb9bf6",
+          "created_after_observation_day": true
+        },
+        "2024-12-17": {
+          "file": "20241217000000-OSPO-L4_GHRSST-SSTfnd-Geo_Polar_Blended_Night-GLOB-v02.0-fv01.0.nc",
+          "id": "Geo_Polar_Blended_Night-OSPO-L4-GLOB-v1.0",
+          "start_time": "20241217T000000Z",
+          "stop_time": "20241218T000000Z",
+          "date_created": "20241218T113327Z",
+          "last_modified": "Wed, 18 Dec 2024 11:36:13 GMT",
+          "header_sha256": "d6af81abff828f8d6f4ba6d381025cdf7d579198f4a80302c7a571203fd833d4",
+          "created_after_observation_day": true
+        },
+        "2024-12-18": {
+          "file": "20241218000000-OSPO-L4_GHRSST-SSTfnd-Geo_Polar_Blended_Night-GLOB-v02.0-fv01.0.nc",
+          "id": "Geo_Polar_Blended_Night-OSPO-L4-GLOB-v1.0",
+          "start_time": "20241218T000000Z",
+          "stop_time": "20241219T000000Z",
+          "date_created": "20241219T113234Z",
+          "last_modified": "Thu, 19 Dec 2024 11:36:12 GMT",
+          "header_sha256": "30ae5768a662affbb4a7617bfffc0a3ad20544e4ac6b2debcd5c36b5d647adb5",
+          "created_after_observation_day": true
+        },
+        "2024-12-19": {
+          "file": "20241219000000-OSPO-L4_GHRSST-SSTfnd-Geo_Polar_Blended_Night-GLOB-v02.0-fv01.0.nc",
+          "id": "Geo_Polar_Blended_Night-OSPO-L4-GLOB-v1.0",
+          "start_time": "20241219T000000Z",
+          "stop_time": "20241220T000000Z",
+          "date_created": "20241220T113241Z",
+          "last_modified": "Fri, 20 Dec 2024 11:36:14 GMT",
+          "header_sha256": "d7ec987c6d01df3f3c52a6a201647cf55ac13bd3c45be8ff275db322b82e9610",
+          "created_after_observation_day": true
+        },
+        "2024-12-20": {
+          "file": "20241220000000-OSPO-L4_GHRSST-SSTfnd-Geo_Polar_Blended_Night-GLOB-v02.0-fv01.0.nc",
+          "id": "Geo_Polar_Blended_Night-OSPO-L4-GLOB-v1.0",
+          "start_time": "20241220T000000Z",
+          "stop_time": "20241221T000000Z",
+          "date_created": "20241221T113226Z",
+          "last_modified": "Sat, 21 Dec 2024 11:36:12 GMT",
+          "header_sha256": "3df42bcda6544ee3e9c444f0a9bc250ac12aa1c1d3ea48b1e5f3ca53c0dc64dd",
+          "created_after_observation_day": true
+        },
+        "2024-12-21": {
+          "file": "20241221000000-OSPO-L4_GHRSST-SSTfnd-Geo_Polar_Blended_Night-GLOB-v02.0-fv01.0.nc",
+          "id": "Geo_Polar_Blended_Night-OSPO-L4-GLOB-v1.0",
+          "start_time": "20241221T000000Z",
+          "stop_time": "20241222T000000Z",
+          "date_created": "20241222T113256Z",
+          "last_modified": "Sun, 22 Dec 2024 11:36:14 GMT",
+          "header_sha256": "bf4f3a4379c81b7b4c207925b75cc9494be2c40352461f146d49bc74f093b274",
+          "created_after_observation_day": true
+        },
+        "2024-12-22": {
+          "file": "20241222000000-OSPO-L4_GHRSST-SSTfnd-Geo_Polar_Blended_Night-GLOB-v02.0-fv01.0.nc",
+          "id": "Geo_Polar_Blended_Night-OSPO-L4-GLOB-v1.0",
+          "start_time": "20241222T000000Z",
+          "stop_time": "20241223T000000Z",
+          "date_created": "20241223T113245Z",
+          "last_modified": "Mon, 23 Dec 2024 11:36:15 GMT",
+          "header_sha256": "6f327b901046755af2f7eaa4e4f081d1d5cf546e93fd217f18ec1c32fac6e53b",
+          "created_after_observation_day": true
+        },
+        "2024-12-23": {
+          "file": "20241223000000-OSPO-L4_GHRSST-SSTfnd-Geo_Polar_Blended_Night-GLOB-v02.0-fv01.0.nc",
+          "id": "Geo_Polar_Blended_Night-OSPO-L4-GLOB-v1.0",
+          "start_time": "20241223T000000Z",
+          "stop_time": "20241224T000000Z",
+          "date_created": "20241224T113136Z",
+          "last_modified": "Tue, 24 Dec 2024 11:36:16 GMT",
+          "header_sha256": "9966ea016fc1a45c9e4706b505ec3d818ec17a9589b86f7c8f97e54072a71e89",
+          "created_after_observation_day": true
+        },
+        "2024-12-24": {
+          "file": "20241224000000-OSPO-L4_GHRSST-SSTfnd-Geo_Polar_Blended_Night-GLOB-v02.0-fv01.0.nc",
+          "id": "Geo_Polar_Blended_Night-OSPO-L4-GLOB-v1.0",
+          "start_time": "20241224T000000Z",
+          "stop_time": "20241225T000000Z",
+          "date_created": "20241225T113221Z",
+          "last_modified": "Wed, 25 Dec 2024 11:36:16 GMT",
+          "header_sha256": "79fd0976ec560b7321475b7618769a98c76e0b8443b66a2991c3a1a41b6bacc8",
+          "created_after_observation_day": true
+        },
+        "2024-12-25": {
+          "file": "20241225000000-OSPO-L4_GHRSST-SSTfnd-Geo_Polar_Blended_Night-GLOB-v02.0-fv01.0.nc",
+          "id": "Geo_Polar_Blended_Night-OSPO-L4-GLOB-v1.0",
+          "start_time": "20241225T000000Z",
+          "stop_time": "20241226T000000Z",
+          "date_created": "20241226T113137Z",
+          "last_modified": "Thu, 26 Dec 2024 11:36:17 GMT",
+          "header_sha256": "fdf47fb81f524f93b0ac0def587beb41d3c1b83a1aae0d62cc96b2222d55317b",
+          "created_after_observation_day": true
+        },
+        "2024-12-26": {
+          "file": "20241226000000-OSPO-L4_GHRSST-SSTfnd-Geo_Polar_Blended_Night-GLOB-v02.0-fv01.0.nc",
+          "id": "Geo_Polar_Blended_Night-OSPO-L4-GLOB-v1.0",
+          "start_time": "20241226T000000Z",
+          "stop_time": "20241227T000000Z",
+          "date_created": "20241227T113145Z",
+          "last_modified": "Fri, 27 Dec 2024 11:36:16 GMT",
+          "header_sha256": "e2dfe850a9abb01aed7c778104842a1d03c2294c974885e99f2203b889fe82a4",
+          "created_after_observation_day": true
+        },
+        "2024-12-27": {
+          "file": "20241227000000-OSPO-L4_GHRSST-SSTfnd-Geo_Polar_Blended_Night-GLOB-v02.0-fv01.0.nc",
+          "id": "Geo_Polar_Blended_Night-OSPO-L4-GLOB-v1.0",
+          "start_time": "20241227T000000Z",
+          "stop_time": "20241228T000000Z",
+          "date_created": "20241228T113200Z",
+          "last_modified": "Sat, 28 Dec 2024 11:36:17 GMT",
+          "header_sha256": "8f854dbde5c6dfa262e57a46e850ce0761b46311e77162a32938886fa61ec999",
+          "created_after_observation_day": true
+        },
+        "2024-12-28": {
+          "file": "20241228000000-OSPO-L4_GHRSST-SSTfnd-Geo_Polar_Blended_Night-GLOB-v02.0-fv01.0.nc",
+          "id": "Geo_Polar_Blended_Night-OSPO-L4-GLOB-v1.0",
+          "start_time": "20241228T000000Z",
+          "stop_time": "20241229T000000Z",
+          "date_created": "20241229T113132Z",
+          "last_modified": "Sun, 29 Dec 2024 11:36:18 GMT",
+          "header_sha256": "8959be5c9902139e091f3b9ec3fcf90ce6367f836647642598c742dd62299c30",
+          "created_after_observation_day": true
+        }
+      },
+      "example_noon_utc_cutoffs": {
+        "2024-12-01T12:00:00+00:00": {
+          "lag_0_created_by_cutoff": false,
+          "lag_0_modified_by_cutoff": false,
+          "lag_1_created_by_cutoff": true,
+          "lag_1_modified_by_cutoff": true
+        },
+        "2024-12-02T12:00:00+00:00": {
+          "lag_0_created_by_cutoff": false,
+          "lag_0_modified_by_cutoff": false,
+          "lag_1_created_by_cutoff": true,
+          "lag_1_modified_by_cutoff": true
+        },
+        "2024-12-03T12:00:00+00:00": {
+          "lag_0_created_by_cutoff": false,
+          "lag_0_modified_by_cutoff": false,
+          "lag_1_created_by_cutoff": true,
+          "lag_1_modified_by_cutoff": true
+        },
+        "2024-12-04T12:00:00+00:00": {
+          "lag_0_created_by_cutoff": false,
+          "lag_0_modified_by_cutoff": false,
+          "lag_1_created_by_cutoff": true,
+          "lag_1_modified_by_cutoff": true
+        },
+        "2024-12-05T12:00:00+00:00": {
+          "lag_0_created_by_cutoff": false,
+          "lag_0_modified_by_cutoff": false,
+          "lag_1_created_by_cutoff": true,
+          "lag_1_modified_by_cutoff": true
+        },
+        "2024-12-06T12:00:00+00:00": {
+          "lag_0_created_by_cutoff": false,
+          "lag_0_modified_by_cutoff": false,
+          "lag_1_created_by_cutoff": true,
+          "lag_1_modified_by_cutoff": true
+        },
+        "2024-12-07T12:00:00+00:00": {
+          "lag_0_created_by_cutoff": false,
+          "lag_0_modified_by_cutoff": false,
+          "lag_1_created_by_cutoff": true,
+          "lag_1_modified_by_cutoff": true
+        },
+        "2024-12-08T12:00:00+00:00": {
+          "lag_0_created_by_cutoff": false,
+          "lag_0_modified_by_cutoff": false,
+          "lag_1_created_by_cutoff": true,
+          "lag_1_modified_by_cutoff": true
+        },
+        "2024-12-09T12:00:00+00:00": {
+          "lag_0_created_by_cutoff": false,
+          "lag_0_modified_by_cutoff": false,
+          "lag_1_created_by_cutoff": true,
+          "lag_1_modified_by_cutoff": true
+        },
+        "2024-12-10T12:00:00+00:00": {
+          "lag_0_created_by_cutoff": false,
+          "lag_0_modified_by_cutoff": false,
+          "lag_1_created_by_cutoff": true,
+          "lag_1_modified_by_cutoff": true
+        },
+        "2024-12-11T12:00:00+00:00": {
+          "lag_0_created_by_cutoff": false,
+          "lag_0_modified_by_cutoff": false,
+          "lag_1_created_by_cutoff": true,
+          "lag_1_modified_by_cutoff": true
+        },
+        "2024-12-12T12:00:00+00:00": {
+          "lag_0_created_by_cutoff": false,
+          "lag_0_modified_by_cutoff": false,
+          "lag_1_created_by_cutoff": true,
+          "lag_1_modified_by_cutoff": true
+        },
+        "2024-12-13T12:00:00+00:00": {
+          "lag_0_created_by_cutoff": false,
+          "lag_0_modified_by_cutoff": false,
+          "lag_1_created_by_cutoff": true,
+          "lag_1_modified_by_cutoff": true
+        },
+        "2024-12-14T12:00:00+00:00": {
+          "lag_0_created_by_cutoff": false,
+          "lag_0_modified_by_cutoff": false,
+          "lag_1_created_by_cutoff": true,
+          "lag_1_modified_by_cutoff": true
+        },
+        "2024-12-15T12:00:00+00:00": {
+          "lag_0_created_by_cutoff": false,
+          "lag_0_modified_by_cutoff": false,
+          "lag_1_created_by_cutoff": true,
+          "lag_1_modified_by_cutoff": true
+        },
+        "2024-12-16T12:00:00+00:00": {
+          "lag_0_created_by_cutoff": false,
+          "lag_0_modified_by_cutoff": false,
+          "lag_1_created_by_cutoff": true,
+          "lag_1_modified_by_cutoff": true
+        },
+        "2024-12-17T12:00:00+00:00": {
+          "lag_0_created_by_cutoff": false,
+          "lag_0_modified_by_cutoff": false,
+          "lag_1_created_by_cutoff": true,
+          "lag_1_modified_by_cutoff": true
+        },
+        "2024-12-18T12:00:00+00:00": {
+          "lag_0_created_by_cutoff": false,
+          "lag_0_modified_by_cutoff": false,
+          "lag_1_created_by_cutoff": true,
+          "lag_1_modified_by_cutoff": true
+        },
+        "2024-12-19T12:00:00+00:00": {
+          "lag_0_created_by_cutoff": false,
+          "lag_0_modified_by_cutoff": false,
+          "lag_1_created_by_cutoff": true,
+          "lag_1_modified_by_cutoff": true
+        },
+        "2024-12-20T12:00:00+00:00": {
+          "lag_0_created_by_cutoff": false,
+          "lag_0_modified_by_cutoff": false,
+          "lag_1_created_by_cutoff": true,
+          "lag_1_modified_by_cutoff": true
+        },
+        "2024-12-21T12:00:00+00:00": {
+          "lag_0_created_by_cutoff": false,
+          "lag_0_modified_by_cutoff": false,
+          "lag_1_created_by_cutoff": true,
+          "lag_1_modified_by_cutoff": true
+        },
+        "2024-12-22T12:00:00+00:00": {
+          "lag_0_created_by_cutoff": false,
+          "lag_0_modified_by_cutoff": false,
+          "lag_1_created_by_cutoff": true,
+          "lag_1_modified_by_cutoff": true
+        },
+        "2024-12-23T12:00:00+00:00": {
+          "lag_0_created_by_cutoff": false,
+          "lag_0_modified_by_cutoff": false,
+          "lag_1_created_by_cutoff": true,
+          "lag_1_modified_by_cutoff": true
+        },
+        "2024-12-24T12:00:00+00:00": {
+          "lag_0_created_by_cutoff": false,
+          "lag_0_modified_by_cutoff": false,
+          "lag_1_created_by_cutoff": true,
+          "lag_1_modified_by_cutoff": true
+        },
+        "2024-12-25T12:00:00+00:00": {
+          "lag_0_created_by_cutoff": false,
+          "lag_0_modified_by_cutoff": false,
+          "lag_1_created_by_cutoff": true,
+          "lag_1_modified_by_cutoff": true
+        },
+        "2024-12-26T12:00:00+00:00": {
+          "lag_0_created_by_cutoff": false,
+          "lag_0_modified_by_cutoff": false,
+          "lag_1_created_by_cutoff": true,
+          "lag_1_modified_by_cutoff": true
+        },
+        "2024-12-27T12:00:00+00:00": {
+          "lag_0_created_by_cutoff": false,
+          "lag_0_modified_by_cutoff": false,
+          "lag_1_created_by_cutoff": true,
+          "lag_1_modified_by_cutoff": true
+        },
+        "2024-12-28T12:00:00+00:00": {
+          "lag_0_created_by_cutoff": false,
+          "lag_0_modified_by_cutoff": false,
+          "lag_1_created_by_cutoff": true,
+          "lag_1_modified_by_cutoff": true
+        }
+      }
+    }
+  ]
+}

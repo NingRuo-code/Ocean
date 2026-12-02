@@ -1,0 +1,125 @@
+{
+  "schema_version": "ocean-fixed-circle-he/v1",
+  "source": "Ocean authored fixed-circle development fixture",
+  "version": "2026-11-22.1",
+  "license": "CC0-1.0",
+  "permissions": [
+    "local_compute",
+    "owner_aggregate"
+  ],
+  "evidence_kind": "development_fixture",
+  "geometry": {
+    "longitude": 124,
+    "latitude": 30,
+    "radius_km": 20
+  },
+  "support_id": "development-central20-wet-reception/v1",
+  "support_definition": "Intersections of the fixed WGS84 disk with declared non-overlapping wet cells during their valid reception intervals. Fishing observations are complete only on days explicitly confirmed. Unobserved area-time remains outside the denominator.",
+  "day_boundary": "UTC",
+  "hours_unit": "h",
+  "area_time_unit": "km2.day",
+  "activity_definition": "AIS apparent fishing",
+  "received_at": "2024-08-08T18:00:00Z",
+  "environment": [
+    {
+      "kind": "sst",
+      "source": "Ocean authored SST",
+      "version": "v1",
+      "observed_start": "2024-08-06T00:00:00Z",
+      "observed_end": "2024-08-07T00:00:00Z",
+      "available_at": "2024-08-07T12:00:00Z",
+      "value": 24.6
+    },
+    {
+      "kind": "front",
+      "source": "Ocean authored front",
+      "version": "v1",
+      "observed_start": "2024-08-06T00:00:00Z",
+      "observed_end": "2024-08-07T00:00:00Z",
+      "available_at": "2024-08-07T13:00:00Z",
+      "value": 1.2
+    },
+    {
+      "kind": "sst",
+      "source": "Ocean authored supplemental SST",
+      "version": "v1",
+      "observed_start": "2024-08-05T00:00:00Z",
+      "observed_end": "2024-08-06T00:00:00Z",
+      "available_at": null,
+      "value": 24.1
+    }
+  ],
+  "mode": "provider_daily",
+  "days": [
+    {
+      "date": "2024-08-01",
+      "available_at": null,
+      "coverage_complete": false,
+      "activity_complete": false,
+      "hours": null,
+      "area_time": null,
+      "hours_support": "development-central20-wet-reception/v1",
+      "area_time_support": "development-central20-wet-reception/v1"
+    },
+    {
+      "date": "2024-08-02",
+      "available_at": "2024-08-03T06:00:00Z",
+      "coverage_complete": true,
+      "activity_complete": false,
+      "hours": null,
+      "area_time": 0,
+      "hours_support": "development-central20-wet-reception/v1",
+      "area_time_support": "development-central20-wet-reception/v1"
+    },
+    {
+      "date": "2024-08-03",
+      "available_at": "2024-08-04T06:00:00Z",
+      "coverage_complete": true,
+      "activity_complete": true,
+      "hours": 0,
+      "area_time": 0.25,
+      "hours_support": "development-central20-wet-reception/v1",
+      "area_time_support": "development-central20-wet-reception/v1"
+    },
+    {
+      "date": "2024-08-04",
+      "available_at": "2024-08-05T06:00:00Z",
+      "coverage_complete": true,
+      "activity_complete": false,
+      "hours": null,
+      "area_time": 0.25,
+      "hours_support": "development-central20-wet-reception/v1",
+      "area_time_support": "development-central20-wet-reception/v1"
+    },
+    {
+      "date": "2024-08-05",
+      "available_at": "2024-08-06T06:00:00Z",
+      "coverage_complete": true,
+      "activity_complete": true,
+      "hours": 0.25,
+      "area_time": 0.020833333333333332,
+      "hours_support": "development-central20-wet-reception/v1",
+      "area_time_support": "development-central20-wet-reception/v1"
+    },
+    {
+      "date": "2024-08-06",
+      "available_at": "2024-08-07T06:00:00Z",
+      "coverage_complete": true,
+      "activity_complete": true,
+      "hours": 0.25,
+      "area_time": 0.020833333333333332,
+      "hours_support": "development-central20-wet-reception/v1",
+      "area_time_support": "development-central20-wet-reception/v1"
+    },
+    {
+      "date": "2024-08-07",
+      "available_at": null,
+      "coverage_complete": false,
+      "activity_complete": false,
+      "hours": null,
+      "area_time": null,
+      "hours_support": "development-central20-wet-reception/v1",
+      "area_time_support": "development-central20-wet-reception/v1"
+    }
+  ]
+}

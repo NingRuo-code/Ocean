@@ -20,6 +20,36 @@ STAGES = ("accepted", "processing", "validating", "registering", "ready")
 LEASE_SECONDS = 60
 RECORD_LIMIT = 1_048_576
 ERRORS = {"processing_failed", "evidence_changed", "worker_interrupted"}
+CLEANUP_POLICY = "released-display-payload/v1"
+
+
+def has_cleanup_receipts(db):
+    return db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='preparation_cleanup'").fetchone()
+
+
+def cleanup_receipt(db, artifact_id, *, task_id=None, plan_id=None):
+    if not has_cleanup_receipts(db):
+        return None
+    if plan_id is not None:
+        row = db.execute("SELECT receipt,digest FROM preparation_cleanup WHERE artifact=? AND plan=?",
+                         (artifact_id, plan_id)).fetchone()
+    elif task_id is not None:
+        row = db.execute("SELECT receipt,digest FROM preparation_cleanup "
+                         "WHERE artifact=? AND json_extract(receipt,'$.task_id')=? ORDER BY rowid DESC LIMIT 1",
+                         (artifact_id, task_id)).fetchone()
+    else:
+        row = db.execute("SELECT receipt,digest FROM preparation_cleanup WHERE artifact=? AND current=1",
+                         (artifact_id,)).fetchone()
+    if row is None:
+        return None
+    receipt = decode_controlled_json(row[0], RECORD_LIMIT)
+    if content_id(receipt) != row[1] or receipt["artifact_id"] != artifact_id or receipt["policy"] != CLEANUP_POLICY:
+        raise RunStoreError("unavailable")
+    if plan_id is not None and receipt["plan_id"] != plan_id:
+        raise RunStoreError("unavailable")
+    if task_id is not None and receipt["task_id"] != task_id:
+        return None
+    return receipt
 
 
 def checked_artifact_fields(value, expected):
@@ -44,8 +74,9 @@ def checked_artifact(artifact, expected):
 class PreparationStore(RunStore):
     """Use the same owner intent and atomic SQLite receipt contract as the analysis runs."""
 
-    def __init__(self, path):
+    def __init__(self, path, *, payload_budget=None):
         super().__init__(path)
+        self.payload_budget = payload_budget
         self.application_id = 0x4F505250
         self.schema = SCHEMA
 
@@ -59,6 +90,11 @@ class PreparationStore(RunStore):
                 or value["owner_scope"] != "single_configured_owner"):
             raise RunStoreError("unavailable")
         state, stages = value["state"], value["state_history"]
+        if "failure_reason" in value and not (
+            value["failure_reason"] == "artifact_capacity" and value["error"] == "processing_failed"
+            and stages == [*STAGES[:-1], "failed"] and state == "failed"
+        ):
+            raise RunStoreError("unavailable")
         if state == "failed":
             if (len(stages) not in range(2, len(STAGES) + 1) or stages[:-1] != list(STAGES[:len(stages) - 1])
                     or stages[-1] != state or value["error"] not in ERRORS):
@@ -120,28 +156,13 @@ class PreparationStore(RunStore):
             if next_state != "failed" and next_state != STAGES[STAGES.index(state) + 1]:
                 raise RunStoreError("unavailable")
             if next_state == "ready":
-                artifact_id = checked_artifact(artifact, record["expected"])
-                raw_artifact = json.dumps(artifact, allow_nan=False, separators=(",", ":"))
-                if len(raw_artifact.encode("utf-8")) > RECORD_LIMIT:
-                    raise RunStoreError("unavailable")
-                db.execute("CREATE TABLE IF NOT EXISTS preparation_artifacts("
-                           "identity TEXT PRIMARY KEY, payload TEXT NOT NULL)")
-                current = db.execute("SELECT payload FROM preparation_artifacts WHERE identity=?",
-                                     (artifact_id,)).fetchone()
-                if current is None:
-                    db.execute("INSERT INTO preparation_artifacts VALUES(?,?)", (artifact_id, raw_artifact))
-                    known = db.execute(
-                        "SELECT 1 FROM runs WHERE json_extract(payload,'$.artifact.artifact_id')=? LIMIT 1", (artifact_id,)
-                    ).fetchone()
-                    if known is None:
-                        register_artifact(db, artifact_id)
-                elif checked_artifact(decode_controlled_json(current[0], RECORD_LIMIT), record["expected"]) != artifact_id:
-                    raise RunStoreError("unavailable")
-                change_reference(db, artifact_id, "shared_task", identity, True)
-                artifact = {key: value for key, value in artifact.items() if key != "display"}
-                record["artifact_storage"] = "separate"
-                record["finished_at"] = now
-            elif next_state == "failed":
+                if self.register_result(db, record, artifact):
+                    artifact = {key: value for key, value in artifact.items() if key != "display"}
+                    record["artifact_storage"] = "separate"
+                else:
+                    next_state, artifact, error = "failed", None, "processing_failed"
+                    record["failure_reason"] = "artifact_capacity"
+            if next_state in {"ready", "failed"}:
                 record["finished_at"] = now
             if next_state in {"ready", "failed"} and "raw_sha256" in record["expected"]:
                 change_reference(db, "sha256:" + record["expected"]["raw_sha256"], "task_input", identity, False)
@@ -151,6 +172,36 @@ class PreparationStore(RunStore):
             self.checked((*row[:3], raw))
             db.execute("UPDATE runs SET payload=? WHERE id=?", (raw, identity))
             return next_state != "failed"
+
+    def register_result(self, db, record, artifact):
+        """Admit the measured payload under the same lock that protects publication."""
+        artifact_id = checked_artifact(artifact, record["expected"])
+        raw_artifact = json.dumps(artifact, allow_nan=False, separators=(",", ":"))
+        size = len(raw_artifact.encode("utf-8"))
+        if size > RECORD_LIMIT:
+            raise RunStoreError("unavailable")
+        db.execute("CREATE TABLE IF NOT EXISTS preparation_artifacts("
+                   "identity TEXT PRIMARY KEY, payload TEXT NOT NULL)")
+        current = db.execute("SELECT payload FROM preparation_artifacts WHERE identity=?",
+                             (artifact_id,)).fetchone()
+        if current is None:
+            if self.payload_budget is not None:
+                used = db.execute("SELECT coalesce(sum(length(CAST(payload AS BLOB))),0) "
+                                  "FROM preparation_artifacts").fetchone()[0]
+                if used + size > self.payload_budget:
+                    return False
+            db.execute("INSERT INTO preparation_artifacts VALUES(?,?)", (artifact_id, raw_artifact))
+            if has_cleanup_receipts(db):
+                db.execute("UPDATE preparation_cleanup SET current=0 WHERE artifact=?", (artifact_id,))
+            known = db.execute(
+                "SELECT 1 FROM runs WHERE json_extract(payload,'$.artifact.artifact_id')=? LIMIT 1", (artifact_id,)
+            ).fetchone()
+            if known is None:
+                register_artifact(db, artifact_id)
+        elif checked_artifact(decode_controlled_json(current[0], RECORD_LIMIT), record["expected"]) != artifact_id:
+            raise RunStoreError("unavailable")
+        change_reference(db, artifact_id, "shared_task", record["id"], True)
+        return True
 
     def stored_artifact(self, record):
         summary = record["artifact"]
@@ -170,7 +221,7 @@ class PreparationStore(RunStore):
         artifact_id = record["artifact"]["artifact_id"]
         row = db.execute("SELECT payload FROM preparation_artifacts WHERE identity=?", (artifact_id,)).fetchone()
         if row is None:
-            return "missing", None
+            return ("cleaned" if cleanup_receipt(db, artifact_id) else "missing"), None
         try:
             artifact = decode_controlled_json(row[0], RECORD_LIMIT)
             if checked_artifact(artifact, record["expected"]) != artifact_id:
@@ -178,6 +229,69 @@ class PreparationStore(RunStore):
         except (KeyError, TypeError, ValueError):
             return "unverified", None
         return "stored", artifact
+
+    def cleanup_candidate(self, db, record, minimum_bytes):
+        artifact = record["artifact"]
+        artifact_id = artifact["artifact_id"] if artifact else None
+        preview = {"task_id": record["id"], "artifact_id": artifact_id, "policy": CLEANUP_POLICY,
+                   "minimum_bytes": minimum_bytes, "reason": "not_separate", "logical_bytes": None,
+                   "plan_id": None, "receipt": None, "last_task_receipt": None}
+        if record.get("artifact_storage") != "separate":
+            return preview
+        preview["last_task_receipt"] = cleanup_receipt(db, artifact_id, task_id=record["id"])
+        state, _ = self.separate_artifact(db, record)
+        if state == "cleaned":
+            return {**preview, "reason": state, "receipt": cleanup_receipt(db, artifact_id)}
+        if state != "stored":
+            return {**preview, "reason": state}
+        if minimum_bytes is None:
+            return {**preview, "reason": "policy_disabled"}
+        guard = protection_status(db, artifact_id)
+        if guard["state"] != "unprotected":
+            return {**preview, "reason": guard["state"]}
+        size = db.execute("SELECT length(CAST(payload AS BLOB)) FROM preparation_artifacts WHERE identity=?",
+                          (artifact_id,)).fetchone()[0]
+        if size < minimum_bytes:
+            return {**preview, "reason": "below_minimum"}
+        preview.update(reason="eligible", logical_bytes=size)
+        preview["plan_id"] = content_id({"candidate": preview, "guard": guard["deletion_guard"]})
+        return preview
+
+    def cleanup(self, task_id, minimum_bytes, plan_id=None):
+        """Preview or remove only the selected SQLite payload, preserving the original task."""
+        if plan_id is not None:
+            # A confirmation against a nonexistent store must not initialize a database.
+            self.read(task_id)
+        with self.connection(write=plan_id is not None) as db:
+            if db is None:
+                raise RunStoreError("not_found")
+            if plan_id is None:
+                db.execute("BEGIN")
+            row = db.execute("SELECT id,intent,fingerprint,payload FROM runs WHERE id=?", (task_id,)).fetchone()
+            record = self.checked(row)
+            if plan_id is not None and record.get("artifact_storage") == "separate":
+                receipt = cleanup_receipt(db, record["artifact"]["artifact_id"], task_id=task_id, plan_id=plan_id)
+                if receipt:
+                    return receipt
+            preview = self.cleanup_candidate(db, record, minimum_bytes)
+            if plan_id is None:
+                return preview
+            if plan_id != preview["plan_id"]:
+                raise RunStoreError("protection_changed")
+            artifact_id = preview["artifact_id"]
+            # BEGIN IMMEDIATE serializes this decision and removal with every reference writer.
+            db.execute("CREATE TABLE IF NOT EXISTS preparation_cleanup("
+                       "plan TEXT PRIMARY KEY, artifact TEXT NOT NULL, current INTEGER NOT NULL,"
+                       "receipt TEXT NOT NULL,digest TEXT NOT NULL)")
+            receipt = {"task_id": task_id, "artifact_id": artifact_id, "plan_id": plan_id,
+                       "policy": CLEANUP_POLICY, "minimum_bytes": minimum_bytes, "reason": "released_by_owner_policy",
+                       "logical_bytes": preview["logical_bytes"], "cleaned_at": datetime.now(UTC).isoformat()}
+            removed = db.execute("DELETE FROM preparation_artifacts WHERE identity=?", (artifact_id,))
+            if removed.rowcount != 1:
+                raise RunStoreError("unavailable")
+            db.execute("INSERT INTO preparation_cleanup VALUES(?,?,1,?,?)",
+                       (plan_id, artifact_id, json.dumps(receipt), content_id(receipt)))
+            return receipt
 
     def protection(self, artifact_id, *, task_id=None, source=False):
         with self.connection() as db:
@@ -271,6 +385,7 @@ def task_status(record):
         "schema_version": SCHEMA, "id": record["id"], "intent_id": record["submission"]["intent_id"],
         "plan_id": record["submission"]["plan_id"], "request": record["submission"]["request"],
         "state": state, "state_history": stages, "error": error, "submitted_at": record["submitted_at"],
+        **({"failure_reason": record["failure_reason"]} if "failure_reason" in record else {}),
         "artifact": {key: artifact[key] for key in ("artifact_id", "date", "layer", "bbox", "support", "date_basis",
                                                     "cell_bounds_verified", "scope", "research_ready")}
         if artifact is not None else None,

@@ -740,6 +740,16 @@ function drawExtras(svg, snap, iso, sel) {
     });
     const fishing = OFData.fishingDay(iso);
     const cells = fishing && OFData.fishingHoursUnitSupported(fishing) && Array.isArray(fishing.cells) ? fishing.cells.filter(OFData.fishingCellValid) : [];
+    if (fishing && OFData.fishingHoursUnitSupported(fishing)) {
+      for (const point of fishing.estimated_cells || []) {
+        if (!OFData.fishingCellValid(point) || !estimateMethods[point.method] || !OFMap.visible(point.lon, point.lat, _view)) continue;
+        const [x,y]=xy(point.lon,point.lat);
+        const mark=el("path",{d:`M ${x} ${y-4} l 4 4 -4 4 -4 -4 z`,fill:"none",stroke:"#cbb1ef",
+          "stroke-width":1.4,opacity:dim("ground"),"data-layer":"estimated-effort","data-cell":point.cell,
+          "data-method":point.method,"aria-label":"估算作业量 "+point.hours+" 船·小时"},svg);
+        el("title",{},mark).textContent=estimateMethods[point.method]+" · "+point.hours.toFixed(1)+" 船·小时";
+      }
+    }
     if (cells.length) {
       const values = cells.map((c) => c.hours).sort((a, b) => a - b);
       const q = (f) => values[Math.min(values.length - 1, Math.max(0, Math.floor(values.length * f)))];
@@ -786,7 +796,16 @@ function drawExtras(svg, snap, iso, sel) {
 // 球面档不画 km 半径圈（球面上圆的形状会变形，画了一圈反而不诚实），只保留定位点与坐标
 function drawOriginLayer(svg) {
   const q = xy(state.lon, state.lat);
-  if (!globeMode()) {
+  if (window.oceanRegionalOverlay || [50,100].includes(state.range)) {
+    const rad=Math.PI/180, phi=state.lat*rad, delta=state.range/6371;
+    const ring=Array.from({length:97},(_,i)=>{
+      const bearing=i*Math.PI/48,lat=Math.asin(Math.sin(phi)*Math.cos(delta)+Math.cos(phi)*Math.sin(delta)*Math.cos(bearing));
+      const lon=state.lon+Math.atan2(Math.sin(bearing)*Math.sin(delta)*Math.cos(phi),Math.cos(delta)-Math.sin(phi)*Math.sin(lat))/rad;
+      return [lon,lat/rad];
+    });
+    if(!globeMode() || ring.some(([lon,lat])=>OFMap.visible(lon,lat,_view)))
+      el("path",{d:pathOf(ring),fill:"none",stroke:"#4dd4c6","stroke-width":1.5,"data-radius-km":state.range},svg);
+  } else if (!globeMode()) {
     [10, 20, 30].forEach((km) => {
       const r = km * KM2PX;
       const isRange = km === state.range;
@@ -882,10 +901,13 @@ function drawMap(opts) {
       drawNodataPatch(stage, patch);
       drawFrontPatch(stage, patch, patch.primary ? state.select : null);
     });
-    drawExtras(stage, snap, iso, state.select);
   }
+  // Same-day vessel activity can be available independently of environmental layers.
+  if (!skipData && (ok || (state.layers.ground && OFData.fishingDay(iso))))
+    drawExtras(stage, snap, iso, state.select);
   if (globe) drawGlobeCoverage(stage);          // 作业海域 + 已取窗口（很便宜，拖动中也画）
   drawLand(stage);                     // 陆地压在数据层之上：海上缺测用纹理，陆地保持实色
+  if (window.OceanHotspotLayer?.draw(stage, iso, globe)) $("mapEmpty").hidden = true;
   drawOriginLayer(stage);
   drawProbeMark(stage);
   el("style", {}, defs).textContent =
@@ -899,6 +921,28 @@ function drawMap(opts) {
   if (OFData.serverEnabled() && !OFData.viewportReady(iso)) svg.dataset.renderStatus = viewportLoading ? "pending" : "partial";
   svg.dataset.mapMs = String(performance.now() - renderStarted);
   svg.dataset.dataStep = rendered.length ? String(Math.min(...rendered.map(p => p.resolutionDeg))) : "";
+  const regional=window.oceanRegionalOverlay;
+  if(regional && regional.day===state.date) {
+    const group=el("g",{id:"monthlyRegionalField","pointer-events":"none"},stage);
+    const grid={lon0:118,lat0:18,dlon:.25,dlat:.25},bins=new Map();
+    const coloredCells=regional.metric==="base" ? 0 : regional.field.valid.length;
+    for(let id=0;id<coloredCells;id++){
+      if(!regional.field.valid[id])continue;
+      const v=regional.metric==="prob"?regional.field.prob[id]:Math.log1p(regional.field.hours[id])/Math.log(101);
+      const bin=Math.round(255*Math.min(1,Math.max(0,v)));
+      if(!bins.has(bin))bins.set(bin,[]);
+      bins.get(bin).push([Math.floor(id/128),id%128,1]);
+    }
+    for(const [bin,runs] of bins)el("path",{d:rlePath(runs,grid),fill:regional.colors[bin],opacity:.32},group);
+    for(const [rank,p] of regional.selected.entries()){
+      if(!OFMap.visible(p.lon,p.lat,_view))continue;
+      el("path",{d:rlePath([[Math.floor(p.id/128),p.id%128,1]],grid),fill:"none",stroke:"#ffda81","stroke-width":2},group);
+      const [x,y]=xy(p.lon,p.lat);
+      el("circle",{cx:x,cy:y,r:4,fill:"#ffda81"},group);
+      el("text",{x:x+5,y:y-4,fill:"#fff"},group).textContent=String(rank+1);
+    }
+    $("mapEmpty").hidden=true;
+  }
   syncRenderView();
 }
 
@@ -957,11 +1001,41 @@ function frontTitle(entry) {
 }
 
 // 浮层只留 4 项：经纬度（head）/ 水温 / 最近锋面距离 / 是否锋面区（是则给冷暖侧）
+const estimateMethods = {spatial:"近期同格与当日邻格估算", temporal:"同格前后日插值", arcgis:"GFW 日活动栅格估算"};
 function probeHTML(lon, lat) {
+  const regional=window.oceanRegionalOverlay;
   let head = '<div class="mp-coord">' + fmtCoord(lon, lat) + "</div>";
+  const pinned=state.probe;
+  if(pinned?.remoteDay===state.date){
+    if(!pinned.remoteCell)return head+'<div class="mp-note">'+(pinned.failed?"格点查询暂时无法读取。":"正在读取格点…")+'</div>';
+    const value=pinned.remoteCell;
+    const estimate=Number.isFinite(value.estimated_hours);
+    const label=Number.isFinite(value.observed_hours)?"记录作业量":estimate?"估算作业量":"";
+    const hours=value.observed_hours??value.estimated_hours;
+    const quantity=label ? '<div class="mp-row"><span class="mp-k">'+label+'</span><strong>'+hours.toFixed(1)+' 船·小时</strong></div>' :
+      '<div class="mp-note">该位置暂无可核验的作业量</div>';
+    return '<div class="mp-coord">'+state.date+' · 格 '+value.cell+'</div>'+quantity+
+      (estimate?'<div class="mp-note">'+estimateMethods[value.estimate_method]+'</div>':'');
+  }
+  if(regional?.standalone && regional.day===state.date && state.layers.ground){
+    const hit=OFData.fishingCellAt(state.date,lon,lat);
+    if(hit.status==="ready")return '<div class="mp-coord">'+state.date+'</div><div class="mp-row"><span class="mp-k">记录作业量</span><strong>'+hit.hours.toFixed(1)+' 船·小时</strong></div>';
+    if(hit.status==="estimated")return '<div class="mp-coord">'+state.date+'</div><div class="mp-row"><span class="mp-k">估算作业量</span><strong>'+hit.hours.toFixed(1)+' 船·小时</strong></div><div class="mp-note">'+estimateMethods[hit.method]+'</div>';
+    return '<div class="mp-coord">'+state.date+'</div><div class="mp-note">'+
+      (hit.status==="unavailable"?"当天作业图层暂无资料":"该位置暂无可核验的作业量")+'</div>';
+  }
+  if(regional?.field && regional.day===state.date){
+    const col=Math.floor((lon-118)*4),row=Math.floor((lat-18)*4),i=row*128+col;
+    const inside=col>=0 && row>=0 && col<128 && row<108;
+    const value=!inside?"超出预测范围":!regional.field.valid[i]?"此处暂无预测":regional.field.hours[i].toFixed(2)+" 船·小时 · 出现捕捞作业的概率 "+(100*regional.field.prob[i]).toFixed(1)+"%";
+    head += '<div class="mp-note">'+state.date+" · "+value+'</div>';
+  }
+  const hotspot = window.OceanHotspotLayer?.probe(state.date, lon, lat);
+  if (hotspot) return hotspot;
   if (state.layers.ground) {
     const hit = OFData.fishingCellAt(state.date, lon, lat);
-    const text = hit.status === "ready" ? hit.hours + " h" : ({ "unit-conflict": "单位冲突", "unknown-resolution": "粒度未声明，查看标记原值", ambiguous: "格点匹配有歧义", unavailable: "活动资料未就绪", "unknown-coverage": "无记录／覆盖未知" }[hit.status]);
+    const text = hit.status === "estimated" ? estimateMethods[hit.method]+" · "+hit.hours.toFixed(1)+" 船·小时" :
+      hit.status === "ready" ? hit.hours + " h" : ({ "unit-conflict": "单位冲突", "unknown-resolution": "粒度未声明，查看标记原值", ambiguous: "格点匹配有歧义", unavailable: "活动资料未就绪", "unknown-coverage": "无记录／覆盖未知" }[hit.status]);
     head += '<div class="mp-row"><span class="mp-k">表观活动</span><span class="mp-v">' + text + "</span></div>";
   }
   const foot = '<div class="mp-foot">点击钉住 / Esc 取消</div>';
@@ -1008,8 +1082,31 @@ function renderProbe() {
     lon = hoverPt.lon; lat = hoverPt.lat;
     pos = { x: hoverPt.x + 16, y: hoverPt.y + 16 };
   }
+  const point=window.oceanRegionalOverlay?.selected[0];
+  const onRecommendation=point && state.probe?.regionalId===point.id && window.oceanRegionalOverlay.day===state.date;
+  if(!onRecommendation && box.dataset.regionalCell){
+    delete box.dataset.regionalCell;
+    box.style.pointerEvents="";
+    box.replaceChildren();
+  }
   if (!pos) { box.hidden = true; return; }
-  box.innerHTML = probeHTML(lon, lat);
+  if(onRecommendation){
+    if(box.dataset.regionalCell!==String(point.id)){
+      const coordinates=point.lon.toFixed(3)+"°E、"+point.lat.toFixed(3)+"°N";
+      const value=document.createElement("input"),copy=document.createElement("button");
+      value.value=coordinates;value.readOnly=true;value.setAttribute("aria-label","推荐格心坐标");
+      copy.type="button";copy.textContent="复制坐标";
+      copy.onclick=async()=>{
+        try{await navigator.clipboard.writeText(coordinates);copy.textContent="已复制";}
+        catch{value.focus();value.select();copy.textContent="请手动复制";}
+      };
+      const cellLabel=document.createElement("span");
+      cellLabel.textContent="格 "+point.id;
+      box.replaceChildren(cellLabel,value,copy);
+      box.dataset.regionalCell=String(point.id);
+      box.style.pointerEvents="auto";
+    }
+  }else box.innerHTML = probeHTML(lon, lat);
   box.hidden = false;
   const r = $("map").getBoundingClientRect();
   box.style.transform = "translate(" + Math.round(clamp(pos.x, 8, Math.max(8, r.width - box.offsetWidth - 8))) +
@@ -1109,6 +1206,7 @@ function renderLegend() {
         let key = ready ? swatches : "";
         if (ready && k === "sst") key = '<button id="sstLegendOpen" type="button" aria-controls="layerDrawer" class="scale-key"><span class="scale-ramp" style="background:' + OFColors.sstGradient() + '"></span>' + OFColors.sstDomain().join("–") + " °C / " + OFColors.sstModeLabel() + "</button>";
         if (ready && k === "ground") key = '<button id="effortLegendOpen" type="button" aria-controls="layerDrawer" class="scale-key">' + (OFColors.effortScale(fishing) ? '<span class="scale-ramp" style="background:' + OFColors.effortGradient() + '"></span>' : "") + OFColors.effortLabel(fishing) + " / ◯ 0h</button>";
+        if (ready && k==="ground" && fishing?.estimated_cells?.length) key += " ◇ 估算";
         legendRows.push('<div class="key-row">' + key +
           ({ sst: "水温", front: "锋面线", coldwarm: "冷侧 / 暖侧", ground: "表观活动 / 小时" }[k]) + (readiness === "ready" ? "" : "：" + label.textContent) + "</div>");
       }
@@ -1774,7 +1872,9 @@ function renderAI() {
 }
 
 let toastTimer;
-function showToast(text) {
+function showToast(text, kind="interaction") {
+  if(kind==="layer" && document.documentElement.hasAttribute("data-regional-layer-panel"))return;
+  $("toast").dataset.kind=kind;
   $("toastLoc").textContent = text;
   $("toast").classList.add("show");
   clearTimeout(toastTimer);
@@ -1795,7 +1895,7 @@ function loadThenRefresh(iso) {
   if (!local) refresh();                         // 本地没有：空态会说明「正在从服务器取这一天」
   return OFData.ensureDay(iso, local).then(function (ok) {
     if (state.date !== iso || identity !== syncRequestContext()) return false;
-    if (!ok && !OFData.hasDay(iso)) showToast(mdText(iso) + " 没取到，请换个日期");
+    if (!ok && !OFData.hasDay(iso)) showToast(mdText(iso) + " 的海洋环境日资料暂不可用","layer");
     refresh();
     warmOverview(iso);                            // 只补当前视野，不额外预热全球
     loadFishing(iso);                             // 渔场线索图层开着时，同一天也把当日捕捞格点取回来
@@ -1831,7 +1931,7 @@ function loadFishing(iso, notify) {
       return;
     }
     if (notify === true) {
-      showToast(iso + " 活动资料未就绪或不可用，请查看加载状态；不代表零活动");
+      showToast(iso + " 活动资料未就绪或不可用，请查看加载状态；不代表零活动","layer");
     }
   });
 }
@@ -2201,14 +2301,14 @@ function requestViewportPatch(soon) {
     // 只有慢的时候才提示（快的时候提示反而刷屏）
     const slowNotice = setTimeout(function () {
       if (identity !== syncRequestContext()) return;
-      showToast("正在取这一片的数据（按当前视野取数，窗口很大时给概览）…");
+      showToast("正在取这一片的数据（按当前视野取数，窗口很大时给概览）…","layer");
     }, 600);
     OFData.ensureViewport(iso, soon === false).then((ok) => {
       clearTimeout(slowNotice);
       if (identity !== syncRequestContext()) return;
       viewportLoading = false;
       syncServerModeUi();
-      if (!ok && !OFData.serverEnabled()) showToast("服务器取数失败，已回到离线模式");
+      if (!ok && !OFData.serverEnabled()) showToast("服务器取数失败，已回到离线模式","layer");
       invalidate();                      // 取到就重画（地图自己给出反馈，不再弹提示刷屏）
       drawMap();
       syncViewHint();
@@ -2430,6 +2530,15 @@ function bind() {
   // ===== 地图：鼠标指到哪，就显示哪里的数据 =====
   const map = $("map");
   let pending = null, raf = 0, lastPinAt = 0;
+  function queryPin(g) {
+    const overlay=window.oceanRegionalOverlay, pin=state.probe;
+    const x=Math.floor((g[0]-118)*4), y=Math.floor((g[1]-18)*4);
+    if(!overlay?.queryCell || !pin || !state.layers.ground || x<0 || x>=128 || y<0 || y>=108)return;
+    pin.remoteDay=state.date;
+    overlay.queryCell(pin.remoteDay,y*128+x).then(result=>{pin.remoteCell=result;},()=>{pin.failed=true;}).then(()=>{
+      if(state.probe===pin && state.date===pin.remoteDay)renderProbe();
+    });
+  }
   map.addEventListener("mousemove", (e) => {
     if (drag && !sawPointer) { dragMove(e.clientX, e.clientY); return; }   // 合成鼠标事件（自动化）走这条
     if (drag) return;
@@ -2458,7 +2567,25 @@ function bind() {
       setOrigin(g[0], g[1], "map");
       return;
     }
-    const onPinned = state.probe && distKm([state.probe.lon, state.probe.lat], g) < 5;
+    const recommendation=window.oceanRegionalOverlay?.selected[0];
+    if(window.oceanRegionalOverlay?.standalone && state.layers.ground){
+      state.select=null;
+      state.probe={lon:g[0],lat:g[1]};hoverPt=null;lastPinAt=Date.now();
+      queryPin(g);
+      drawMap();renderProbe();return;
+    }
+    if(recommendation && window.oceanRegionalOverlay.day===state.date && OFMap.visible(recommendation.lon,recommendation.lat,_view)){
+      const marker=screenOf(recommendation.lon,recommendation.lat), bounds=map.getBoundingClientRect();
+      const inCell=Math.abs(g[0]-recommendation.lon)<=0.125 && Math.abs(g[1]-recommendation.lat)<=0.125;
+      if(inCell || Math.hypot(e.clientX-bounds.left-marker.x,e.clientY-bounds.top-marker.y)<=12){
+        state.probe={lon:recommendation.lon,lat:recommendation.lat,regionalId:recommendation.id};
+        hoverPt=null;lastPinAt=Date.now();renderProbe();return;
+      }
+    }
+    const archiveProbe = window.OceanHotspotLayer?.probe(state.date,...g);
+    const onPinned = state.probe && (archiveProbe
+      ? window.OceanHotspotLayer.sameCell(state.probe.lon,state.probe.lat,...g)
+      : distKm([state.probe.lon, state.probe.lat], g) < 5);
     hoverPt = null;
     if (onPinned) {
       state.probe = null;
@@ -2466,9 +2593,11 @@ function bind() {
     } else {
       const cell = cellAt(g[0], g[1]);
       state.probe = { lon: g[0], lat: g[1] };
+      queryPin(g);
       state.select = null;
       lastPinAt = Date.now();
-      showToast(!cell || !cell.inGrid ? "已钉住：这一点在导出范围外"
+      if (archiveProbe) showToast("已钉住热点查询位置");
+      else showToast(!cell || !cell.inGrid ? "已钉住：这一点在导出范围外"
         : cell.nodata ? "已钉住：这一点没有观测数据" : "已钉住 " + fmtCoord(g[0], g[1]));
     }
     renderLegend(); drawMap(); syncSelect(); renderPick(); renderProbe();

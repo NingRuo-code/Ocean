@@ -57,3 +57,7 @@ paper/*.pdf
 .vscode/
 .DS_Store
 Thumbs.db
+
+# Local job receipts, release bundles and scratch checkouts
+/outputs/
+/tmp/

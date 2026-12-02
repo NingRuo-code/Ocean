@@ -1,0 +1,60 @@
+@font-face{font-family:Inter;src:url("../vendor/inter.woff2") format("woff2");font-style:normal;font-weight:400 700;font-display:swap}
+.archive-picker{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;margin-bottom:8px;font-size:13px}
+.archive-picker label{font-weight:650}.archive-picker select{color:var(--ink);background:var(--card);border:1px solid var(--hairline);border-radius:6px;padding:5px}
+#hotspotLegend{flex-basis:100%}#hotspotLegend i{display:inline-block;width:75px;height:9px;background:linear-gradient(90deg,#275673,#45b7ae,#ffce59)}
+#hotspotLegend small{display:block;color:var(--muted);margin-top:3px}
+.archive-picker:has(#hotspotLegend:not([hidden])) + .map-wrap :is(.legend-card,#shellLayers,#layersToggle){display:none}
+.view[data-view="map"]:not([hidden]){display:flex;flex-direction:column;height:100%;box-sizing:border-box}
+.view[data-view="map"] .map-wrap{flex:1;min-height:320px;height:auto}
+@font-face{font-family:"Noto Serif SC";src:url("../vendor/noto-serif-sc.woff2") format("woff2");font-style:normal;font-weight:500 700;font-display:swap}
+[hidden]{display:none!important}.shell{height:100dvh;grid-template-columns:var(--rail-w) minmax(0,1fr)}.shell[data-rail=open]{--rail-w:196px}.main,.view{min-width:0}
+.ri[aria-current=page]{background:var(--card);box-shadow:inset 0 0 0 1px var(--hairline)}.rail-indicator{display:none}.tip{transition:none;pointer-events:none}#moreBtn{display:none}
+.chip input{width:112px;background:transparent;color:var(--ink);border:0}dialog{margin:auto;max-width:calc(100vw - 28px);width:340px;padding:22px;border:1px solid var(--hairline);background:var(--card);color:var(--ink);border-radius:12px}dialog::backdrop{background:#1119}dialog form,dialog nav{display:grid;gap:12px}dialog label{display:grid;gap:4px}dialog input,dialog select{padding:8px;background:var(--canvas);color:var(--ink);border:1px solid var(--hairline);border-radius:6px}dialog nav{margin:12px 0}
+.map-tools{position:absolute;top:12px;left:12px;display:flex;gap:6px}.map-tools .btn{background:#252320;color:#faf9f5;border-color:#423e38}.map-wrap .layers{top:54px;max-height:calc(100% - 135px);overflow:auto}.map-wrap{min-height:320px}
+#mapFrame{display:block;width:100%;height:100%;border:0;background:#15191b}.module-host iframe{width:100%;height:65vh;border:0;margin-top:16px}
+.metric{overflow-wrap:anywhere}.days .dbtn{min-width:0}.day-grid .v{overflow-wrap:anywhere}.bar-column{display:grid;grid-template-rows:100px auto;align-items:end;justify-items:center;min-width:0}.bar-column i{display:block;width:70%;background:var(--teal)}.bar-column i.gap{height:12px;background:repeating-linear-gradient(135deg,transparent 0 3px,var(--muted) 4px 5px)}.bars{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));height:auto}.bar-column small{font-size:11px;color:var(--muted)}#researchLink{margin-top:14px;text-decoration:none}.map-day{max-width:calc(100% - 20px)}.map-day>span:nth-child(2){min-width:0}.map-day .btn{flex:none}
+@media(max-width:820px){
+  .shell,.shell[data-rail=open]{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) 60px}.rail{overflow:visible;justify-content:space-around;padding:4px}.rail nav{display:contents}.rail .ri{min-width:44px;min-height:44px;justify-content:center;flex:1;padding:0}.rail nav .ri:not([data-view=home]):not([data-view=map]):not([data-view=forecast]),.rail #themeBtn{display:none}#moreBtn{display:flex}#moreBtn span{display:none}
+  .topbar{padding:0 8px;gap:5px}.ctx{gap:3px}.ctx .chip:not(:first-child){display:inline-flex}.ctx .chip{padding:0 4px;font-size:11px}.ctx .chip svg{display:none}.chip input{width:96px;font-size:11px}.crumb{font-size:11px}.days{grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}.dbtn{padding:8px 0}.view.wide{padding:10px}.map-wrap{height:calc(100dvh - 132px)}.map-wrap .layers{width:162px}.map-day .glyph{display:none}.map-wrap .map-day{width:auto;right:10px}.topbar .ctx{margin-left:auto}
+}
+@media(min-width:821px){
+  .rail-indicator{display:block;top:0}
+  #navTop .ri[aria-current=page]{background:transparent;box-shadow:none}
+}
+@media(min-width:821px) and (prefers-reduced-motion:no-preference){
+  .rail-indicator{transition:transform .21s cubic-bezier(.2,.8,.2,1)}
+  .shell{transition:grid-template-columns .21s cubic-bezier(.2,.8,.2,1)}
+}
+@media(max-width:820px){
+  .verdict-line{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:start;gap:10px}
+  .verdict-line .glyph{margin-top:.28em}
+  #vText{text-wrap:balance}
+}
+
+/* Keep the feedback inside the selected day tile, away from the reading area. */
+#days .dbtn[aria-checked=true]{
+  background:color-mix(in srgb,var(--card) 92%,var(--coral));
+  border-color:color-mix(in srgb,var(--hairline) 45%,var(--coral));
+}
+#days .dbtn::after{
+  content:"";position:absolute;bottom:2px;left:50%;margin-left:-7px;
+  width:14px;height:2px;border-radius:2px;background:var(--coral);opacity:0;
+}
+#days .dbtn[aria-checked=true]::after{opacity:1}
+.workspace-view{padding-top:36px}
+.workspace-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}
+.workspace-head .sec{margin:0}.workspace-head a{text-decoration:none}
+.workspace-view .module-host iframe{display:block;height:1px;margin:0;border:0;visibility:hidden}
+.workspace-view .module-host iframe.module-ready{visibility:visible}
+.analysis-reading{padding:22px 24px;background:var(--card);border-radius:var(--r-lg)}
+.analysis-reading h3{font-size:24px;line-height:1.35;margin:10px 0 5px}
+.analysis-front{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px 0;margin-top:14px;border-block:1px solid var(--hairline);font-size:14px}
+.analysis-front strong{color:var(--ink)}
+#analysisSource summary{padding:10px 0 2px;cursor:pointer;color:var(--muted);font-size:13px}
+#analysisIdentity{font-size:13px;overflow-wrap:anywhere;margin-top:8px}
+.module-links{display:flex;gap:8px;margin-top:12px}
+@media(max-width:820px){.workspace-view{padding-top:22px}.analysis-reading{padding:16px}.workspace-head{margin-bottom:14px}}
+@media(prefers-reduced-motion:no-preference){
+  #days .dbtn{transition:background-color 140ms ease-out,border-color 140ms ease-out}
+  #days .dbtn::after{transition:opacity 140ms ease-out}
+}

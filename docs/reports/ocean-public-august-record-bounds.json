@@ -1,0 +1,231 @@
+{
+  "scope": "archived_fleet_hours_spatial_allocation",
+  "geometry": {
+    "center": [
+      124,
+      30
+    ],
+    "radius_km": 20
+  },
+  "full_cells": 1096,
+  "boundary_cells": 156,
+  "days": [
+    {
+      "date": "2024-08-01",
+      "source_sha256": "5a67dff826ef46f74b2a5c46e423811bd89db1f3c82b40bb24d99f57f13163e5",
+      "fully_inside_hours": 2.4748,
+      "intersecting_hours": 2.7825,
+      "uniform_allocation_hours": 2.77891852
+    },
+    {
+      "date": "2024-08-02",
+      "source_sha256": "d8c7a08b236561e5992d1861032961cf9c0ebd5c2ef75fd07626c005ff88922d",
+      "fully_inside_hours": 13.7188,
+      "intersecting_hours": 16.1181,
+      "uniform_allocation_hours": 14.30536461
+    },
+    {
+      "date": "2024-08-03",
+      "source_sha256": "d22ea17b2678226e9510c637b09b73aa621c448da3aaec04c748ef46a859ed88",
+      "fully_inside_hours": 171.3705,
+      "intersecting_hours": 171.3705,
+      "uniform_allocation_hours": 171.3705
+    },
+    {
+      "date": "2024-08-04",
+      "source_sha256": "5e6109c1226c979924271bfc57f3c79eed2b99686af08e9fde95e17a483a9350",
+      "fully_inside_hours": 12.216,
+      "intersecting_hours": 14.4483,
+      "uniform_allocation_hours": 13.44865164
+    },
+    {
+      "date": "2024-08-05",
+      "source_sha256": "862505ca565ee8829e4fe58bbb068417ca41db61c74b78fbb8a82f2dff79d783",
+      "fully_inside_hours": 41.0587,
+      "intersecting_hours": 51.6944,
+      "uniform_allocation_hours": 46.52699965
+    },
+    {
+      "date": "2024-08-06",
+      "source_sha256": "055f1d7d88720be6cb4d9f9bdb683588b2ee88d54785ab95417fefccbe180c96",
+      "fully_inside_hours": 81.2978,
+      "intersecting_hours": 104.6053,
+      "uniform_allocation_hours": 91.72119617
+    },
+    {
+      "date": "2024-08-07",
+      "source_sha256": "4a4093ae9907176536def1a555235a228fffd19e421e40cc058fd775f3899970",
+      "fully_inside_hours": 216.9966,
+      "intersecting_hours": 266.0661,
+      "uniform_allocation_hours": 251.30215589
+    },
+    {
+      "date": "2024-08-08",
+      "source_sha256": "76c18f6cf9f38ed951359a3d92c2472e37bd3f8bbc2b81a0e5a78ef7bc62ee09",
+      "fully_inside_hours": 84.015,
+      "intersecting_hours": 107.2358,
+      "uniform_allocation_hours": 99.80728123
+    },
+    {
+      "date": "2024-08-09",
+      "source_sha256": "12c54741eae78d03b4ae63747016f1af6f2b86e70d09ac281a47b9afbe064c7e",
+      "fully_inside_hours": 214.0462,
+      "intersecting_hours": 250.1423,
+      "uniform_allocation_hours": 233.00333474
+    },
+    {
+      "date": "2024-08-10",
+      "source_sha256": "86615d0034a2eb980812899aa7e51da53a5e4a715e5edfed922871fea6676eae",
+      "fully_inside_hours": 78.936,
+      "intersecting_hours": 97.8478,
+      "uniform_allocation_hours": 90.7296108
+    },
+    {
+      "date": "2024-08-11",
+      "source_sha256": "25e1d8a0ab0584ee091fe6a5896a3419ca684574f79bc3f52f830315b21757a7",
+      "fully_inside_hours": 40.5333,
+      "intersecting_hours": 61.2633,
+      "uniform_allocation_hours": 52.96940329
+    },
+    {
+      "date": "2024-08-12",
+      "source_sha256": "ddc7be47854db0a7ad33e588796e70aabc0fb061a5689c5bbf0d32f841398b83",
+      "fully_inside_hours": 57.8905,
+      "intersecting_hours": 62.547,
+      "uniform_allocation_hours": 60.38300927
+    },
+    {
+      "date": "2024-08-13",
+      "source_sha256": "177a7479e4eb78cd549787d02f9f9812a0d585614ead5e8d1d19c5f4a40cc757",
+      "fully_inside_hours": 299.6091,
+      "intersecting_hours": 307.0926,
+      "uniform_allocation_hours": 303.69220699
+    },
+    {
+      "date": "2024-08-14",
+      "source_sha256": "1ce6afb0093a7ac5ecc3e06e91c3f129006695e8d3579fc1ee1540b5ca6fff6e",
+      "fully_inside_hours": 271.0138,
+      "intersecting_hours": 285.671,
+      "uniform_allocation_hours": 280.31821347
+    },
+    {
+      "date": "2024-08-15",
+      "source_sha256": "9890b3bc139aa479be6ab55af47eb4603be8d557ff7c0273a28b464c9f285bde",
+      "fully_inside_hours": 62.8156,
+      "intersecting_hours": 66.6186,
+      "uniform_allocation_hours": 65.21147036
+    },
+    {
+      "date": "2024-08-16",
+      "source_sha256": "e8556e0252cc3332bba59506222a436a493f48879874b3be7e117291951cde40",
+      "fully_inside_hours": 37.7067,
+      "intersecting_hours": 47.9454,
+      "uniform_allocation_hours": 43.15009294
+    },
+    {
+      "date": "2024-08-17",
+      "source_sha256": "9f25eda035facae90a01b629fd823ed781bdea6e90d3862c92283feb1acd56cb",
+      "fully_inside_hours": 91.9933,
+      "intersecting_hours": 116.061,
+      "uniform_allocation_hours": 102.28045884
+    },
+    {
+      "date": "2024-08-18",
+      "source_sha256": "291042aa8bf3c11806812f4ab4b7fe4362441f96edd0aa188850a1b28e8eda8f",
+      "fully_inside_hours": 235.1903,
+      "intersecting_hours": 340.1562,
+      "uniform_allocation_hours": 290.97735001
+    },
+    {
+      "date": "2024-08-19",
+      "source_sha256": "88e4678d8b57e3f217a0bf3b715d61f7d06f8566e415a3d2d86ca435d948bd45",
+      "fully_inside_hours": 539.3632,
+      "intersecting_hours": 652.7055,
+      "uniform_allocation_hours": 598.47180733
+    },
+    {
+      "date": "2024-08-20",
+      "source_sha256": "97864b1b356a4ce9ae1357e595f1cb8865d813e423d6093012a2fd3a4c5ad148",
+      "fully_inside_hours": 314.2753,
+      "intersecting_hours": 369.1603,
+      "uniform_allocation_hours": 344.57723716
+    },
+    {
+      "date": "2024-08-21",
+      "source_sha256": "f65076abe582f55b97ca432f721f0bda59c0279c37b7dcfacd75966cdd1e5b69",
+      "fully_inside_hours": 431.3994,
+      "intersecting_hours": 487.825,
+      "uniform_allocation_hours": 465.69314256
+    },
+    {
+      "date": "2024-08-22",
+      "source_sha256": "fd06022e28b0f552e8397589393543342365123b9e4dc124f6bd815e8cc8f07f",
+      "fully_inside_hours": 277.6319,
+      "intersecting_hours": 321.6325,
+      "uniform_allocation_hours": 300.04551839
+    },
+    {
+      "date": "2024-08-23",
+      "source_sha256": "16aa91f9441b5e5a991bcbfda492889b5c1fe45608144051bc6cf716365a5917",
+      "fully_inside_hours": 607.794,
+      "intersecting_hours": 696.3091,
+      "uniform_allocation_hours": 657.76927347
+    },
+    {
+      "date": "2024-08-24",
+      "source_sha256": "513fbdd4bdfaf9f127e58aa6107da797cb40c60d6b2b725962af1de64a060c14",
+      "fully_inside_hours": 1186.5735,
+      "intersecting_hours": 1380.0585,
+      "uniform_allocation_hours": 1275.06778269
+    },
+    {
+      "date": "2024-08-25",
+      "source_sha256": "c1873f19b939513dea0d18290f4218262bf4d810841068f93ba6a735c7ff6522",
+      "fully_inside_hours": 1748.983,
+      "intersecting_hours": 1920.7137,
+      "uniform_allocation_hours": 1829.85365313
+    },
+    {
+      "date": "2024-08-26",
+      "source_sha256": "fa0a149cf914fd35189aa61bd8745cb3d22dc0266ea10398ed58d3fc50794779",
+      "fully_inside_hours": 1173.5793,
+      "intersecting_hours": 1322.5449,
+      "uniform_allocation_hours": 1252.79717433
+    },
+    {
+      "date": "2024-08-27",
+      "source_sha256": "15e4f57e4021e155f4a84dc8f1b46621d262c891a035c8b3c8801f512d069593",
+      "fully_inside_hours": 1108.902,
+      "intersecting_hours": 1244.4751,
+      "uniform_allocation_hours": 1173.05743969
+    },
+    {
+      "date": "2024-08-28",
+      "source_sha256": "180c550a3bc1b8f959221e37623c953f27539c7a8a8aada41ded9217a96e1e7e",
+      "fully_inside_hours": 1015.98,
+      "intersecting_hours": 1128.0988,
+      "uniform_allocation_hours": 1070.84330276
+    },
+    {
+      "date": "2024-08-29",
+      "source_sha256": "2c3618c8da5151f073dda18f262bb188996321a2f3924fa8ca5da445b7677fc9",
+      "fully_inside_hours": 464.6907,
+      "intersecting_hours": 572.7571,
+      "uniform_allocation_hours": 514.9709929
+    },
+    {
+      "date": "2024-08-30",
+      "source_sha256": "20ceb304cb08bdb6ed0668a24d0539cb851fdd89e0bdff3a5f40eacd874bf680",
+      "fully_inside_hours": 323.1552,
+      "intersecting_hours": 376.1076,
+      "uniform_allocation_hours": 344.25184647
+    },
+    {
+      "date": "2024-08-31",
+      "source_sha256": "e3efe6ea9e25f9c96113b8416e9006039d2e1696627fb6601c9002e0c03bf631",
+      "fully_inside_hours": 134.4973,
+      "intersecting_hours": 167.8362,
+      "uniform_allocation_hours": 156.56737537
+    }
+  ]
+}

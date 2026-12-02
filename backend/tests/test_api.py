@@ -1,5 +1,9 @@
+import hashlib
+import json
 import os
 import shutil
+import struct
+import zlib
 from datetime import date as date_type
 from pathlib import Path
 
@@ -9,11 +13,95 @@ import xarray as xr
 from fastapi.testclient import TestClient
 from pydantic import ValidationError
 
+from app import fishing_effort
 from app.config import settings
 from app.main import app
 from app.schemas import ViewportCoverage, ViewportLayerCoverage, ViewportRequest
 
 client = TestClient(app)
+
+
+def test_day_and_point_distinguish_missing_hours_and_bind_fixed_display_bytes(tmp_path, monkeypatch):
+    monkeypatch.setattr(settings, "raw_data_dir", tmp_path)
+    monkeypatch.setattr(settings, "cache_dir", tmp_path / "cache")
+    directory = tmp_path / "fishing"
+    directory.mkdir()
+    path = directory / "effort-20240805.json"
+    day = {"date": "2024-08-05", "spatial_resolution_deg": 0.1, "bbox": [124, 30, 127, 30],
+           "source": {"api": "4Wings report v3", "dataset": "public-global-fishing-effort:v3",
+                      "unit": "hours", "license": "CC BY-NC 4.0"},
+           "cells": [{"lon": 124, "lat": 30, "hours": 0}, {"lon": 125, "lat": 30},
+                     {"lon": 126, "lat": 30, "hours": None}, {"lon": 127, "lat": 30, "hours": 45}]}
+    path.write_text(json.dumps(day), encoding="utf-8")
+    route = "/api/fishing/2024-08-05"
+    response = client.get(route)
+    assert response.status_code == 200
+    body = response.json()
+    assert [cell["hours"] for cell in body["cells"]] == [0, None, None, 45]
+    assert body["total_hours"] is None
+    assert body["version"] == "v3" and body["source"]["dataset"] == day["source"]["dataset"]
+    assert body["source"]["license"] == "CC BY-NC 4.0"
+    assert body["source_sha256"] == "sha256:" + hashlib.sha256(path.read_bytes()).hexdigest()
+    for lon, expected in [(124, 0), (125, None), (126, None), (127, 45)]:
+        point = client.get(route + "/point", params={"latitude": 30, "longitude": lon}).json()
+        assert point["hours"] == expected and point["exact_cell"]
+        assert point["source"]["dataset"] == day["source"]["dataset"]
+    nearby = client.get(route + "/point", params={"latitude": 30, "longitude": 124.1}).json()
+    assert nearby["matched"] and not nearby["exact_cell"] and nearby["cell_lon"] == 124
+    assert "邻格" in nearby["message"]
+    with_duplicate = {**day, "cells": [*day["cells"], {"lon": 127, "lat": 30, "hours": None, "vessel_count": 19},
+                                      {"lon": 124.2, "lat": 30, "hours": 0.25, "vessel_count": 2}]}
+    path.write_text(json.dumps(with_duplicate), encoding="utf-8")
+    assert [c["hours"] for c in client.get(route).json()["cells"] if c["lon"] == 127] == [None, None]
+    assert client.get(route + "/point", params={"latitude": 30, "longitude": 127}).json()["hours"] is None
+    grid, vessels, _ = fishing_effort.cell_grid(with_duplicate)
+    assert grid[0, 0] == 0 and np.isnan(grid[0, 10]) and np.isnan(grid[0, 20])
+    assert np.isnan(grid[0, 30]) and (grid[0, 2], vessels[0, 2]) == (0.25, 2)
+    rendered = client.get(route + "/raster").content
+    assert rendered[37:41] == b"IDAT"
+    length, = struct.unpack_from(">I", rendered, 33)
+    row = zlib.decompress(rendered[41:41 + length])[1:]
+    assert row[3] > 0 and row[7] == 0 and row[11] > 0 and row[:4] != row[8:12]
+    path.write_text(json.dumps(day), encoding="utf-8")
+    assert client.get(route + "/raster").content != rendered
+    for key in ["unit", "source", "date", "latest", "conflict", "foreign"]:
+        altered = dict(day, version="v3", source_sha256=body["source_sha256"])
+        if key == "source":
+            del altered["source"]
+        elif key == "date":
+            altered["date"] = "2024-08-06"
+        elif key == "unit":
+            altered["source"] = dict(day["source"], unit="vessel_count")
+        elif key == "conflict":
+            altered["source"] = dict(day["source"], version="v5")
+        elif key == "foreign":
+            altered["source"] = dict(day["source"], dataset="fleet-daily-100-v3")
+        else:
+            altered["source"] = dict(day["source"], dataset="public-global-fishing-effort:latest")
+        path.write_text(json.dumps(altered), encoding="utf-8")
+        retrieved = client.get(route)
+        if key in {"date", "foreign"}:
+            assert retrieved.status_code == 404
+        else:
+            assert retrieved.status_code == 200 and retrieved.json().get("version") is None
+        if key == "unit":
+            assert all(cell["hours"] is None for cell in retrieved.json()["cells"])
+            assert client.get(route + "/point", params={"latitude": 30, "longitude": 127}).status_code == 409
+            assert client.get(route + "/raster").status_code == 409
+        if key == "source":
+            assert client.get(route + "/point", params={"latitude": 30, "longitude": 127}).json()["hours"] == 45
+            assert client.get(route + "/raster").status_code == 200
+    presence = "public-global-presence:latest"
+    path.write_text(json.dumps(dict(day, source={"dataset": presence, "unit": "presence_hours"})), encoding="utf-8")
+    (directory / "manifest.json").write_text(json.dumps({"days": [
+        {"date": "2024-08-05", "total_hours": 123}, {"date": "2024-08-06", "dataset": presence},
+        {"date": "2024-08-07", "total_hours": 0, "dataset": "public-global-fishing-effort:v3",
+         "unit": "fishing_hours"}]}), encoding="utf-8")
+    assert client.get(route).status_code == client.get(route + "/raster").status_code == 404
+    monkeypatch.setattr(fishing_effort, "load_day", lambda *_: pytest.fail("availability opened a daily grid"))
+    listed = client.get("/api/fishing/availability").json()["days"]
+    assert [(row["date"], row["total_hours"], row["source_status"]) for row in listed] == [
+        ("2024-08-05", None, "unverified"), ("2024-08-07", 0, "registered")]
 
 
 def test_health() -> None:
@@ -598,6 +686,58 @@ def _write_front_file(path: Path, values: np.ndarray, observation_date: str) -> 
     dataset.to_netcdf(path, engine="h5netcdf")
 
 
+@pytest.mark.parametrize(
+    "middle,methods,segments,distances",
+    [
+        ("missing", ["query_anchor", "missing_file", "query_anchor_after_gap"], [1, None, 2], []),
+        ("empty", ["query_anchor", "no_candidate", "query_anchor_after_gap"], [1, None, 2], []),
+        ("unreadable", ["query_anchor", "read_failed", "query_anchor_after_gap"], [1, None, 2], []),
+        ("empty_time", ["query_anchor", "read_failed", "query_anchor_after_gap"], [1, None, 2], []),
+        ("reset", ["query_anchor", "query_anchor_reset", "centroid_shape_overlap"], [1, 2, 2], [0.0]),
+        ("same", ["query_anchor", "centroid_shape_overlap", "centroid_shape_overlap"], [1, 1, 1], [0.0, 0.0]),
+        ("move", ["query_anchor", "centroid_shape_overlap", "centroid_shape_overlap"], [1, 1, 1], [111.195, 0.0]),
+    ],
+)
+def test_tracking_only_connects_adjacent_matched_observations(tmp_path, monkeypatch, middle, methods, segments, distances):
+    monkeypatch.setattr(settings, "raw_data_dir", tmp_path / "raw")
+    monkeypatch.setattr(settings, "cache_dir", tmp_path / "cache")
+    first = np.array([[-10, 0], [0, 0]], dtype=np.int8)
+    north = np.array([[0, 0], [-10, 0]], dtype=np.int8)
+    grids = {"same": first, "reset": north, "move": north, "empty": np.zeros_like(first)}
+    for day, values in [(5, first), (6, grids.get(middle)), (7, north if middle in {"reset", "move"} else first)]:
+        path = settings.raw_data_dir / f"front/2024/front_location202408{day:02}.nc"
+        if values is not None:
+            _write_front_file(path, values, f"2024-08-{day:02}")
+        elif middle == "unreadable":
+            path.write_bytes(b"damaged NetCDF")
+        elif middle == "empty_time":
+            empty = xr.Dataset({"front": (("lat", "lon", "time"), np.empty((2, 2, 0), dtype=np.int8))},
+                               coords={"lat": [30, 31], "lon": [120, 121], "time": []})
+            empty.to_netcdf(path, engine="h5netcdf")
+    response = client.get("/api/front-tracking/2024-08-05", params={
+        "longitude": 120, "latitude": 30, "radius_deg": 2, "match_distance_km": 120 if middle == "move" else 80,
+    })
+    assert response.status_code == 200
+    result = response.json()
+    steps = result["steps"]
+    assert [s["matched_by"] for s in steps] == methods
+    assert [s["segment_id"] for s in steps] == segments
+    assert all(s["mean_sst_celsius"] is None for s in steps)
+    assert result["available_step_count"] == (2 if middle in {"missing", "unreadable", "empty_time"} else 3)
+    assert result["cumulative_displacement_km"] == (sum(distances) if distances else None)
+    lines = result["layers"]["track_lines"]["features"]
+    assert [f["properties"]["distance_km"] for f in lines] == distances
+    links = [(steps[i - 1], s) for i, s in enumerate(steps) if s["matched_by"] == "centroid_shape_overlap"]
+    assert [(f["properties"]["from_date"], f["properties"]["to_date"]) for f in lines] == [
+        (prior["date"], current["date"]) for prior, current in links
+    ]
+    assert all(s["match_score"] is None for s in steps if s["matched_by"] != "centroid_shape_overlap")
+    points = result["layers"]["track_points"]["features"]
+    assert points[0]["properties"]["nearest_to_query_km"] == 0
+    assert points[0]["properties"]["distance_from_previous_km"] is None
+    assert points[0]["properties"]["match_score"] is None
+
+
 def _write_sst_file(path: Path) -> None:
     dataset = xr.Dataset(
         data_vars={
@@ -766,7 +906,7 @@ def test_history_endpoint_builds_cached_statistics(tmp_path: Path, monkeypatch) 
     assert tracking_payload["tracked_step_count"] == 1
     assert tracking_payload["steps"][0]["front_id"] == "20240805-F001"
     assert tracking_payload["steps"][0]["matched_by"] == "query_anchor"
-    assert tracking_payload["steps"][0]["match_score"] == 1.0
+    assert tracking_payload["steps"][0]["match_score"] is None
     assert tracking_payload["steps"][1]["front_id"] is None
     assert tracking_payload["steps"][1]["matched_by"] == "no_candidate"
     assert tracking_payload["steps"][1]["match_score"] is None
@@ -826,6 +966,8 @@ def test_history_endpoint_builds_cached_statistics(tmp_path: Path, monkeypatch) 
     assert report_payload["title"].startswith("海洋锋面离线分析报告")
     assert "锋面对象" in report_payload["markdown"]
     assert "样本覆盖可信度" in report_payload["markdown"]
+    assert "各段内累计位移：--" in report_payload["markdown"]
+    assert "匹配分数 --" in report_payload["markdown"]
     assert "<html" in report_payload["html"]
     assert report_payload["source_files"]
 
@@ -952,6 +1094,8 @@ def test_ai_agent_extracts_task_invokes_tools_and_links_evidence(
     assert evidence["current-temperature-structure"]["value"] == "温差 1.50 °C"
     assert evidence["front-object-summary"]["value"] == "1 个对象"
     assert "1/3 日可追踪" in evidence["front-tracking-summary"]["value"]
+    assert "匹配分数 --" in evidence["front-tracking-summary"]["detail"]
+    assert "第 1 段" in evidence["front-tracking-summary"]["detail"]
     assert all(item["evidence_ids"] for item in payload["conclusions"])
     assert "50.0%" in payload["answer"]
 

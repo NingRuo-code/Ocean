@@ -62,7 +62,7 @@ def compute_report_response(
         f"锋面对象 {objects.object_count} 个，最近对象 {objects.nearest_front_id or '--'}。",
         f"历史同期概率 {_probability(history.summary.same_period_probability)}，月度概率 {_probability(history.summary.monthly_probability)}。",
         f"历史样本覆盖可信度：{history.summary.sample_reliability_label}。",
-        f"连续 {tracking.days} 日追踪：{tracking.status}。",
+        f"{tracking.days} 日追踪窗口：{tracking.status}。",
     ]
     source_files = sorted(
         {
@@ -125,7 +125,7 @@ def _build_markdown(
         (
             f"- {step.date}: {step.front_id or step.status}，"
             f"长度 {_distance(step.length_km)}，位移 {_distance(step.distance_from_previous_km)}，"
-            f"匹配分数 {_probability(step.match_score)}，"
+            f"匹配分数 {format(step.match_score, '.2f') if step.match_score is not None else '--'}，"
             f"形态相似度 {_probability(step.shape_similarity)}，"
             f"bbox 重叠 {_probability(step.bbox_overlap_ratio)}，"
             f"匹配：{step.status}"
@@ -171,12 +171,12 @@ def _build_markdown(
             "",
             *(object_lines or ["- 当前窗口内未检测到锋面对象。"]),
             "",
-            "## 连续追踪",
+            "## 短窗分段追踪",
             "",
             f"- 状态：{tracking.status}",
             f"- 算法：{tracking.algorithm}",
             f"- 匹配阈值：{tracking.match_distance_km:.0f} km",
-            f"- 累计位移：{_distance(tracking.cumulative_displacement_km)}",
+            f"- 各段内累计位移：{_distance(tracking.cumulative_displacement_km)}",
             "",
             *(tracking_note_lines or ["- 未提供追踪算法说明。"]),
             "",

@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from pydantic import SecretStr
+from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from .monthly_models import MonthlyResearchApproval
@@ -26,9 +26,19 @@ class Settings(BaseSettings):
     case_chart_png_browser: Path | None = None
     synthetic_run_store_path: Path | None = None
     qualified_distance_run_store_path: Path | None = None
+    owner_tracking_run_store_path: Path | None = None
+    owner_prediction_run_store_path: Path | None = None
+    owner_prediction_batch_registry_path: Path | None = None
+    advice_front_display_enabled: bool = True
+    advice_release_path: Path | None = None
+    advice_release_sha256: str | None = None
+    demo_effort_summary_path: Path | None = None
+    owner_environment_catalog_store_path: Path | None = None
     owner_preparation_registry_path: Path | None = None
     owner_preparation_manifest_path: Path | None = None
     owner_preparation_store_path: Path | None = None
+    owner_preparation_payload_budget_bytes: int | None = Field(default=None, ge=1)
+    owner_preparation_cleanup_min_bytes: int | None = Field(default=None, ge=1)
     support_snapshot_path: Path | None = None
     support_state_path: Path | None = None
     monthly_distance_input_path: Path | None = None

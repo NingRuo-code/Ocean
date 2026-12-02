@@ -120,5 +120,6 @@ def preparation_evidence(record, status, artifact_state, source_state, artifact_
     )
     return {
         **result, "request": status["request"], "bbox": expected["bbox"], "artifact": artifact, "error": status["error"],
+        **({"failure_reason": status["failure_reason"]} if "failure_reason" in status else {}),
         "state_history": status["state_history"], "license": "CC BY 4.0", "protection": artifact_protection,
     }

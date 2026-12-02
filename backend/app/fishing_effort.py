@@ -14,7 +14,10 @@ from __future__ import annotations
 
 import json
 import math
+import re
+from collections import Counter
 from datetime import date as DateType
+from hashlib import sha256
 from pathlib import Path
 
 from .config import settings
@@ -89,7 +92,25 @@ def available_days() -> list[tuple[DateType, dict[str, object] | None]]:
         except ValueError:
             continue
         summaries[parsed] = item
-    return sorted(summaries.items(), key=lambda pair: pair[0])
+    result = []
+    for day, summary in sorted(summaries.items()):
+        info = summary or {}
+        if not is_effort_source(info):
+            continue
+        registered = bool(info.get("dataset")) and info.get("unit") in ("fishing_hours", "hours", "h", "hour")
+        result.append((day, {**info, "source_status": "registered" if registered else "unverified",
+                             "total_hours": reported_hours(info.get("total_hours")) if registered else None}))
+    return result
+
+
+def is_effort_source(source):
+    if not isinstance(source, dict):
+        return source is None
+    dataset = source.get("dataset")
+    if dataset is not None and (not isinstance(dataset, str) or
+            not re.fullmatch(r"public-global-fishing-effort:(?:latest|v[0-9][A-Za-z0-9._-]{0,63})", dataset)):
+        return False
+    return source.get("unit") not in ("presence_hours", "vessel_presence_hours")
 
 
 def load_day(observation_date: DateType) -> dict[str, object]:
@@ -100,17 +121,65 @@ def load_day(observation_date: DateType) -> dict[str, object]:
             "先在服务器上跑 tools/pipeline/fetch_gfw_effort.py"
         )
     try:
-        payload = json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError) as error:
+        raw = path.read_bytes()
+        payload = json.loads(raw.decode("utf-8"))
+    except (OSError, UnicodeError, json.JSONDecodeError) as error:
         raise FishingDataUnavailable(f"渔场数据文件无法解析：{path.name}（{error}）") from error
-    if not isinstance(payload, dict):
+    if not isinstance(payload, dict) or payload.get("date", observation_date.isoformat()) != observation_date.isoformat():
         raise FishingDataUnavailable(f"渔场数据文件结构异常：{path.name}")
+    if not is_effort_source(payload.get("source")):
+        raise FishingDataUnavailable("该日登记的资料不是捕捞活动小时")
+    # Only the file we actually decoded may supply the transport digest.
+    payload["_source_sha256"] = "sha256:" + sha256(raw).hexdigest()
     return payload
+
+
+def display_source(day):
+    source = day.get("source")
+    if not isinstance(source, dict):
+        return SOURCE, None
+    dataset = source.get("dataset")
+    pin = (re.fullmatch(r"public-global-fishing-effort:(v[0-9][A-Za-z0-9._-]{0,63})", dataset)
+           if isinstance(dataset, str) else None)
+    metadata = SOURCE.copy()
+    if pin:
+        metadata["dataset"] = dataset
+    if source.get("license") in ("CC BY-NC 4.0", "CC BY-SA 4.0"):
+        metadata["license"] = source["license"]
+    if source.get("unit") not in (None, "", "hours", "hour", "fishing_hours", "h"):
+        metadata["unit"] = "unknown"
+    if (pin and source.get("api") == SOURCE["api"] and day.get("date")
+            and source.get("unit") in ("hours", "hour", "fishing_hours", "h")
+            and day.get("version", pin[1]) == pin[1] and source.get("version", pin[1]) == pin[1]):
+        return metadata, pin[1]
+    return metadata, None
+
+
+def reported_hours(value):
+    if value is None or isinstance(value, bool):
+        return None
+    try:
+        hours = float(value)
+    except (ValueError, OverflowError, TypeError):
+        return None
+    return hours if math.isfinite(hours) and hours >= 0 else None
 
 
 def cells_of(day: dict[str, object]) -> list[dict[str, object]]:
     cells = day.get("cells")
-    return [cell for cell in cells if isinstance(cell, dict)] if isinstance(cells, list) else []
+    rows = []
+    for cell in cells if isinstance(cells, list) else ():
+        try:
+            lon, lat = float(cell["lon"]), float(cell["lat"])
+        except (KeyError, TypeError, ValueError, OverflowError):
+            continue
+        if -180 <= lon <= 180 and -90 <= lat <= 90:
+            rows.append({**cell, "lon": lon, "lat": lat})
+    counts = Counter((row["lon"], row["lat"]) for row in rows)
+    for row in rows:
+        if counts[row["lon"], row["lat"]] > 1:
+            row.update(hours=None, vessel_count=None, top_gears=[])
+    return rows
 
 
 def cell_size_deg(day: dict[str, object]) -> float:
@@ -159,7 +228,7 @@ def point_lookup(day: dict[str, object], longitude: float, latitude: float) -> d
             return {
                 "cell_lon": key[0],
                 "cell_lat": key[1],
-                "hours": float(hit.get("hours") or 0.0),
+                "hours": reported_hours(hit.get("hours")),
                 "vessel_count": int(hit.get("vessel_count") or 0),
                 "top_gears": [str(gear) for gear in (hit.get("top_gears") or [])],
                 "matched": d_lon == 0 and d_lat == 0,
@@ -176,7 +245,7 @@ def cell_grid(day: dict[str, object]) -> tuple[object, object, list[float]]:
     cell = cell_size_deg(day)
     nx = max(1, int(round((lon_max - lon_min) / cell)))
     ny = max(1, int(round((lat_max - lat_min) / cell)))
-    hours = np.zeros((ny, nx), dtype=float)
+    hours = np.full((ny, nx), np.nan)
     vessels = np.zeros((ny, nx), dtype=float)
     for item in cells_of(day):
         try:
@@ -186,8 +255,10 @@ def cell_grid(day: dict[str, object]) -> tuple[object, object, list[float]]:
             continue
         col = int(math.floor((lon - lon_min) / cell + 1e-6))
         row = int(math.floor((lat - lat_min) / cell + 1e-6))
-        if 0 <= row < ny and 0 <= col < nx:
-            hours[row, col] = max(hours[row, col], float(item.get("hours") or 0.0))
-            vessels[row, col] = max(vessels[row, col], float(item.get("vessel_count") or 0.0))
+        value = reported_hours(item.get("hours"))
+        if (0 <= row < ny and 0 <= col < nx and value is not None
+                and (np.isnan(hours[row, col]) or value > hours[row, col])):
+            hours[row, col] = value
+            vessels[row, col] = float(item.get("vessel_count") or 0.0)
     return hours, vessels, bounds
 

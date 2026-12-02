@@ -36,7 +36,9 @@ function renderEffortSummary() {
   $("nowScopeTag").textContent = state.range + " km / " + resolution;
   $("heroWhen").textContent = state.date + " / 归档活动";
   $("heroVerdict").textContent = readable ? fmtHours(hours) : "—";
-  $("heroLine").textContent = readable ? (hours === 0 ? "返回有效记录均为零；" : "圈内已返回格点的部分累计；") + "覆盖未知，不代表全圈总量或渔获。" : reason + "，不能视为零活动。";
+  const amountLabel = hours > 0 ? "圈内已返回格点的部分累计；" :
+    rejected ? "已知格点累计为零，另有未知或重复的返回记录；" : "返回有效记录均为零；";
+  $("heroLine").textContent = readable ? amountLabel + "覆盖未知，不代表全圈总量或渔获。" : reason + "，不能视为零活动。";
   $("nowMetrics").innerHTML = metricCell("圈内返回格", String(count), "个") +
     metricCell("最近锋面", near ? near.km.toFixed(1) : "—", "km") + metricCell("作业范围", String(state.range), "km");
   $("heroWhyBody").textContent = "日期 " + state.date + "；分析点 " + fmtCoord(state.lon, state.lat) + "；范围 " + state.range + " km。来源：" + (source.name || "未声明") +

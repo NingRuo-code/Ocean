@@ -323,6 +323,7 @@ class FrontObjectResponse(BaseModel):
 
 class FrontTrackStep(BaseModel):
     date: DateType
+    segment_id: int | None = None
     front_id: str | None
     centroid_longitude: float | None
     centroid_latitude: float | None
@@ -345,7 +346,7 @@ class FrontTrackingResponse(BaseModel):
     date: DateType
     longitude: float
     latitude: float
-    radius_deg: float
+    radius_deg: float | None
     days: int
     match_distance_km: float
     algorithm: str = "centroid-shape-overlap"
@@ -657,8 +658,9 @@ class FishingSource(BaseModel):
 
 class FishingDaySummary(BaseModel):
     date: DateType
+    source_status: Literal["registered", "unverified"] = "unverified"
     cell_count: int
-    total_hours: float
+    total_hours: float | None
     vessel_count: int
     file: str
 
@@ -678,15 +680,17 @@ class FishingAvailabilityResponse(BaseModel):
 class FishingCell(BaseModel):
     lon: float
     lat: float
-    hours: float
+    hours: float | None
     vessel_count: int
     top_gears: list[str] = Field(default_factory=list)
 
 
 class FishingDayResponse(BaseModel):
     date: DateType
+    version: str | None = None
+    source_sha256: str | None = None
     cell_count: int
-    total_hours: float
+    total_hours: float | None
     vessel_count: int
     flag_count: int | None = None
     spatial_resolution_deg: float
@@ -702,6 +706,7 @@ class FishingPointResponse(BaseModel):
     longitude: float
     latitude: float
     matched: bool
+    exact_cell: bool = False
     cell_lon: float | None = None
     cell_lat: float | None = None
     hours: float | None = None

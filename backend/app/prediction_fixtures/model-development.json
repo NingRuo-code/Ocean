@@ -1,0 +1,1120 @@
+{
+  "schema_version": "ocean-fixed-circle-he/v1",
+  "source": "Ocean CC0 model calendar",
+  "version": "v1",
+  "license": "CC0-1.0",
+  "permissions": [
+    "local_compute",
+    "owner_aggregate"
+  ],
+  "evidence_kind": "development_fixture",
+  "geometry": {
+    "longitude": 124,
+    "latitude": 30,
+    "radius_km": 20
+  },
+  "support_id": "paired-model-circle20/v1",
+  "support_definition": "Intersections of the fixed WGS84 disk with declared non-overlapping wet cells during their valid reception intervals. Fishing observations are complete only on days explicitly confirmed. Unobserved area-time remains outside the denominator.",
+  "day_boundary": "UTC",
+  "hours_unit": "h",
+  "area_time_unit": "km2.day",
+  "activity_definition": "AIS apparent fishing",
+  "received_at": "2024-09-04T18:00:00Z",
+  "environment": [
+    {
+      "kind": "sst",
+      "source": "Ocean CC0 sst",
+      "version": "v1",
+      "observed_start": "2024-07-09T00:00:00Z",
+      "observed_end": "2024-07-10T00:00:00Z",
+      "available_at": "2024-07-10T12:00:00Z",
+      "value": 24.735266
+    },
+    {
+      "kind": "front",
+      "source": "Ocean CC0 front",
+      "version": "v1",
+      "observed_start": "2024-07-09T00:00:00Z",
+      "observed_end": "2024-07-10T00:00:00Z",
+      "available_at": "2024-07-10T12:00:00Z",
+      "value": null
+    },
+    {
+      "kind": "sst",
+      "source": "Ocean CC0 sst",
+      "version": "v1",
+      "observed_start": "2024-07-10T00:00:00Z",
+      "observed_end": "2024-07-11T00:00:00Z",
+      "available_at": "2024-07-11T13:00:00Z",
+      "value": 26.288359
+    },
+    {
+      "kind": "front",
+      "source": "Ocean CC0 front",
+      "version": "v1",
+      "observed_start": "2024-07-10T00:00:00Z",
+      "observed_end": "2024-07-11T00:00:00Z",
+      "available_at": "2024-07-11T12:00:00Z",
+      "value": -0.646651
+    },
+    {
+      "kind": "sst",
+      "source": "Ocean CC0 sst",
+      "version": "v1",
+      "observed_start": "2024-07-11T00:00:00Z",
+      "observed_end": "2024-07-12T00:00:00Z",
+      "available_at": "2024-07-12T12:00:00Z",
+      "value": 26.989626
+    },
+    {
+      "kind": "front",
+      "source": "Ocean CC0 front",
+      "version": "v1",
+      "observed_start": "2024-07-11T00:00:00Z",
+      "observed_end": "2024-07-12T00:00:00Z",
+      "available_at": "2024-07-12T12:00:00Z",
+      "value": -0.083089
+    },
+    {
+      "kind": "sst",
+      "source": "Ocean CC0 sst",
+      "version": "v1",
+      "observed_start": "2024-07-12T00:00:00Z",
+      "observed_end": "2024-07-13T00:00:00Z",
+      "available_at": "2024-07-13T12:00:00Z",
+      "value": null
+    },
+    {
+      "kind": "front",
+      "source": "Ocean CC0 front",
+      "version": "v1",
+      "observed_start": "2024-07-12T00:00:00Z",
+      "observed_end": "2024-07-13T00:00:00Z",
+      "available_at": "2024-07-13T12:00:00Z",
+      "value": 0.511401
+    },
+    {
+      "kind": "sst",
+      "source": "Ocean CC0 sst",
+      "version": "v1",
+      "observed_start": "2024-07-13T00:00:00Z",
+      "observed_end": "2024-07-14T00:00:00Z",
+      "available_at": "2024-07-14T12:00:00Z",
+      "value": 25.206773
+    },
+    {
+      "kind": "front",
+      "source": "Ocean CC0 front",
+      "version": "v1",
+      "observed_start": "2024-07-13T00:00:00Z",
+      "observed_end": "2024-07-14T00:00:00Z",
+      "available_at": "2024-07-14T12:00:00Z",
+      "value": 0.915526
+    },
+    {
+      "kind": "sst",
+      "source": "Ocean CC0 sst",
+      "version": "v1",
+      "observed_start": "2024-07-14T00:00:00Z",
+      "observed_end": "2024-07-15T00:00:00Z",
+      "available_at": "2024-07-15T12:00:00Z",
+      "value": 23.386308
+    },
+    {
+      "kind": "front",
+      "source": "Ocean CC0 front",
+      "version": "v1",
+      "observed_start": "2024-07-14T00:00:00Z",
+      "observed_end": "2024-07-15T00:00:00Z",
+      "available_at": "2024-07-15T13:00:00Z",
+      "value": 0.978853
+    },
+    {
+      "kind": "sst",
+      "source": "Ocean CC0 sst",
+      "version": "v1",
+      "observed_start": "2024-07-15T00:00:00Z",
+      "observed_end": "2024-07-16T00:00:00Z",
+      "available_at": "2024-07-16T12:00:00Z",
+      "value": 21.794285
+    },
+    {
+      "kind": "front",
+      "source": "Ocean CC0 front",
+      "version": "v1",
+      "observed_start": "2024-07-15T00:00:00Z",
+      "observed_end": "2024-07-16T00:00:00Z",
+      "available_at": "2024-07-16T12:00:00Z",
+      "value": 0.677809
+    },
+    {
+      "kind": "sst",
+      "source": "Ocean CC0 sst",
+      "version": "v1",
+      "observed_start": "2024-07-16T00:00:00Z",
+      "observed_end": "2024-07-17T00:00:00Z",
+      "available_at": "2024-07-17T12:00:00Z",
+      "value": 21.023324
+    },
+    {
+      "kind": "front",
+      "source": "Ocean CC0 front",
+      "version": "v1",
+      "observed_start": "2024-07-16T00:00:00Z",
+      "observed_end": "2024-07-17T00:00:00Z",
+      "available_at": "2024-07-17T12:00:00Z",
+      "value": null
+    },
+    {
+      "kind": "sst",
+      "source": "Ocean CC0 sst",
+      "version": "v1",
+      "observed_start": "2024-07-17T00:00:00Z",
+      "observed_end": "2024-07-18T00:00:00Z",
+      "available_at": "2024-07-18T13:00:00Z",
+      "value": 21.36041
+    },
+    {
+      "kind": "front",
+      "source": "Ocean CC0 front",
+      "version": "v1",
+      "observed_start": "2024-07-17T00:00:00Z",
+      "observed_end": "2024-07-18T00:00:00Z",
+      "available_at": "2024-07-18T12:00:00Z",
+      "value": -0.475227
+    },
+    {
+      "kind": "sst",
+      "source": "Ocean CC0 sst",
+      "version": "v1",
+      "observed_start": "2024-07-18T00:00:00Z",
+      "observed_end": "2024-07-19T00:00:00Z",
+      "available_at": "2024-07-19T12:00:00Z",
+      "value": 22.680066
+    },
+    {
+      "kind": "front",
+      "source": "Ocean CC0 front",
+      "version": "v1",
+      "observed_start": "2024-07-18T00:00:00Z",
+      "observed_end": "2024-07-19T00:00:00Z",
+      "available_at": "2024-07-19T12:00:00Z",
+      "value": -0.898009
+    },
+    {
+      "kind": "sst",
+      "source": "Ocean CC0 sst",
+      "version": "v1",
+      "observed_start": "2024-07-19T00:00:00Z",
+      "observed_end": "2024-07-20T00:00:00Z",
+      "available_at": "2024-07-20T12:00:00Z",
+      "value": 24.491057
+    },
+    {
+      "kind": "front",
+      "source": "Ocean CC0 front",
+      "version": "v1",
+      "observed_start": "2024-07-19T00:00:00Z",
+      "observed_end": "2024-07-20T00:00:00Z",
+      "available_at": "2024-07-20T12:00:00Z",
+      "value": -0.986513
+    },
+    {
+      "kind": "sst",
+      "source": "Ocean CC0 sst",
+      "version": "v1",
+      "observed_start": "2024-07-20T00:00:00Z",
+      "observed_end": "2024-07-21T00:00:00Z",
+      "available_at": "2024-07-21T12:00:00Z",
+      "value": 26.119256
+    },
+    {
+      "kind": "front",
+      "source": "Ocean CC0 front",
+      "version": "v1",
+      "observed_start": "2024-07-20T00:00:00Z",
+      "observed_end": "2024-07-21T00:00:00Z",
+      "available_at": "2024-07-21T13:00:00Z",
+      "value": -0.707794
+    },
+    {
+      "kind": "sst",
+      "source": "Ocean CC0 sst",
+      "version": "v1",
+      "observed_start": "2024-07-21T00:00:00Z",
+      "observed_end": "2024-07-22T00:00:00Z",
+      "available_at": "2024-07-22T12:00:00Z",
+      "value": null
+    },
+    {
+      "kind": "front",
+      "source": "Ocean CC0 front",
+      "version": "v1",
+      "observed_start": "2024-07-21T00:00:00Z",
+      "observed_end": "2024-07-22T00:00:00Z",
+      "available_at": "2024-07-22T12:00:00Z",
+      "value": -0.165604
+    },
+    {
+      "kind": "sst",
+      "source": "Ocean CC0 sst",
+      "version": "v1",
+      "observed_start": "2024-07-22T00:00:00Z",
+      "observed_end": "2024-07-23T00:00:00Z",
+      "available_at": "2024-07-23T12:00:00Z",
+      "value": 26.696588
+    },
+    {
+      "kind": "front",
+      "source": "Ocean CC0 front",
+      "version": "v1",
+      "observed_start": "2024-07-22T00:00:00Z",
+      "observed_end": "2024-07-23T00:00:00Z",
+      "available_at": "2024-07-23T12:00:00Z",
+      "value": 0.438231
+    },
+    {
+      "kind": "sst",
+      "source": "Ocean CC0 sst",
+      "version": "v1",
+      "observed_start": "2024-07-23T00:00:00Z",
+      "observed_end": "2024-07-24T00:00:00Z",
+      "available_at": "2024-07-24T12:00:00Z",
+      "value": 25.430812
+    },
+    {
+      "kind": "front",
+      "source": "Ocean CC0 front",
+      "version": "v1",
+      "observed_start": "2024-07-23T00:00:00Z",
+      "observed_end": "2024-07-24T00:00:00Z",
+      "available_at": "2024-07-24T12:00:00Z",
+      "value": null
+    },
+    {
+      "kind": "sst",
+      "source": "Ocean CC0 sst",
+      "version": "v1",
+      "observed_start": "2024-07-24T00:00:00Z",
+      "observed_end": "2024-07-25T00:00:00Z",
+      "available_at": "2024-07-25T13:00:00Z",
+      "value": 23.632427
+    },
+    {
+      "kind": "front",
+      "source": "Ocean CC0 front",
+      "version": "v1",
+      "observed_start": "2024-07-24T00:00:00Z",
+      "observed_end": "2024-07-25T00:00:00Z",
+      "available_at": "2024-07-25T12:00:00Z",
+      "value": 0.992466
+    },
+    {
+      "kind": "sst",
+      "source": "Ocean CC0 sst",
+      "version": "v1",
+      "observed_start": "2024-07-25T00:00:00Z",
+      "observed_end": "2024-07-26T00:00:00Z",
+      "available_at": "2024-07-26T12:00:00Z",
+      "value": 21.970868
+    },
+    {
+      "kind": "front",
+      "source": "Ocean CC0 front",
+      "version": "v1",
+      "observed_start": "2024-07-25T00:00:00Z",
+      "observed_end": "2024-07-26T00:00:00Z",
+      "available_at": "2024-07-26T12:00:00Z",
+      "value": 0.736555
+    },
+    {
+      "kind": "sst",
+      "source": "Ocean CC0 sst",
+      "version": "v1",
+      "observed_start": "2024-07-26T00:00:00Z",
+      "observed_end": "2024-07-27T00:00:00Z",
+      "available_at": "2024-07-27T12:00:00Z",
+      "value": 21.06464
+    },
+    {
+      "kind": "front",
+      "source": "Ocean CC0 front",
+      "version": "v1",
+      "observed_start": "2024-07-26T00:00:00Z",
+      "observed_end": "2024-07-27T00:00:00Z",
+      "available_at": "2024-07-27T13:00:00Z",
+      "value": 0.206467
+    },
+    {
+      "kind": "sst",
+      "source": "Ocean CC0 sst",
+      "version": "v1",
+      "observed_start": "2024-07-27T00:00:00Z",
+      "observed_end": "2024-07-28T00:00:00Z",
+      "available_at": "2024-07-28T12:00:00Z",
+      "value": 21.251079
+    },
+    {
+      "kind": "front",
+      "source": "Ocean CC0 front",
+      "version": "v1",
+      "observed_start": "2024-07-27T00:00:00Z",
+      "observed_end": "2024-07-28T00:00:00Z",
+      "available_at": "2024-07-28T12:00:00Z",
+      "value": -0.400476
+    },
+    {
+      "kind": "sst",
+      "source": "Ocean CC0 sst",
+      "version": "v1",
+      "observed_start": "2024-07-28T00:00:00Z",
+      "observed_end": "2024-07-29T00:00:00Z",
+      "available_at": "2024-07-29T12:00:00Z",
+      "value": 22.460785
+    },
+    {
+      "kind": "front",
+      "source": "Ocean CC0 front",
+      "version": "v1",
+      "observed_start": "2024-07-28T00:00:00Z",
+      "observed_end": "2024-07-29T00:00:00Z",
+      "available_at": "2024-07-29T12:00:00Z",
+      "value": -0.858346
+    },
+    {
+      "kind": "sst",
+      "source": "Ocean CC0 sst",
+      "version": "v1",
+      "observed_start": "2024-07-29T00:00:00Z",
+      "observed_end": "2024-07-30T00:00:00Z",
+      "available_at": "2024-07-30T12:00:00Z",
+      "value": 24.243453
+    },
+    {
+      "kind": "front",
+      "source": "Ocean CC0 front",
+      "version": "v1",
+      "observed_start": "2024-07-29T00:00:00Z",
+      "observed_end": "2024-07-30T00:00:00Z",
+      "available_at": "2024-07-30T12:00:00Z",
+      "value": -0.996702
+    },
+    {
+      "kind": "sst",
+      "source": "Ocean CC0 sst",
+      "version": "v1",
+      "observed_start": "2024-07-30T00:00:00Z",
+      "observed_end": "2024-07-31T00:00:00Z",
+      "available_at": "2024-07-31T12:00:00Z",
+      "value": null
+    },
+    {
+      "kind": "front",
+      "source": "Ocean CC0 front",
+      "version": "v1",
+      "observed_start": "2024-07-30T00:00:00Z",
+      "observed_end": "2024-07-31T00:00:00Z",
+      "available_at": "2024-07-31T12:00:00Z",
+      "value": null
+    },
+    {
+      "kind": "sst",
+      "source": "Ocean CC0 sst",
+      "version": "v1",
+      "observed_start": "2024-07-31T00:00:00Z",
+      "observed_end": "2024-08-01T00:00:00Z",
+      "available_at": "2024-08-01T13:00:00Z",
+      "value": 26.907067
+    },
+    {
+      "kind": "front",
+      "source": "Ocean CC0 front",
+      "version": "v1",
+      "observed_start": "2024-07-31T00:00:00Z",
+      "observed_end": "2024-08-01T00:00:00Z",
+      "available_at": "2024-08-01T12:00:00Z",
+      "value": -0.246974
+    },
+    {
+      "kind": "sst",
+      "source": "Ocean CC0 sst",
+      "version": "v1",
+      "observed_start": "2024-08-01T00:00:00Z",
+      "observed_end": "2024-08-02T00:00:00Z",
+      "available_at": "2024-08-02T12:00:00Z",
+      "value": 26.7965
+    },
+    {
+      "kind": "front",
+      "source": "Ocean CC0 front",
+      "version": "v1",
+      "observed_start": "2024-08-01T00:00:00Z",
+      "observed_end": "2024-08-02T00:00:00Z",
+      "available_at": "2024-08-02T13:00:00Z",
+      "value": 0.362029
+    },
+    {
+      "kind": "sst",
+      "source": "Ocean CC0 sst",
+      "version": "v1",
+      "observed_start": "2024-08-02T00:00:00Z",
+      "observed_end": "2024-08-03T00:00:00Z",
+      "available_at": "2024-08-03T12:00:00Z",
+      "value": 25.644956
+    },
+    {
+      "kind": "front",
+      "source": "Ocean CC0 front",
+      "version": "v1",
+      "observed_start": "2024-08-02T00:00:00Z",
+      "observed_end": "2024-08-03T00:00:00Z",
+      "available_at": "2024-08-03T12:00:00Z",
+      "value": 0.83627
+    },
+    {
+      "kind": "sst",
+      "source": "Ocean CC0 sst",
+      "version": "v1",
+      "observed_start": "2024-08-03T00:00:00Z",
+      "observed_end": "2024-08-04T00:00:00Z",
+      "available_at": "2024-08-04T12:00:00Z",
+      "value": 23.881088
+    },
+    {
+      "kind": "front",
+      "source": "Ocean CC0 front",
+      "version": "v1",
+      "observed_start": "2024-08-03T00:00:00Z",
+      "observed_end": "2024-08-04T00:00:00Z",
+      "available_at": "2024-08-04T12:00:00Z",
+      "value": 0.999214
+    },
+    {
+      "kind": "sst",
+      "source": "Ocean CC0 sst",
+      "version": "v1",
+      "observed_start": "2024-08-07T00:00:00Z",
+      "observed_end": "2024-08-08T00:00:00Z",
+      "available_at": "2024-08-08T13:00:00Z",
+      "value": 22.252149
+    },
+    {
+      "kind": "front",
+      "source": "Ocean CC0 front",
+      "version": "v1",
+      "observed_start": "2024-08-07T00:00:00Z",
+      "observed_end": "2024-08-08T00:00:00Z",
+      "available_at": "2024-08-08T13:00:00Z",
+      "value": -0.812747
+    },
+    {
+      "kind": "sst",
+      "source": "Ocean CC0 sst",
+      "version": "v1",
+      "observed_start": "2024-08-08T00:00:00Z",
+      "observed_end": "2024-08-09T00:00:00Z",
+      "available_at": "2024-08-09T12:00:00Z",
+      "value": null
+    },
+    {
+      "kind": "front",
+      "source": "Ocean CC0 front",
+      "version": "v1",
+      "observed_start": "2024-08-08T00:00:00Z",
+      "observed_end": "2024-08-09T00:00:00Z",
+      "available_at": "2024-08-09T12:00:00Z",
+      "value": -0.999998
+    },
+    {
+      "kind": "sst",
+      "source": "Ocean CC0 sst",
+      "version": "v1",
+      "observed_start": "2024-08-09T00:00:00Z",
+      "observed_end": "2024-08-10T00:00:00Z",
+      "available_at": "2024-08-10T12:00:00Z",
+      "value": 25.738353
+    },
+    {
+      "kind": "front",
+      "source": "Ocean CC0 front",
+      "version": "v1",
+      "observed_start": "2024-08-09T00:00:00Z",
+      "observed_end": "2024-08-10T00:00:00Z",
+      "available_at": "2024-08-10T12:00:00Z",
+      "value": -0.815007
+    },
+    {
+      "kind": "sst",
+      "source": "Ocean CC0 sst",
+      "version": "v1",
+      "observed_start": "2024-08-10T00:00:00Z",
+      "observed_end": "2024-08-11T00:00:00Z",
+      "available_at": "2024-08-11T12:00:00Z",
+      "value": 26.835452
+    },
+    {
+      "kind": "front",
+      "source": "Ocean CC0 front",
+      "version": "v1",
+      "observed_start": "2024-08-10T00:00:00Z",
+      "observed_end": "2024-08-11T00:00:00Z",
+      "available_at": "2024-08-11T12:00:00Z",
+      "value": -0.326635
+    },
+    {
+      "kind": "sst",
+      "source": "Ocean CC0 sst",
+      "version": "v1",
+      "observed_start": "2024-08-11T00:00:00Z",
+      "observed_end": "2024-08-12T00:00:00Z",
+      "available_at": "2024-08-12T12:00:00Z",
+      "value": 26.877072
+    },
+    {
+      "kind": "front",
+      "source": "Ocean CC0 front",
+      "version": "v1",
+      "observed_start": "2024-08-11T00:00:00Z",
+      "observed_end": "2024-08-12T00:00:00Z",
+      "available_at": "2024-08-12T12:00:00Z",
+      "value": 0.283324
+    },
+    {
+      "kind": "sst",
+      "source": "Ocean CC0 sst",
+      "version": "v1",
+      "observed_start": "2024-08-12T00:00:00Z",
+      "observed_end": "2024-08-13T00:00:00Z",
+      "available_at": "2024-08-13T12:00:00Z",
+      "value": 25.847723
+    },
+    {
+      "kind": "front",
+      "source": "Ocean CC0 front",
+      "version": "v1",
+      "observed_start": "2024-08-12T00:00:00Z",
+      "observed_end": "2024-08-13T00:00:00Z",
+      "available_at": "2024-08-13T12:00:00Z",
+      "value": 0.787818
+    },
+    {
+      "kind": "sst",
+      "source": "Ocean CC0 sst",
+      "version": "v1",
+      "observed_start": "2024-08-13T00:00:00Z",
+      "observed_end": "2024-08-14T00:00:00Z",
+      "available_at": "2024-08-14T12:00:00Z",
+      "value": 24.130571
+    },
+    {
+      "kind": "front",
+      "source": "Ocean CC0 front",
+      "version": "v1",
+      "observed_start": "2024-08-13T00:00:00Z",
+      "observed_end": "2024-08-14T00:00:00Z",
+      "available_at": "2024-08-14T13:00:00Z",
+      "value": null
+    },
+    {
+      "kind": "sst",
+      "source": "Ocean CC0 sst",
+      "version": "v1",
+      "observed_start": "2024-08-14T00:00:00Z",
+      "observed_end": "2024-08-15T00:00:00Z",
+      "available_at": "2024-08-15T13:00:00Z",
+      "value": 22.364816
+    },
+    {
+      "kind": "front",
+      "source": "Ocean CC0 front",
+      "version": "v1",
+      "observed_start": "2024-08-14T00:00:00Z",
+      "observed_end": "2024-08-15T00:00:00Z",
+      "available_at": "2024-08-15T12:00:00Z",
+      "value": 0.838396
+    },
+    {
+      "kind": "sst",
+      "source": "Ocean CC0 sst",
+      "version": "v1",
+      "observed_start": "2024-08-15T00:00:00Z",
+      "observed_end": "2024-08-16T00:00:00Z",
+      "available_at": "2024-08-16T12:00:00Z",
+      "value": 21.207746
+    },
+    {
+      "kind": "front",
+      "source": "Ocean CC0 front",
+      "version": "v1",
+      "observed_start": "2024-08-15T00:00:00Z",
+      "observed_end": "2024-08-16T00:00:00Z",
+      "available_at": "2024-08-16T12:00:00Z",
+      "value": 0.365653
+    },
+    {
+      "kind": "sst",
+      "source": "Ocean CC0 sst",
+      "version": "v1",
+      "observed_start": "2024-08-16T00:00:00Z",
+      "observed_end": "2024-08-17T00:00:00Z",
+      "available_at": "2024-08-17T12:00:00Z",
+      "value": 21.090073
+    },
+    {
+      "kind": "front",
+      "source": "Ocean CC0 front",
+      "version": "v1",
+      "observed_start": "2024-08-16T00:00:00Z",
+      "observed_end": "2024-08-17T00:00:00Z",
+      "available_at": "2024-08-17T12:00:00Z",
+      "value": -0.243202
+    },
+    {
+      "kind": "sst",
+      "source": "Ocean CC0 sst",
+      "version": "v1",
+      "observed_start": "2024-08-17T00:00:00Z",
+      "observed_end": "2024-08-18T00:00:00Z",
+      "available_at": "2024-08-18T12:00:00Z",
+      "value": null
+    },
+    {
+      "kind": "front",
+      "source": "Ocean CC0 front",
+      "version": "v1",
+      "observed_start": "2024-08-17T00:00:00Z",
+      "observed_end": "2024-08-18T00:00:00Z",
+      "available_at": "2024-08-18T12:00:00Z",
+      "value": -0.761527
+    },
+    {
+      "kind": "sst",
+      "source": "Ocean CC0 sst",
+      "version": "v1",
+      "observed_start": "2024-08-18T00:00:00Z",
+      "observed_end": "2024-08-19T00:00:00Z",
+      "available_at": "2024-08-19T12:00:00Z",
+      "value": 23.744918
+    },
+    {
+      "kind": "front",
+      "source": "Ocean CC0 front",
+      "version": "v1",
+      "observed_start": "2024-08-18T00:00:00Z",
+      "observed_end": "2024-08-19T00:00:00Z",
+      "available_at": "2024-08-19T12:00:00Z",
+      "value": -0.996379
+    },
+    {
+      "kind": "sst",
+      "source": "Ocean CC0 sst",
+      "version": "v1",
+      "observed_start": "2024-08-19T00:00:00Z",
+      "observed_end": "2024-08-20T00:00:00Z",
+      "available_at": "2024-08-20T12:00:00Z",
+      "value": 25.529187
+    },
+    {
+      "kind": "front",
+      "source": "Ocean CC0 front",
+      "version": "v1",
+      "observed_start": "2024-08-19T00:00:00Z",
+      "observed_end": "2024-08-20T00:00:00Z",
+      "available_at": "2024-08-20T13:00:00Z",
+      "value": -0.860335
+    }
+  ],
+  "mode": "provider_daily",
+  "days": [
+    {
+      "date": "2024-07-09",
+      "hours": 2.13746,
+      "area_time": 1,
+      "hours_support": "paired-model-circle20/v1",
+      "area_time_support": "paired-model-circle20/v1",
+      "coverage_complete": true,
+      "activity_complete": true,
+      "available_at": "2024-07-10T06:00:00Z"
+    },
+    {
+      "date": "2024-07-10",
+      "hours": 5.30072,
+      "area_time": 1,
+      "hours_support": "paired-model-circle20/v1",
+      "area_time_support": "paired-model-circle20/v1",
+      "coverage_complete": true,
+      "activity_complete": true,
+      "available_at": "2024-07-11T06:00:00Z"
+    },
+    {
+      "date": "2024-07-11",
+      "hours": 9.61166,
+      "area_time": 1,
+      "hours_support": "paired-model-circle20/v1",
+      "area_time_support": "paired-model-circle20/v1",
+      "coverage_complete": true,
+      "activity_complete": true,
+      "available_at": "2024-07-12T06:00:00Z"
+    },
+    {
+      "date": "2024-07-12",
+      "hours": 10.85741,
+      "area_time": 1,
+      "hours_support": "paired-model-circle20/v1",
+      "area_time_support": "paired-model-circle20/v1",
+      "coverage_complete": true,
+      "activity_complete": true,
+      "available_at": "2024-07-13T06:00:00Z"
+    },
+    {
+      "date": "2024-07-13",
+      "hours": 10.01004,
+      "area_time": 1,
+      "hours_support": "paired-model-circle20/v1",
+      "area_time_support": "paired-model-circle20/v1",
+      "coverage_complete": true,
+      "activity_complete": true,
+      "available_at": "2024-07-14T06:00:00Z"
+    },
+    {
+      "date": "2024-07-14",
+      "hours": 10.50949,
+      "area_time": 1,
+      "hours_support": "paired-model-circle20/v1",
+      "area_time_support": "paired-model-circle20/v1",
+      "coverage_complete": true,
+      "activity_complete": true,
+      "available_at": "2024-07-15T06:00:00Z"
+    },
+    {
+      "date": "2024-07-15",
+      "hours": 11.8577,
+      "area_time": 1,
+      "hours_support": "paired-model-circle20/v1",
+      "area_time_support": "paired-model-circle20/v1",
+      "coverage_complete": true,
+      "activity_complete": true,
+      "available_at": "2024-07-16T06:00:00Z"
+    },
+    {
+      "date": "2024-07-16",
+      "hours": 10.31604,
+      "area_time": 1,
+      "hours_support": "paired-model-circle20/v1",
+      "area_time_support": "paired-model-circle20/v1",
+      "coverage_complete": true,
+      "activity_complete": true,
+      "available_at": "2024-07-17T06:00:00Z"
+    },
+    {
+      "date": "2024-07-17",
+      "hours": 0,
+      "area_time": 1,
+      "hours_support": "paired-model-circle20/v1",
+      "area_time_support": "paired-model-circle20/v1",
+      "coverage_complete": true,
+      "activity_complete": true,
+      "available_at": "2024-07-18T06:00:00Z"
+    },
+    {
+      "date": "2024-07-18",
+      "hours": 2.4126,
+      "area_time": 1,
+      "hours_support": "paired-model-circle20/v1",
+      "area_time_support": "paired-model-circle20/v1",
+      "coverage_complete": true,
+      "activity_complete": true,
+      "available_at": "2024-07-19T06:00:00Z"
+    },
+    {
+      "date": "2024-07-19",
+      "hours": 3.82894,
+      "area_time": 1,
+      "hours_support": "paired-model-circle20/v1",
+      "area_time_support": "paired-model-circle20/v1",
+      "coverage_complete": true,
+      "activity_complete": true,
+      "available_at": "2024-07-20T06:00:00Z"
+    },
+    {
+      "date": "2024-07-20",
+      "hours": 7.08328,
+      "area_time": 1,
+      "hours_support": "paired-model-circle20/v1",
+      "area_time_support": "paired-model-circle20/v1",
+      "coverage_complete": true,
+      "activity_complete": true,
+      "available_at": "2024-07-21T06:00:00Z"
+    },
+    {
+      "date": "2024-07-21",
+      "hours": 8.25108,
+      "area_time": 1,
+      "hours_support": "paired-model-circle20/v1",
+      "area_time_support": "paired-model-circle20/v1",
+      "coverage_complete": true,
+      "activity_complete": true,
+      "available_at": "2024-07-22T06:00:00Z"
+    },
+    {
+      "date": "2024-07-22",
+      "hours": 8.16699,
+      "area_time": 1,
+      "hours_support": "paired-model-circle20/v1",
+      "area_time_support": "paired-model-circle20/v1",
+      "coverage_complete": true,
+      "activity_complete": true,
+      "available_at": "2024-07-23T06:00:00Z"
+    },
+    {
+      "date": "2024-07-23",
+      "hours": 10.03191,
+      "area_time": 1,
+      "hours_support": "paired-model-circle20/v1",
+      "area_time_support": "paired-model-circle20/v1",
+      "coverage_complete": true,
+      "activity_complete": true,
+      "available_at": "2024-07-24T06:00:00Z"
+    },
+    {
+      "date": "2024-07-24",
+      "hours": 13.02217,
+      "area_time": 1,
+      "hours_support": "paired-model-circle20/v1",
+      "area_time_support": "paired-model-circle20/v1",
+      "coverage_complete": true,
+      "activity_complete": true,
+      "available_at": "2024-07-25T06:00:00Z"
+    },
+    {
+      "date": "2024-07-25",
+      "hours": 12.8085,
+      "area_time": 1,
+      "hours_support": "paired-model-circle20/v1",
+      "area_time_support": "paired-model-circle20/v1",
+      "coverage_complete": true,
+      "activity_complete": true,
+      "available_at": "2024-07-26T06:00:00Z"
+    },
+    {
+      "date": "2024-07-26",
+      "hours": 8.44328,
+      "area_time": 1,
+      "hours_support": "paired-model-circle20/v1",
+      "area_time_support": "paired-model-circle20/v1",
+      "coverage_complete": true,
+      "activity_complete": true,
+      "available_at": "2024-07-27T06:00:00Z"
+    },
+    {
+      "date": "2024-07-27",
+      "hours": 4.39823,
+      "area_time": 1,
+      "hours_support": "paired-model-circle20/v1",
+      "area_time_support": "paired-model-circle20/v1",
+      "coverage_complete": true,
+      "activity_complete": true,
+      "available_at": "2024-07-28T06:00:00Z"
+    },
+    {
+      "date": "2024-07-28",
+      "hours": 4.23,
+      "area_time": 1,
+      "hours_support": "paired-model-circle20/v1",
+      "area_time_support": "paired-model-circle20/v1",
+      "coverage_complete": true,
+      "activity_complete": true,
+      "available_at": "2024-07-29T06:00:00Z"
+    },
+    {
+      "date": "2024-07-29",
+      "hours": 5.892,
+      "area_time": 1,
+      "hours_support": "paired-model-circle20/v1",
+      "area_time_support": "paired-model-circle20/v1",
+      "coverage_complete": true,
+      "activity_complete": true,
+      "available_at": "2024-07-30T06:00:00Z"
+    },
+    {
+      "date": "2024-07-30",
+      "hours": 5.95611,
+      "area_time": 1,
+      "hours_support": "paired-model-circle20/v1",
+      "area_time_support": "paired-model-circle20/v1",
+      "coverage_complete": true,
+      "activity_complete": true,
+      "available_at": "2024-07-31T06:00:00Z"
+    },
+    {
+      "date": "2024-07-31",
+      "hours": 5.49734,
+      "area_time": 1,
+      "hours_support": "paired-model-circle20/v1",
+      "area_time_support": "paired-model-circle20/v1",
+      "coverage_complete": true,
+      "activity_complete": true,
+      "available_at": "2024-08-01T06:00:00Z"
+    },
+    {
+      "date": "2024-08-01",
+      "hours": 7.89109,
+      "area_time": 1,
+      "hours_support": "paired-model-circle20/v1",
+      "area_time_support": "paired-model-circle20/v1",
+      "coverage_complete": true,
+      "activity_complete": true,
+      "available_at": "2024-08-02T06:00:00Z"
+    },
+    {
+      "date": "2024-08-02",
+      "hours": 12.29989,
+      "area_time": 1,
+      "hours_support": "paired-model-circle20/v1",
+      "area_time_support": "paired-model-circle20/v1",
+      "coverage_complete": true,
+      "activity_complete": true,
+      "available_at": "2024-08-06T06:00:00Z"
+    },
+    {
+      "date": "2024-08-03",
+      "hours": 13.89726,
+      "area_time": 1,
+      "hours_support": "paired-model-circle20/v1",
+      "area_time_support": "paired-model-circle20/v1",
+      "coverage_complete": true,
+      "activity_complete": true,
+      "available_at": "2024-08-04T06:00:00Z"
+    },
+    {
+      "date": "2024-08-07",
+      "hours": 6.58621,
+      "area_time": 1,
+      "hours_support": "paired-model-circle20/v1",
+      "area_time_support": "paired-model-circle20/v1",
+      "coverage_complete": true,
+      "activity_complete": true,
+      "available_at": "2024-08-08T06:00:00Z"
+    },
+    {
+      "date": "2024-08-08",
+      "hours": 0,
+      "area_time": 1,
+      "hours_support": "paired-model-circle20/v1",
+      "area_time_support": "paired-model-circle20/v1",
+      "coverage_complete": true,
+      "activity_complete": true,
+      "available_at": "2024-08-09T06:00:00Z"
+    },
+    {
+      "date": "2024-08-09",
+      "hours": 3.30119,
+      "area_time": 1,
+      "hours_support": "paired-model-circle20/v1",
+      "area_time_support": "paired-model-circle20/v1",
+      "coverage_complete": true,
+      "activity_complete": true,
+      "available_at": "2024-08-10T06:00:00Z"
+    },
+    {
+      "date": "2024-08-10",
+      "hours": 5.06818,
+      "area_time": 1,
+      "hours_support": "paired-model-circle20/v1",
+      "area_time_support": "paired-model-circle20/v1",
+      "coverage_complete": true,
+      "activity_complete": true,
+      "available_at": "2024-08-11T06:00:00Z"
+    },
+    {
+      "date": "2024-08-11",
+      "hours": 9.98759,
+      "area_time": 1,
+      "hours_support": "paired-model-circle20/v1",
+      "area_time_support": "paired-model-circle20/v1",
+      "coverage_complete": true,
+      "activity_complete": true,
+      "available_at": "2024-08-12T06:00:00Z"
+    },
+    {
+      "date": "2024-08-12",
+      "hours": 13.08378,
+      "area_time": 1,
+      "hours_support": "paired-model-circle20/v1",
+      "area_time_support": "paired-model-circle20/v1",
+      "coverage_complete": true,
+      "activity_complete": true,
+      "available_at": "2024-08-13T06:00:00Z"
+    },
+    {
+      "date": "2024-08-13",
+      "hours": 11.8369,
+      "area_time": 1,
+      "hours_support": "paired-model-circle20/v1",
+      "area_time_support": "paired-model-circle20/v1",
+      "coverage_complete": true,
+      "activity_complete": true,
+      "available_at": "2024-08-14T06:00:00Z"
+    },
+    {
+      "date": "2024-08-14",
+      "hours": null,
+      "area_time": 1,
+      "hours_support": "paired-model-circle20/v1",
+      "area_time_support": "paired-model-circle20/v1",
+      "coverage_complete": true,
+      "activity_complete": false,
+      "available_at": "2024-08-15T06:00:00Z"
+    },
+    {
+      "date": "2024-08-15",
+      "hours": 8.90634,
+      "area_time": 1,
+      "hours_support": "paired-model-circle20/v1",
+      "area_time_support": "paired-model-circle20/v1",
+      "coverage_complete": true,
+      "activity_complete": true,
+      "available_at": "2024-08-16T06:00:00Z"
+    },
+    {
+      "date": "2024-08-16",
+      "hours": 8.81694,
+      "area_time": 1,
+      "hours_support": "paired-model-circle20/v1",
+      "area_time_support": "paired-model-circle20/v1",
+      "coverage_complete": true,
+      "activity_complete": true,
+      "available_at": "2024-08-17T06:00:00Z"
+    },
+    {
+      "date": "2024-08-17",
+      "hours": 6.1538,
+      "area_time": 1,
+      "hours_support": "paired-model-circle20/v1",
+      "area_time_support": "paired-model-circle20/v1",
+      "coverage_complete": true,
+      "activity_complete": true,
+      "available_at": "2024-08-18T06:00:00Z"
+    },
+    {
+      "date": "2024-08-18",
+      "hours": 2.65626,
+      "area_time": 1,
+      "hours_support": "paired-model-circle20/v1",
+      "area_time_support": "paired-model-circle20/v1",
+      "coverage_complete": true,
+      "activity_complete": true,
+      "available_at": "2024-08-19T06:00:00Z"
+    },
+    {
+      "date": "2024-08-19",
+      "hours": 2.87029,
+      "area_time": 1,
+      "hours_support": "paired-model-circle20/v1",
+      "area_time_support": "paired-model-circle20/v1",
+      "coverage_complete": true,
+      "activity_complete": true,
+      "available_at": "2024-08-20T06:00:00Z"
+    }
+  ]
+}

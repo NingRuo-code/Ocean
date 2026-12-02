@@ -1,0 +1,47 @@
+{
+  "schema_version": "ocean-fixed-circle-he/v1",
+  "source": "Ocean CC0 evaluation calendar",
+  "version": "v1",
+  "license": "CC0-1.0",
+  "permissions": [
+    "local_compute",
+    "owner_aggregate"
+  ],
+  "evidence_kind": "development_fixture",
+  "geometry": {
+    "longitude": 124,
+    "latitude": 30,
+    "radius_km": 20
+  },
+  "support_id": "evaluation-circle20-test/v1",
+  "support_definition": "Intersections of the fixed WGS84 disk with declared non-overlapping wet cells during their valid reception intervals. Fishing observations are complete only on days explicitly confirmed. Unobserved area-time remains outside the denominator.",
+  "day_boundary": "UTC",
+  "hours_unit": "h",
+  "area_time_unit": "km2.day",
+  "activity_definition": "AIS apparent fishing",
+  "received_at": "2024-08-27T18:00:00Z",
+  "environment": [],
+  "mode": "provider_daily",
+  "days": [
+    {
+      "date": "2024-08-24",
+      "hours": 6,
+      "area_time": 1,
+      "hours_support": "evaluation-circle20-test/v1",
+      "area_time_support": "evaluation-circle20-test/v1",
+      "coverage_complete": true,
+      "activity_complete": true,
+      "available_at": "2024-08-25T06:00:00Z"
+    },
+    {
+      "date": "2024-08-25",
+      "hours": 9,
+      "area_time": 1,
+      "hours_support": "evaluation-circle20-test/v1",
+      "area_time_support": "evaluation-circle20-test/v1",
+      "coverage_complete": true,
+      "activity_complete": true,
+      "available_at": "2024-08-26T06:00:00Z"
+    }
+  ]
+}

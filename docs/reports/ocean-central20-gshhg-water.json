@@ -1,0 +1,26 @@
+{
+  "source": "https://www.soest.hawaii.edu/pwessel/gshhg/gshhg-shp-2.3.7.zip",
+  "version": "GSHHG 2.3.7",
+  "member": "GSHHS_shp/f/GSHHS_f_L1.shp",
+  "archive_sha256": "8dbbe7e071e77e9e75f2d639239099ebca8d5c16d6a07df8169729d49f15cf41",
+  "member_sha256": "121435427911ea80624802e0f352d777eaf6ba6966ca5f07e687650e95329fd9",
+  "geometry": {
+    "center": [
+      124,
+      30
+    ],
+    "radius_km": 20
+  },
+  "land_polygons_examined": 179837,
+  "land_polygons_intersecting": 0,
+  "land_control": {
+    "coordinates": [
+      118,
+      32
+    ],
+    "on_land": true
+  },
+  "land_km2": 0.0,
+  "ocean_km2": 1256.620079,
+  "interpretation": "static mapped coast; does not supply AIS reception time"
+}

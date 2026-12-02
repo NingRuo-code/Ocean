@@ -1,0 +1,224 @@
+{
+  "scope": "native flag and gear rows intersecting 124E 30N 20km; before overlap allocation",
+  "tolerance_hours": "0.01",
+  "utc_split_proven": false,
+  "days": [
+    {
+      "date": "2024-08-01",
+      "source_sha256": "5a67dff826ef46f74b2a5c46e423811bd89db1f3c82b40bb24d99f57f13163e5",
+      "fleet_rows": 162,
+      "presence_above_capacity": 0,
+      "fishing_above_capacity": 0
+    },
+    {
+      "date": "2024-08-02",
+      "source_sha256": "d8c7a08b236561e5992d1861032961cf9c0ebd5c2ef75fd07626c005ff88922d",
+      "fleet_rows": 116,
+      "presence_above_capacity": 0,
+      "fishing_above_capacity": 0
+    },
+    {
+      "date": "2024-08-03",
+      "source_sha256": "d22ea17b2678226e9510c637b09b73aa621c448da3aaec04c748ef46a859ed88",
+      "fleet_rows": 102,
+      "presence_above_capacity": 0,
+      "fishing_above_capacity": 0
+    },
+    {
+      "date": "2024-08-04",
+      "source_sha256": "5e6109c1226c979924271bfc57f3c79eed2b99686af08e9fde95e17a483a9350",
+      "fleet_rows": 55,
+      "presence_above_capacity": 0,
+      "fishing_above_capacity": 0
+    },
+    {
+      "date": "2024-08-05",
+      "source_sha256": "862505ca565ee8829e4fe58bbb068417ca41db61c74b78fbb8a82f2dff79d783",
+      "fleet_rows": 218,
+      "presence_above_capacity": 0,
+      "fishing_above_capacity": 0
+    },
+    {
+      "date": "2024-08-06",
+      "source_sha256": "055f1d7d88720be6cb4d9f9bdb683588b2ee88d54785ab95417fefccbe180c96",
+      "fleet_rows": 127,
+      "presence_above_capacity": 0,
+      "fishing_above_capacity": 0
+    },
+    {
+      "date": "2024-08-07",
+      "source_sha256": "4a4093ae9907176536def1a555235a228fffd19e421e40cc058fd775f3899970",
+      "fleet_rows": 240,
+      "presence_above_capacity": 0,
+      "fishing_above_capacity": 0
+    },
+    {
+      "date": "2024-08-08",
+      "source_sha256": "76c18f6cf9f38ed951359a3d92c2472e37bd3f8bbc2b81a0e5a78ef7bc62ee09",
+      "fleet_rows": 125,
+      "presence_above_capacity": 0,
+      "fishing_above_capacity": 0
+    },
+    {
+      "date": "2024-08-09",
+      "source_sha256": "12c54741eae78d03b4ae63747016f1af6f2b86e70d09ac281a47b9afbe064c7e",
+      "fleet_rows": 219,
+      "presence_above_capacity": 0,
+      "fishing_above_capacity": 0
+    },
+    {
+      "date": "2024-08-10",
+      "source_sha256": "86615d0034a2eb980812899aa7e51da53a5e4a715e5edfed922871fea6676eae",
+      "fleet_rows": 179,
+      "presence_above_capacity": 0,
+      "fishing_above_capacity": 0
+    },
+    {
+      "date": "2024-08-11",
+      "source_sha256": "25e1d8a0ab0584ee091fe6a5896a3419ca684574f79bc3f52f830315b21757a7",
+      "fleet_rows": 249,
+      "presence_above_capacity": 0,
+      "fishing_above_capacity": 0
+    },
+    {
+      "date": "2024-08-12",
+      "source_sha256": "ddc7be47854db0a7ad33e588796e70aabc0fb061a5689c5bbf0d32f841398b83",
+      "fleet_rows": 187,
+      "presence_above_capacity": 0,
+      "fishing_above_capacity": 0
+    },
+    {
+      "date": "2024-08-13",
+      "source_sha256": "177a7479e4eb78cd549787d02f9f9812a0d585614ead5e8d1d19c5f4a40cc757",
+      "fleet_rows": 374,
+      "presence_above_capacity": 0,
+      "fishing_above_capacity": 0
+    },
+    {
+      "date": "2024-08-14",
+      "source_sha256": "1ce6afb0093a7ac5ecc3e06e91c3f129006695e8d3579fc1ee1540b5ca6fff6e",
+      "fleet_rows": 498,
+      "presence_above_capacity": 0,
+      "fishing_above_capacity": 0
+    },
+    {
+      "date": "2024-08-15",
+      "source_sha256": "9890b3bc139aa479be6ab55af47eb4603be8d557ff7c0273a28b464c9f285bde",
+      "fleet_rows": 147,
+      "presence_above_capacity": 0,
+      "fishing_above_capacity": 0
+    },
+    {
+      "date": "2024-08-16",
+      "source_sha256": "e8556e0252cc3332bba59506222a436a493f48879874b3be7e117291951cde40",
+      "fleet_rows": 238,
+      "presence_above_capacity": 0,
+      "fishing_above_capacity": 0
+    },
+    {
+      "date": "2024-08-17",
+      "source_sha256": "9f25eda035facae90a01b629fd823ed781bdea6e90d3862c92283feb1acd56cb",
+      "fleet_rows": 298,
+      "presence_above_capacity": 0,
+      "fishing_above_capacity": 0
+    },
+    {
+      "date": "2024-08-18",
+      "source_sha256": "291042aa8bf3c11806812f4ab4b7fe4362441f96edd0aa188850a1b28e8eda8f",
+      "fleet_rows": 626,
+      "presence_above_capacity": 0,
+      "fishing_above_capacity": 0
+    },
+    {
+      "date": "2024-08-19",
+      "source_sha256": "88e4678d8b57e3f217a0bf3b715d61f7d06f8566e415a3d2d86ca435d948bd45",
+      "fleet_rows": 1176,
+      "presence_above_capacity": 0,
+      "fishing_above_capacity": 0
+    },
+    {
+      "date": "2024-08-20",
+      "source_sha256": "97864b1b356a4ce9ae1357e595f1cb8865d813e423d6093012a2fd3a4c5ad148",
+      "fleet_rows": 454,
+      "presence_above_capacity": 0,
+      "fishing_above_capacity": 0
+    },
+    {
+      "date": "2024-08-21",
+      "source_sha256": "f65076abe582f55b97ca432f721f0bda59c0279c37b7dcfacd75966cdd1e5b69",
+      "fleet_rows": 102,
+      "presence_above_capacity": 5,
+      "fishing_above_capacity": 4
+    },
+    {
+      "date": "2024-08-22",
+      "source_sha256": "fd06022e28b0f552e8397589393543342365123b9e4dc124f6bd815e8cc8f07f",
+      "fleet_rows": 793,
+      "presence_above_capacity": 0,
+      "fishing_above_capacity": 0
+    },
+    {
+      "date": "2024-08-23",
+      "source_sha256": "16aa91f9441b5e5a991bcbfda492889b5c1fe45608144051bc6cf716365a5917",
+      "fleet_rows": 1466,
+      "presence_above_capacity": 0,
+      "fishing_above_capacity": 0
+    },
+    {
+      "date": "2024-08-24",
+      "source_sha256": "513fbdd4bdfaf9f127e58aa6107da797cb40c60d6b2b725962af1de64a060c14",
+      "fleet_rows": 1229,
+      "presence_above_capacity": 0,
+      "fishing_above_capacity": 0
+    },
+    {
+      "date": "2024-08-25",
+      "source_sha256": "c1873f19b939513dea0d18290f4218262bf4d810841068f93ba6a735c7ff6522",
+      "fleet_rows": 2121,
+      "presence_above_capacity": 0,
+      "fishing_above_capacity": 0
+    },
+    {
+      "date": "2024-08-26",
+      "source_sha256": "fa0a149cf914fd35189aa61bd8745cb3d22dc0266ea10398ed58d3fc50794779",
+      "fleet_rows": 1714,
+      "presence_above_capacity": 0,
+      "fishing_above_capacity": 0
+    },
+    {
+      "date": "2024-08-27",
+      "source_sha256": "15e4f57e4021e155f4a84dc8f1b46621d262c891a035c8b3c8801f512d069593",
+      "fleet_rows": 2249,
+      "presence_above_capacity": 0,
+      "fishing_above_capacity": 0
+    },
+    {
+      "date": "2024-08-28",
+      "source_sha256": "180c550a3bc1b8f959221e37623c953f27539c7a8a8aada41ded9217a96e1e7e",
+      "fleet_rows": 2120,
+      "presence_above_capacity": 0,
+      "fishing_above_capacity": 0
+    },
+    {
+      "date": "2024-08-29",
+      "source_sha256": "2c3618c8da5151f073dda18f262bb188996321a2f3924fa8ca5da445b7677fc9",
+      "fleet_rows": 1354,
+      "presence_above_capacity": 0,
+      "fishing_above_capacity": 0
+    },
+    {
+      "date": "2024-08-30",
+      "source_sha256": "20ceb304cb08bdb6ed0668a24d0539cb851fdd89e0bdff3a5f40eacd874bf680",
+      "fleet_rows": 752,
+      "presence_above_capacity": 0,
+      "fishing_above_capacity": 0
+    },
+    {
+      "date": "2024-08-31",
+      "source_sha256": "e3efe6ea9e25f9c96113b8416e9006039d2e1696627fb6601c9002e0c03bf631",
+      "fleet_rows": 500,
+      "presence_above_capacity": 0,
+      "fishing_above_capacity": 0
+    }
+  ]
+}

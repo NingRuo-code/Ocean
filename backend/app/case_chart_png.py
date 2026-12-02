@@ -8,7 +8,6 @@ import struct
 import subprocess
 import zlib
 from hashlib import sha256
-from pathlib import Path
 from tempfile import TemporaryDirectory, TemporaryFile
 
 from .analysis_support import content_id
@@ -19,6 +18,35 @@ FORMAT = "owner-case-chart-png/v1"
 DRAWING_VERSION = "case-daily-chart/v1"
 LIMIT = 8 * 1024 * 1024
 PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
+# Browser canvas may include fixed-size color and pixel-density information.
+DISPLAY_CHUNKS = {b"sRGB": 1, b"gAMA": 4, b"cHRM": 32, b"pHYs": 9, b"cICP": 4,
+                  b"bKGD": 6, b"tRNS": 6, b"cLLi": 8, b"mDCv": 24}
+
+
+def valid_display_chunk(kind, value, color, palette_entries):
+    if kind == b"sBIT":
+        return len(value) == (3 if color == 2 else 4) and all(1 <= bits <= 8 for bits in value)
+    if kind == b"PLTE":
+        return 3 <= len(value) <= 768 and len(value) % 3 == 0
+    if kind == b"hIST":
+        return palette_entries > 0 and len(value) == palette_entries * 2
+    if len(value) != DISPLAY_CHUNKS.get(kind):
+        return False
+    if kind in {b"bKGD", b"tRNS"}:
+        # Both supported color types store 8-bit RGB samples in 16-bit fields.
+        return (kind == b"bKGD" or color == 2) and value[::2] == b"\x00\x00\x00"
+    if kind == b"sRGB":
+        return value[0] <= 3
+    if kind == b"gAMA":
+        return int.from_bytes(value, "big") > 0
+    if kind == b"cHRM":
+        coordinates = struct.unpack(">8I", value)
+        return all(x + y <= 100000 for x, y in zip(coordinates[::2], coordinates[1::2], strict=True))
+    if kind == b"cICP":
+        return value[2] == 0 and value[3] <= 1
+    if kind == b"pHYs":
+        return value[-1] <= 1
+    return True  # cLLi and mDCv contain fixed-size unsigned HDR display fields.
 
 
 def png_dimensions(png):
@@ -35,6 +63,8 @@ def png_dimensions(png):
     stride = width * (3 if color == 2 else 4) + 1
     offset = 8
     compressed_pixels = bytearray()
+    seen = set()
+    palette_entries = 0
     while offset < len(png):
         if offset + 12 > len(png):
             raise ValueError("PNG is truncated")
@@ -43,6 +73,13 @@ def png_dimensions(png):
         if boundary + 4 > len(png) or zlib.crc32(png[offset + 4:boundary]) != struct.unpack_from(">I", png, boundary)[0]:
             raise ValueError("Invalid PNG chunk")
         kind = png[offset + 4:offset + 8]
+        if (offset != 8 and kind not in {b"IDAT", b"IEND"}
+                and (kind in seen or b"IDAT" in seen
+                     or not valid_display_chunk(kind, png[offset + 8:boundary], color, palette_entries))):
+            raise ValueError("Unsupported frozen PNG chunk or metadata")
+        seen.add(kind)
+        if kind == b"PLTE":
+            palette_entries = length // 3
         if kind == b"IDAT":
             compressed_pixels.extend(png[offset + 8:boundary])
         offset = boundary + 4
@@ -76,33 +113,22 @@ def chart_png_manifest(case, png):
     return {**value, "artifact_id": content_id(value)}
 
 
-def stop_chart_worker(child):
-    try:
-        if os.name == "nt":
-            windows = Path(os.environ.get("SystemRoot", "C:/Windows"))
-            subprocess.run([str(windows / "System32/taskkill.exe"), "/PID", str(child.pid), "/T", "/F"],
-                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=5,
-                           creationflags=subprocess.CREATE_NO_WINDOW, check=False)
-        else:
-            os.killpg(child.pid, signal.SIGKILL)
-    except (OSError, subprocess.TimeoutExpired):
-        pass
-    finally:
-        if child.poll() is None:
-            child.kill()
-
-
 def run_chart_worker(command, payload, output, timeout=35):
     with TemporaryDirectory(prefix="ocean-frozen-chart-") as profile_root:
         env = {**os.environ, "TEMP": profile_root, "TMP": profile_root, "TMPDIR": profile_root}
-        windows = os.name == "nt"
-        flags = subprocess.CREATE_NO_WINDOW | subprocess.CREATE_NEW_PROCESS_GROUP if windows else 0
+        if os.name == "nt":
+            from .windows_chart_worker import run_windows_chart_worker
+            return run_windows_chart_worker(command, payload, output, timeout, env, PROJECT_ROOT)
         with subprocess.Popen(command, cwd=PROJECT_ROOT, stdin=subprocess.PIPE, stdout=output, stderr=subprocess.DEVNULL,
-                              env=env, creationflags=flags, start_new_session=not windows) as child:
+                              env=env, start_new_session=True) as child:
             try:
                 child.communicate(payload, timeout=timeout)
             except subprocess.TimeoutExpired:
-                stop_chart_worker(child)
+                try:
+                    os.killpg(child.pid, signal.SIGKILL)
+                except OSError:
+                    if child.poll() is None:
+                        child.kill()
                 child.communicate()
                 raise
             if child.returncode:
