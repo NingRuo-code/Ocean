@@ -79,11 +79,12 @@ def annual_members(source, archive):
 
 def locations(day):
     compact = day.replace("-", "")
+    year = str(date.fromisoformat(day).year)
     return {
         "gfw": Path("fishing-source/v3-zenodo-14982712")
         / f"fleet-daily-csvs-100-v3-{day}.csv",
-        "front": Path("front/2024") / f"front_location{compact}.nc",
-        "sst": Path("sst/noaa-ospo-night-originals/2024") / (compact + NOAA_SUFFIX),
+        "front": Path("front") / year / f"front_location{compact}.nc",
+        "sst": Path("sst/noaa-ospo-night-originals") / year / (compact + NOAA_SUFFIX),
     }
 
 
@@ -206,8 +207,8 @@ def member_lock(path):
 
 
 def fetch(raw, source, day):
-    if day.year != 2024:
-        raise ValueError("this catalog covers 2024")
+    if day.year != 2024 and not (day.year == 2023 and source in ("sst", "front")):
+        raise ValueError("No source catalog for this year and product")
     relative = locations(day.isoformat())[source]
     target = (raw / relative).resolve()
     if not target.is_relative_to(raw):
@@ -247,7 +248,7 @@ def fetch_noaa(target, day):
     import xarray as xr
 
     day_string = day.isoformat()
-    url = NOAA_BASE + target.name
+    url = NOAA_BASE.rsplit("2024/", 1)[0] + f"{day.year}/" + target.name
     receipt_path = target.with_suffix(".nc.receipt.json")
     pins = {
         m["date"]: m["sha256"]

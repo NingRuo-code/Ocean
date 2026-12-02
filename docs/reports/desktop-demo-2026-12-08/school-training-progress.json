@@ -1,0 +1,63 @@
+{
+  "campus_utc": "2026-12-02T09:43:36.317266+00:00",
+  "annual_2024": {
+    "2024-06": 90,
+    "2024-07": 93,
+    "2024-08": 93,
+    "2024-09": 90,
+    "2024-05": 93,
+    "2024-04": 90,
+    "2024-03": 93,
+    "2024-02": 87,
+    "2024-01": 93,
+    "2024-10": 93,
+    "2024-11": 78,
+    "2024-12": 0
+  },
+  "total_2024": 993,
+  "training_2023": {
+    "2023-01": 3,
+    "2023-07": 18
+  },
+  "pilot": {
+    "front": "6e9e897c60db70a492e7f9683ea76f1872d1e99cdf49f4621b0b7e1da7c36817",
+    "gfw": "2d5a5edff63b37b8f34ef8e6bf9206810fd19bcad15125d62e30e5c4a106f6c2",
+    "sst": "0a41e1ad9e5efc0d3d2e2be578e6bd42e5e1cdd293ec947742f9c1ef41357fb2"
+  },
+  "capacity_probe": 3101116048,
+  "queue": [
+    {
+      "utc": "2026-12-02T09:33:00.372639+00:00",
+      "event": "submitted",
+      "job": "8512",
+      "parent": null,
+      "previous": null
+    },
+    {
+      "utc": "2026-12-02T09:33:00.670621+00:00",
+      "event": "reused_or_complete",
+      "jobs": [
+        "8512"
+      ]
+    },
+    {
+      "utc": "2026-12-02T09:33:21.417205+00:00",
+      "event": "submitted",
+      "job": "8513",
+      "parent": "8512",
+      "previous": 3
+    },
+    {
+      "utc": "2026-12-02T09:33:21.419984+00:00",
+      "event": "month_started",
+      "job": "8512",
+      "month": 7,
+      "verified": 3
+    }
+  ],
+  "jobs": [
+    "8515|Ocean-2024-monthly-raw|PENDING",
+    "8513|Ocean-training-2023-raw|PENDING",
+    "8512|Ocean-training-2023-raw|RUNNING"
+  ]
+}

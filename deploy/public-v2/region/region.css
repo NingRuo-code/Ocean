@@ -1,0 +1,11 @@
+body:has(.view[data-view="region"]:not([hidden])) .ctx {display:none}
+#region-controls {flex-wrap:wrap;gap:1rem;margin:1rem 0}
+#region-controls label {white-space:nowrap}
+#region-controls select,#region-controls input {font:inherit;color:inherit;background:var(--surface,Canvas);padding:.3em .45em;border:1px solid currentColor;border-radius:.35rem}
+#region-controls option {background:Canvas;color:CanvasText}
+#region-free:not([hidden]) {display:flex;align-items:center;flex-wrap:wrap;gap:.6rem}
+#region-free input {width:6em}
+#region-map {width:100%;height:clamp(220px,32vh,365px);display:block;border-radius:.7rem;background:#122730;margin:.6rem 0;cursor:crosshair}
+#region-result {font-size:1.35rem}
+#region-coordinates[hidden],#region-free[hidden] {display:none}
+#region-detail td,#region-detail th {padding:.2rem 1rem .2rem 0;text-align:left}
