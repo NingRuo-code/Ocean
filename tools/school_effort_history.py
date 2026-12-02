@@ -28,6 +28,12 @@ def pins(lab):
         for day, row in json.loads(checkpoint.read_bytes()).items():
             if "gfw" in row:
                 found[day] = row["gfw"]["sha256"]
+    for path in sorted((lab / "outputs/prejanuary-training-2023/verified").glob("*.json")):
+        row = json.loads(path.read_bytes())
+        day = row["day"]
+        if (path.stem != day or not "2023-11-15" <= day <= "2023-12-31" or
+                found.setdefault(day, row["sha256"]) != row["sha256"]):
+            raise ValueError("Conflicting training input " + str(path))
     return found
 
 
