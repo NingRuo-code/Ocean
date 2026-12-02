@@ -1,0 +1,68 @@
+{
+  "scope": "private school query qualification of two selected cells",
+  "source_calendar_sha256": "7907f6c0989c46edeeabed83fa49c1f2e1981be40e7fc2ad4181ae26eedc0a2f",
+  "school_circles_sha256": "9303332ff44e132aebd409bc33d67a522f56b69d51298d12e8acb9c78d1c07cb",
+  "sources_2023": {
+    "complete_dates": 27,
+    "first_complete": "2023-01-01",
+    "last_complete": "2023-07-26",
+    "source_index_sha256": "eedf6a3297e00953ff08748c171145f317e0fcad59618eb28943a5170d8bf0dc",
+    "verified_by_source": {
+      "front": 27,
+      "gfw": 104,
+      "sst": 27
+    }
+  },
+  "annual_counts": {
+    "three_sources": 366,
+    "observed_effort": 366,
+    "environment_days": 366,
+    "private_forecast_days": 366,
+    "matched_quarter_source_hashes": 276
+  },
+  "scope_by_period": {
+    "first_half": {
+      "queried_days": 182,
+      "both_selected_complete": 85
+    },
+    "autumn": {
+      "queried_days": 92,
+      "both_selected_complete": 23
+    },
+    "registered_quarter": {
+      "queried_days": 92,
+      "both_selected_complete": 22
+    }
+  },
+  "school_jobs": {
+    "originals": "8522",
+    "slurm_parity": "8530",
+    "first_half": "8531",
+    "verified_aggregate_export": "8532"
+  },
+  "school_jobs_at_receipt": [
+    "8533|Ocean-training-2023-raw|PENDING",
+    "8526|Ocean-training-2023-raw|RUNNING",
+    "8532|Ocean-year-query|RUNNING"
+  ],
+  "first_half": {
+    "first": "2024-01-01",
+    "index_sha256": "b5eaf6dd935542aec13d5fe5f16a6cd7b4054dad20f836781a832a3972b7407d",
+    "last": "2024-06-30",
+    "max_eligible_cells": 3808,
+    "min_eligible_cells": 1549,
+    "private_days": 182,
+    "protocol_sha256": "3745e47d8fdf7b55d3fc384387023d9586094266dfd95339f44f6abd67d60566",
+    "registered_input_days": 37,
+    "target_period_labels_used": 0,
+    "weight_sha256": "94840bca914c7d0d0d359bb853deb15d0d97f7834e22da9b7f5402fb9aa59533"
+  },
+  "autumn": {
+    "first": "2024-10-01",
+    "index_sha256": "8e10bd5371d437070e475a7935118371df31842d796e26d1b6e4c60166d958df",
+    "last": "2024-12-31",
+    "max_eligible_cells": 3776,
+    "min_eligible_cells": 1894,
+    "private_days": 92
+  }
+}
