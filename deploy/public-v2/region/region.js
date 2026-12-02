@@ -57,10 +57,14 @@
     const width = canvas.clientWidth, height = canvas.clientHeight, ratio = window.devicePixelRatio || 1;
     canvas.width = Math.round(width*ratio); canvas.height = Math.round(height*ratio);
     const g = canvas.getContext("2d"); g.scale(ratio,ratio);
+    if(fields.area.value==="free" && (!fields.lon.validity.valid || !fields.lat.validity.valid)){
+      projection=null;
+      return;
+    }
     const [lon,lat] = center(), p = current?.recommendation;
-    const camera = (focus && p) ? [p.lon,p.lat] : [lon,lat];
+    const camera = focus ? [focus.lon,focus.lat] : [lon,lat];
     const radius = +fields.radius.value;
-    const extent = radius + 22 + (focus && p ? p.distance_km : 0);
+    const extent = radius + 22 + (focus?.distance_km || 0);
     const scale = Math.min(width,height)*.46/extent;
     const sx = 111.195*Math.cos(lat*Math.PI/180)*scale, sy = 111.195*scale;
     const xy = (x,y) => [width/2+(x-camera[0])*sx,height/2-(y-camera[1])*sy];
@@ -82,12 +86,23 @@
       g.fillStyle="#ffd375";g.beginPath();g.arc(x,y,3,0,2*Math.PI);g.fill();g.fillText(String(p.cell),x+6,y-4);
     }
   }
-  async function query() {
+  async function query(keepView=false) {
     const free=fields.area.value==="free";
     id("free").hidden=!free;fields.lon.disabled=!free;fields.lat.disabled=!free;
-    if (!dates || !fields.day.value || !form.reportValidity()) return;
+    if (!dates) return;
     const ticket=++serial;
+    if(!keepView)focus=null;
     controller?.abort(); controller=new AbortController();
+    inspection?.abort();id("inspect").hidden=true;
+    coords.querySelector("button").textContent="复制格心坐标";
+    current=null;coords.hidden=true;locate.disabled=true;
+    id("hours").textContent="";details.replaceChildren();
+    if(!fields.day.value || !form.reportValidity()){
+      result.textContent=fields.day.value?"请选择有效的查询中心":"所选日期尚未开放";
+      projection=null;
+      canvas.getContext("2d").clearRect(0,0,canvas.width,canvas.height);
+      return;
+    }
     const signal=controller.signal, day=fields.day.value;
     const [lon,lat]=center(), radius=fields.radius.value;
     const saved={day,area:fields.area.value,lon,lat,radius};
@@ -95,10 +110,7 @@
     const url=new URL(location.href);
     for(const [key,value] of Object.entries(saved))url.searchParams.set("region_"+key,value);
     history.replaceState(history.state,"",url);
-    inspection?.abort();id("inspect").hidden=true;
-    coords.querySelector("button").textContent="复制格心坐标";
-    current=null;focus=false;coords.hidden=true;locate.disabled=true;
-    id("hours").textContent="";details.replaceChildren();result.textContent="正在查询…";draw();
+    result.textContent="正在查询…";draw();
     const prefix="/api/classroom/dates/"+day;
     try {
       const q=new URLSearchParams({lon,lat,radius_km:radius});
@@ -117,7 +129,7 @@
       draw();
     } catch (err) {if(ticket===serial && !signal.aborted){current=null;locate.disabled=true;result.textContent="查询未完成，请重试";draw();}}
   }
-  locate.addEventListener("click",()=>{focus=true;draw();coordinates();});
+  locate.addEventListener("click",()=>{focus=current?.recommendation;draw();coordinates();});
   coords.querySelector("button").addEventListener("click",async()=>{
     try {await navigator.clipboard.writeText(coords.querySelector("output").textContent);coords.querySelector("button").textContent="已复制";}
     catch {coords.querySelector("button").textContent="请选择坐标文字复制";}
@@ -130,7 +142,10 @@
     if(p && Math.abs(x-p.lon)<=.125 && Math.abs(y-p.lat)<=.125){coordinates();return;}
     fields.area.value="free";fields.lon.value=x.toFixed(4);fields.lat.value=y.toFixed(4);query();
   });
-  form.addEventListener("change",()=>{id("free").hidden=fields.area.value!=="free";query();});
+  form.addEventListener("change",event=>{
+    if(event.target===fields.area && presets[fields.area.value])fields.radius.value="50";
+    query(event.target===fields.day);
+  });
   form.addEventListener("submit",e=>{e.preventDefault();query();});
   new ResizeObserver(draw).observe(canvas);
   let loading=false;
@@ -154,7 +169,8 @@
       }
       fields.radius.value=["10","20","30","50","100"].includes(String(saved.radius))?saved.radius:"50";
       if(params.has("region_day")&&!catalog.days.includes(saved.day)){
-        fields.day.add(new Option(saved.day+"（尚未开放）","",true,true));
+        const unavailable=new Option(saved.day+"（尚未开放）","",true,true);
+        unavailable.disabled=true;fields.day.add(unavailable);
         result.textContent="所选日期尚未开放，请选择已发布的日期"; draw();return;
       }
       fields.day.value=catalog.days.includes(saved.day)?saved.day:"2024-09-02";
