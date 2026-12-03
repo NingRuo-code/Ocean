@@ -3,10 +3,12 @@ import {readFile, writeFile} from "node:fs/promises";
 import {dirname, join} from "node:path";
 import {launchBrowser, waitFor} from "./lib/browser-driver.mjs";
 
-const [base, output, countString, privateSchoolReceipt] = process.argv.slice(2);
+const [base, output, countString, referencePath] = process.argv.slice(2);
 const count = Number(countString);
-assert.ok([1,2,3].includes(count) || (count===366 && privateSchoolReceipt));
-const school = privateSchoolReceipt ? JSON.parse(await readFile(privateSchoolReceipt,"utf8")).days : null;
+const reference = referencePath ? JSON.parse(await readFile(referencePath,"utf8")) : null;
+const school = count===366 && reference ? reference.days : null;
+const publicDays = reference?.authorization==="Q76" ? reference.days : null;
+assert.ok([1,2,3].includes(count) || school || (publicDays && Object.keys(publicDays).length===count));
 const browser = await launchBrowser(process.env.EDGE_PATH || "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe");
 const c = browser.cdp, checks = [];
 const el = name => "document.getElementById("+JSON.stringify("region-"+name)+")";
@@ -67,6 +69,18 @@ try {
       }
     }
     const annualDays = [];
+    if (publicDays) {
+      const all = Object.keys(publicDays).sort();
+      assert.deepEqual(await c.evaluate("Array.from("+control("day")+".options,o=>o.value)"),all);
+      const samples = all.filter((d,i)=>i===0 || d.slice(0,7)!==all[i-1].slice(0,7));
+      for (const day of new Set([...samples,all.at(-1)])) {
+        await change("day",day);
+        await grid(publicDays[day].comparison);
+        await ready(el("detail")+".textContent.includes("+JSON.stringify(day)+")");
+        annualDays.push(day);
+      }
+      await change("day","2024-09-02");await grid(3331);
+    }
     if (school) {
       for (const day of ["2024-01-01","2024-02-29","2024-06-30","2024-10-01","2024-12-31"]) {
         const row=school[day], best=row.circles[0].recommendation;
@@ -80,7 +94,7 @@ try {
       await change("day","2024-09-02");await grid(3331);
     }
     assert.equal(await c.evaluate("document.documentElement.scrollWidth<=innerWidth"),true);
-    checks.push({width,height,days:count,comparison:3331,main:6168,free:3462,radius_candidates:[1,31],history:7,inspected:count>=3?3460:null,...(school?{annualDays}:{})});
+    checks.push({width,height,days:count,comparison:3331,main:6168,free:3462,radius_candidates:[1,31],history:7,inspected:count>=3?3460:null,...(school||publicDays?{annualDays}:{})});
   }
   await writeFile(output,JSON.stringify({utc:new Date().toISOString(),checks},null,2));
   console.log(checks);

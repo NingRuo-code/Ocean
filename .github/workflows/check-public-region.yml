@@ -7,6 +7,10 @@ on:
         description: Published release SHA-256, including the sha256 prefix
         required: true
         type: string
+      scoped_year:
+        description: Verify the dates individually qualified under Q76
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -15,7 +19,7 @@ jobs:
   public-browser:
     if: github.ref == 'refs/heads/main'
     runs-on: windows-latest
-    timeout-minutes: 8
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -25,21 +29,29 @@ jobs:
         env:
           PUBLIC_ORIGIN: ${{ secrets.OCEAN_SCOPED_PUBLIC_ORIGIN }}
           RELEASE: ${{ inputs.release_id }}
+          SCOPED_YEAR: ${{ inputs.scoped_year }}
         run: |
           $ErrorActionPreference = 'Stop'
           if ($env:RELEASE -cnotmatch '^sha256:[0-9a-f]{64}$') { throw 'Expected a release digest' }
           $origin = [uri]$env:PUBLIC_ORIGIN
           if ($origin.Scheme -ne 'https' -or $origin.UserInfo -or $origin.Query -or $origin.Fragment -or $origin.AbsolutePath -ne '/') { throw 'Expected an HTTPS origin' }
           $base = $origin.GetLeftPart([UriPartial]::Authority)
-          $receipt = python tools/check_public_region.py $base 3 $env:RELEASE
+          $spec = 'docs/reports/desktop-demo-2026-12-08/public-query-dates-q76.json'
+          $expanded = $env:SCOPED_YEAR -eq 'true'
+          if ($expanded) {
+            $receipt = python tools/check_scoped_year.py $base $spec $env:RELEASE
+          } else {
+            $receipt = python tools/check_public_region.py $base 3 $env:RELEASE
+          }
           if ($LASTEXITCODE) { throw 'Public API checks failed' }
-          $api = $receipt | ConvertFrom-Json
+          $api = ($receipt -join [Environment]::NewLine) | ConvertFrom-Json
           $node = Get-ChildItem "$env:RUNNER_TOOL_CACHE/node" -Directory |
             Where-Object { ($_.Name -as [version]).Major -ge 22 } |
             Sort-Object { [version]$_.Name } -Descending | Select-Object -First 1
           if (-not $node) { throw 'Expected Node 22 or later on hosted runner' }
           $out = Join-Path $env:RUNNER_TEMP 'public-browser.json'
-          & (Join-Path $node.FullName 'x64/node.exe') tools/check-public-region.mjs $base $out 3
+          $browserArgs = if ($expanded) { @(($api.days.psobject.Properties | Measure-Object).Count, $spec) } else { @(3) }
+          & (Join-Path $node.FullName 'x64/node.exe') tools/check-public-region.mjs $base $out @browserArgs
           if ($LASTEXITCODE) { throw 'Desktop browser checks failed' }
           $result = [ordered]@{
             runner = $env:RUNNER_ENVIRONMENT
@@ -48,7 +60,7 @@ jobs:
             commit = $env:GITHUB_SHA
             verified_utc = $api.utc
             release_id = $api.release_id
-            days = $api.days
+            days = if ($expanded) { @($api.days.psobject.Properties.Name) } else { $api.days }
             radius_candidates = $api.eligible_at_10_100
             private_routes_denied = $true
             browser = (Get-Content -Raw $out | ConvertFrom-Json).checks

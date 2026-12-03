@@ -1,4 +1,4 @@
-"""Serve the private annual aggregate catalog from the existing Ocean site."""
+"""Serve the annual query catalog with the audience fixed by the release manifest."""
 import json
 from functools import lru_cache
 
@@ -11,10 +11,13 @@ from app.classroom_queries import create_router
 root = legacy_server.ROOT / "region-products"
 config = json.loads((root / "catalog.json").read_bytes())
 catalog = config["desktop_demo"]["catalog"]
-if catalog["stage"] != "private-qa" or catalog["days"] != legacy_server.manifest["desktop_demo"]["catalog"]["days"]:
-    raise ValueError("Private annual catalog mismatch")
 identity = legacy_server.identity
-identity["profile"] = "private-year-qa"
+if catalog["stage"] == "private-qa":
+    if catalog["days"] != legacy_server.manifest["desktop_demo"]["catalog"]["days"]:
+        raise ValueError("Private annual catalog mismatch")
+    identity["profile"] = "private-year-qa"
+elif catalog["stage"] != "scoped-public" or sorted(catalog["days"]) != legacy_server.manifest.get("region_days"):
+    raise ValueError("Unrecognized public date scope")
 
 
 def read_effort(day):
