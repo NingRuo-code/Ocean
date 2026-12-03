@@ -1,0 +1,71 @@
+{
+  "r4_sha256": "a9efce77af138ac32b064981d39e139f6369b4dc074c1c387039f2e386a61bff",
+  "sample_sha256": "1673b2e6641573d91552d3a381081abf2f2e3cc6fff88ed83fd6166b44f3162a",
+  "historical_source_days": 124,
+  "official": {
+    "scheduled": 60,
+    "paired": 50,
+    "status_counts": {
+      "paired": 50,
+      "a_top_cell_lacks_observation": 4,
+      "fewer_than_two_real_targets": 6
+    },
+    "frozen_pick_changed_on_common_set": 0,
+    "methods": {
+      "frozen": {
+        "mean_loss_hours": 362.479014,
+        "top_hit_rate": 0.18,
+        "mean_absolute_error_hours": 337.9860658097382
+      },
+      "mean30": {
+        "mean_loss_hours": 205.815322,
+        "top_hit_rate": 0.3,
+        "mean_absolute_error_hours": 420.5110595570371,
+        "paired_using_window": 50
+      },
+      "prior_year": {
+        "mean_loss_hours": 162.41674,
+        "top_hit_rate": 0.42,
+        "mean_absolute_error_hours": 512.7395022940157,
+        "paired_using_window": 50
+      }
+    }
+  },
+  "study": {
+    "scheduled": 1080,
+    "paired": 592,
+    "status_counts": {
+      "paired": 592,
+      "fewer_than_two_real_targets": 388,
+      "a_top_cell_lacks_observation": 100
+    },
+    "frozen_pick_changed_on_common_set": 0,
+    "methods": {
+      "frozen": {
+        "mean_loss_hours": 182.47572466216215,
+        "top_hit_rate": 0.3293918918918919,
+        "mean_absolute_error_hours": 145.10098184569011
+      },
+      "mean30": {
+        "mean_loss_hours": 181.2891091216216,
+        "top_hit_rate": 0.36993243243243246,
+        "mean_absolute_error_hours": 159.29284651951176,
+        "paired_using_window": 590
+      },
+      "prior_year": {
+        "mean_loss_hours": 169.21017837837837,
+        "top_hit_rate": 0.3277027027027027,
+        "mean_absolute_error_hours": 207.33760896184583,
+        "paired_using_window": 581
+      }
+    }
+  },
+  "prior_year": {
+    "source_days": 58,
+    "study_cells": 390,
+    "export_sha256": "740675234d9c7ddd00fced326f06c3851fbcbc9d96ae3b2fba91beaa3f3935f0",
+    "training_audit_sha256": "29d29e8de5274dd9452db8cc709ed0f8b4ea19286d8bf1261b7ea8156575f7f7"
+  },
+  "circle-days_sha256": "fa2d19bf7eed949f06ee527fa3bb0b7accc79917bd16e5c85f898a4585c44ef5",
+  "source-pins_sha256": "f088e0fbaafc350713a9b980da34f39be5e090661613f5574dfca37eb2572700"
+}

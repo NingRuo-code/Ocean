@@ -2,6 +2,7 @@
 import argparse
 import hashlib
 import json
+import math
 import sys
 import zipfile
 from datetime import date, datetime, timedelta
@@ -15,6 +16,9 @@ from school_effort_history import produce
 from verify_august_archive_members import check_member, load_catalog
 
 METHODS = (*BASELINES, "mean30", "mean90")
+SEASONAL_PROTOCOL_SHA = "312d7413161295bfd7dd03e3e1010a6b8fcaeb87a2b1e6ca91ce2b7c67d59b3e"
+SEASONAL_EXPORT_SHA = "740675234d9c7ddd00fced326f06c3851fbcbc9d96ae3b2fba91beaa3f3935f0"
+TRAINING_AUDIT_SHA = "29d29e8de5274dd9452db8cc709ed0f8b4ea19286d8bf1261b7ea8156575f7f7"
 
 
 def window_scores(day, cell, effort):
@@ -32,7 +36,35 @@ def window_scores(day, cell, effort):
     return scores, support
 
 
-def evaluate(archive_path, samples_path, raw, output, sst_audit=None, early_cache=None):
+def load_calendar(seasonal, training, cells):
+    data = json.loads(checked(seasonal.read_bytes(), SEASONAL_EXPORT_SHA))
+    audit = json.loads(checked(training.read_bytes(), TRAINING_AUDIT_SHA))
+    expected = {str(date(2023, 8, 18) + timedelta(days=k)) for k in range(58)}
+    if (set(data["days"]) != expected or data["request"]["cells"] != sorted(cells)
+            or data["request"]["sample_sha256"] != SAMPLE_SHA
+            or data["request"]["protocol_sha256"] != SEASONAL_PROTOCOL_SHA
+            or audit["verified_originals"] != 1095 or audit["verified_regional_files"] != 730):
+        raise ValueError("Unmatched training calendar, development protocol or footprint")
+    result = {}
+    for day, row in data["days"].items():
+        reference = audit["days"][day]
+        observed = dict(row["observed"])
+        if (row["original"] != reference["sources"]["gfw"] or row["product"] != reference["observed_effort"]
+                or not observed.keys() <= cells or len(observed) != len(row["observed"])
+                or any(not math.isfinite(hours) or hours < 0 for hours in observed.values())):
+            raise ValueError("Unverified school inputs on " + day)
+        result[date.fromisoformat(day)] = observed
+    return result
+
+
+def prior_year_score(day, cell, history, fallback):
+    center = day.replace(year=day.year - 1)
+    window = (history[center + timedelta(days=k)].get(cell) for k in range(-14, 15))
+    values = [hours for hours in window if hours is not None]
+    return (mean(values) if len(values) >= 6 else fallback), len(values)
+
+
+def evaluate(archive_path, samples_path, raw, output, sst_audit=None, early_cache=None, seasonal=None, training=None):
     with archive_path.open("rb") as stream:
         if hashlib.file_digest(stream, "sha256").hexdigest() != R4_SHA:
             raise ValueError("Unexpected archive")
@@ -43,6 +75,11 @@ def evaluate(archive_path, samples_path, raw, output, sst_audit=None, early_cach
         circles[name] = {i: km for i in range(13824) if (km := distance(origin, center(i))) <= 50 + 1e-9}
     cells = set().union(*circles.values())
     methods = METHODS
+    if (seasonal is None) != (training is None) or (seasonal is not None and sst_audit is not None):
+        raise ValueError("Use the seasonal export and its original audit together as a separate comparison")
+    if seasonal is not None:
+        history = load_calendar(seasonal, training, cells)
+        methods = ("frozen", "mean30", "prior_year")
     if sst_audit is not None:
         from research_cutoff_sst import read_catalog, thermal_score
         sea_temperature, sst_sources = read_catalog(raw, sst_audit, cells, output / "original-receipts")
@@ -71,9 +108,10 @@ def evaluate(archive_path, samples_path, raw, output, sst_audit=None, early_cach
                     raise ValueError(f"Early source {iso}: {status}")
                 part = early_cache if early_cache is not None else output / "earlier"
                 previous = part / f"checked-{iso}.json"
-                record, _ = produce((raw / relative).parent, part, iso, digest,
-                                    json.loads(previous.read_bytes()) if previous.exists() else None)
-                previous.write_text(json.dumps(record), encoding="utf8")
+                cached = json.loads(previous.read_bytes()) if previous.exists() else None
+                record, _ = produce((raw / relative).parent, part, iso, digest, cached)
+                if cached != record:
+                    previous.write_text(json.dumps(record), encoding="utf8")
                 values = {c: e for c, _, e in json.loads((part / record["file"]).read_bytes())["cells"]}
                 pins[iso] = digest
             effort[day] = {c: v for c, v in values.items() if c in cells}
@@ -101,6 +139,8 @@ def evaluate(archive_path, samples_path, raw, output, sst_audit=None, early_cach
                     if sst_audit is not None:
                         computed["sst_analog"], counts["sst_analog"] = thermal_score(
                             day, cutoff, cell, effort, sea_temperature, computed["mean30"])
+                    if seasonal is not None:
+                        computed["prior_year"], counts["prior_year"] = prior_year_score(day, cell, history, computed["mean30"])
                     scores[cell] = {**computed, "frozen": field[cell]}
                     support[cell] = counts
             for area, neighborhood in circles.items():
@@ -127,13 +167,17 @@ def evaluate(archive_path, samples_path, raw, output, sst_audit=None, early_cach
     for name, group in (("official", [r for r in rows if r["area"] in OFFICIAL]),
                         ("study", [r for r in rows if r["area"] not in OFFICIAL])):
         info[name] = metrics(group, methods)
-        thresholds = {"mean30": 6, "mean90": 18, "sst_analog": 6}
+        thresholds = {"mean30": 6, "mean90": 18, "sst_analog": 6, "prior_year": 6}
         for method in methods:
             if method not in thresholds:
                 continue
             info[name]["methods"][method]["paired_using_window"] = sum(
                 r["picks"][method]["real_days"] >= thresholds[method] for r in group if r["status"] == "paired")
     files = {"circle-days": rows, "source-pins": pins}
+    if seasonal is not None:
+        info["prior_year"] = {"source_days":len(history),"study_cells":len(cells),
+                              "export_sha256":hashlib.sha256(seasonal.read_bytes()).hexdigest(),
+                              "training_audit_sha256":hashlib.sha256(training.read_bytes()).hexdigest()}
     if sst_audit is not None:
         files["sst-cutoffs"] = sst_sources
     for name, value in files.items():
@@ -150,5 +194,7 @@ if __name__ == "__main__":
         p.add_argument(arg, type=Path)
     p.add_argument("--sst-audit", type=Path, help="Use verified original water temperatures for the cutoff SST comparison")
     p.add_argument("--early-cache", type=Path, help="Reuse verified pre-R4 effort products")
+    p.add_argument("--seasonal",type=Path,help="School's 2023 observation export for the fixed research circles")
+    p.add_argument("--training-audit",type=Path,help="Independent school original and product digests")
     opts = p.parse_args()
-    evaluate(opts.archive, opts.samples, opts.raw, opts.output, opts.sst_audit, opts.early_cache)
+    evaluate(opts.archive, opts.samples, opts.raw, opts.output, opts.sst_audit, opts.early_cache, opts.seasonal, opts.training_audit)
