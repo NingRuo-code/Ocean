@@ -19,6 +19,10 @@ on:
         description: Verify all 366 daily effort summaries against the source reference
         type: boolean
         default: false
+      annual_front:
+        description: Verify daily retrospective front intensity and the weekly chart
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -40,6 +44,7 @@ jobs:
           SCOPED_YEAR: ${{ inputs.scoped_year }}
           EFFORT_REPLAY: ${{ inputs.effort_replay }}
           ANNUAL_EFFORT: ${{ inputs.annual_effort }}
+          ANNUAL_FRONT: ${{ inputs.annual_front }}
         run: |
           $ErrorActionPreference = 'Stop'
           if ($env:RELEASE -cnotmatch '^sha256:[0-9a-f]{64}$') { throw 'Expected a release digest' }
@@ -78,6 +83,17 @@ jobs:
             if ($LASTEXITCODE) { throw 'Effort replay or chart failed' }
             $effort = (Get-Content -Raw $effortOut -Encoding utf8 | ConvertFrom-Json).checks
           }
+          $front = $null
+          if ($env:ANNUAL_FRONT -eq 'true') {
+            $reference = 'docs/reports/desktop-demo-2026-12-08/annual-front-controls.json'
+            $frontRaw = python tools/check_annual_front_strength.py $base $env:RELEASE $reference
+            if ($LASTEXITCODE) { throw 'Annual front source checks failed' }
+            $front = ($frontRaw -join [Environment]::NewLine) | ConvertFrom-Json
+            $frontOut = Join-Path $env:RUNNER_TEMP 'weekly-front-browser.json'
+            & (Join-Path $node.FullName 'x64/node.exe') tools/check-weekly-front.mjs $base $reference $frontOut
+            if ($LASTEXITCODE) { throw 'Weekly front chart failed' }
+            $front | Add-Member -NotePropertyName browser_checks -NotePropertyValue @((Get-Content -Raw $frontOut | ConvertFrom-Json).checks).Count
+          }
           $result = [ordered]@{
             runner = $env:RUNNER_ENVIRONMENT
             image = $env:ImageVersion
@@ -92,6 +108,7 @@ jobs:
             browser = (Get-Content -Raw $out | ConvertFrom-Json).checks
             effort_replay = $effort
             annual_effort = $annualEffort
+            annual_front = $front
             scope = 'public regional queries'
           }
           Write-Output ('OCEAN_EXTERNAL_RESULT ' + ($result | ConvertTo-Json -Depth 8 -Compress))

@@ -14,7 +14,7 @@ def display_hours(hours):
     return f"{hours:.6g}" if 0 < hours < 0.005 else f"{hours:,.2f}"
 
 
-def create_effort_router(catalog, read_effort, release_id, annual_circle=None):
+def create_effort_router(catalog, read_effort, release_id, annual_circle=None, read_front=retrospective_front):
     if catalog["stage"] != "scoped-public":
         raise ValueError("Expected a public date allowlist")
     router = APIRouter()
@@ -105,6 +105,6 @@ def create_effort_router(catalog, read_effort, release_id, annual_circle=None):
                         estimated_hours=estimated, estimated_cells=estimates)
         view = dict(date=iso, area=area, status=status, evidence=evidence, release_id=release_id)
         return {**view, "evidence_id": content_id(view), "verdict": verdict, "reason": reason,
-                "retrospective_front": retrospective_front(day, area)}
+                "retrospective_front": read_front(day, area)}
 
     return router
