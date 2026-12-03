@@ -70,14 +70,23 @@
     partial: "部分覆盖", empty: "范围外无覆盖", unavailable: "视窗资料未就绪",
     "unit-conflict": "单位冲突，未按小时显示",
     "unknown-coverage": "无记录／覆盖未知", "day-missing": "整日缺资料", unprepared: "资料未准备", forbidden: "无权访问", error: "请求失败" };
-  window.addEventListener("ocean-load-state", () => {
+  function showLoadStatus() {
     renderLegend();
     renderEffortSummary();
-    const entries = Object.entries(OFData.loadState());
-    $("loadStatusText").textContent = entries.map(([key, value]) => ({ day: "日资料", viewport: "视野", fishing: "活动" }[key]) + "：" + (stateText[value.status] || value.status)).join(" / ");
-    $("retryData").hidden = !entries.some(([, value]) => ["error", "day-missing", "unprepared", "forbidden", "unavailable"].includes(value.status));
-  });
-  $("retryData").onclick = () => { loadThenRefresh(state.date); loadFishing(state.date, true); requestViewportPatch(false); };
+    const scope = window.OceanEffortReplay?.mapResult(state);
+    const entries = Object.entries(OFData.loadState()).filter(([key]) => !scope || key !== "fishing");
+    const labels = entries.map(([key, value]) => ({ day: "日资料", viewport: "视野", fishing: "活动" }[key]) + "：" + (stateText[value.status] || value.status));
+    if (scope) labels.push("努力量：" + scope.label);
+    $("loadStatusText").textContent = labels.join(" / ");
+    const retryable = scope ? ["error", "unavailable"] : ["error", "day-missing", "unprepared", "forbidden", "unavailable"];
+    $("retryData").hidden = !scope?.error && !entries.some(([, value]) => retryable.includes(value.status));
+  }
+  window.addEventListener("ocean-load-state", showLoadStatus);
+  if (window.OceanEffortReplay) window.addEventListener("ocean-applied-context", showLoadStatus);
+  $("retryData").onclick = () => {
+    window.OceanEffortReplay?.mapResult(state, true);
+    loadThenRefresh(state.date); loadFishing(state.date, true); requestViewportPatch(false);
+  };
   $("wbAI").append($("pane-ai"));
   $("pane-ai").classList.add("active");
   document.querySelector('#tabs [data-pane="ai"]').remove();
