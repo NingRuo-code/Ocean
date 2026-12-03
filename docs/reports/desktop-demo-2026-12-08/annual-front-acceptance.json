@@ -12,7 +12,15 @@
     "legacy_circle_days": 11,
     "existing_local_originals": 16,
     "job": "https://github.com/NingRuo-code/Ocean/actions/runs/47068218430",
-    "school_region_sha256": "881e384d3512e444bf138ec1922aa84884258b285f464acea4f75805896f8f89"
+    "school_region_sha256": "881e384d3512e444bf138ec1922aa84884258b285f464acea4f75805896f8f89",
+    "school_native": {
+      "job": "8588",
+      "matching_regional_days": 366,
+      "native_days": 366,
+      "publisher_md5": "112dff8eda6e1ad114c9573f4dd28ef0",
+      "regional_sha256": "881e384d3512e444bf138ec1922aa84884258b285f464acea4f75805896f8f89",
+      "source_sha256": "45c23e33a6dd0d6731b39e474fdf8860eaa844068624a028e9529b9a82f855d8"
+    }
   },
   "environments": {
     "cold-front": {
@@ -49,6 +57,15 @@
         "1366x768",
         "1440x900"
       ]
+    },
+    "off-campus": {
+      "workflow_run": "47072981746",
+      "utc": "2026-12-03T09:19:16.875389+00:00",
+      "release_id": "sha256:86723fc3ddc51c2cd702c66d6acc3d6df8a8cbd3ba9d7e914a84764535d41c1d",
+      "dates": 366,
+      "circles": 1134,
+      "fixed_circle_days_with_values": 366,
+      "browser_checks": 10
     }
   },
   "cold_effort_circles": 1098
