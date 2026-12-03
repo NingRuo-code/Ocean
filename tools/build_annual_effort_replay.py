@@ -9,7 +9,7 @@ from tempfile import TemporaryDirectory
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 from build_private_year import digest
-from build_public_region import ASSETS, WEB, checked, encoded, replace_once, sha
+from build_public_region import ASSETS, ROOT, WEB, checked, encoded, replace_once, sha
 
 PUBLIC = "cc2408f99fc82b7550a0820c9be8a5306a4986ca79ec95b1e25092e5fa2c22ec"
 SCHOOL = "4f0ac58e31b2d986abc06260365c0adfe5c3fc3ad82e58c943bc88931bda17c7"
@@ -50,6 +50,8 @@ def build(parent, school, circle_file, output):
                     data = replace_once(raw,before,after).encode()
                 elif name == "effort_replay.py" or name == WEB+"effort-replay.js":
                     data = (ASSETS/Path(name).name).read_text(encoding="utf8").encode()
+                elif name == WEB+"prototype-workbench.js":
+                    data = (ROOT/name).read_text(encoding="utf8").encode()
                 elif name == WEB+"prototype-shell.js":
                     raw = replace_once(data.decode(),"scope.rehearsal?drillWeek:realWeek;",
                                        "scope.rehearsal?drillWeek:OceanEffortReplay.week(scope.day);")

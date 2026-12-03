@@ -74,8 +74,16 @@
     renderLegend();
     renderEffortSummary();
     const scope = window.OceanEffortReplay?.mapResult(state);
-    const entries = Object.entries(OFData.loadState()).filter(([key]) => !scope || key !== "fishing");
-    const labels = entries.map(([key, value]) => ({ day: "日资料", viewport: "视野", fishing: "活动" }[key]) + "：" + (stateText[value.status] || value.status));
+    const states = OFData.loadState();
+    const missingEnvironment = scope && states.day?.status === "day-missing";
+    const entries = Object.entries(states).filter(([key, value]) => {
+      if (scope && key === "fishing") return false;
+      return !(missingEnvironment && key === "viewport" && ["loading", "unavailable", "day-missing"].includes(value.status));
+    });
+    const labels = entries.map(([key, value]) => {
+      if (missingEnvironment && key === "day") return "海况图层：当日暂无资料";
+      return ({ day: "日资料", viewport: "视野", fishing: "活动" }[key]) + "：" + (stateText[value.status] || value.status);
+    });
     if (scope) labels.push("努力量：" + scope.label);
     $("loadStatusText").textContent = labels.join(" / ");
     const retryable = scope ? ["error", "unavailable"] : ["error", "day-missing", "unprepared", "forbidden", "unavailable"];

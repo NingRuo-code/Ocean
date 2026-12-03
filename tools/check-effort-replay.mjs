@@ -70,6 +70,14 @@ try {
           const shot=await c.send("Page.captureScreenshot",{format:"png",captureBeyondViewport:false});
           await writeFile(join(dirname(output),"annual-effort-leap-day.png"),Buffer.from(shot.data,"base64"));
         }
+        if(day==="2024-02-29") {
+          await c.evaluate("document.querySelector('button.ri[data-view=map]').click()");
+          await ready(label+"?.includes('海况图层：当日暂无资料') && "+label+".includes('圈内归档 1,406.62 船·小时')");
+          await ready(frame+"?.getElementById('retryData')?.hidden");
+          assert.doesNotMatch(await c.evaluate(label),/整日缺资料/);
+          await c.evaluate("document.querySelector('button.ri[data-view=forecast]').click()");
+          await ready(view("vText")+".textContent.includes('1,406.62')");
+        }
       }
     }
     results.push({width,height,weekly,mapLabel,gridCalls,changed_radius:annual?"no_grid_center":"fixed_circle_only",legacy_link:true,small_positive:0.0008,annualDates});
