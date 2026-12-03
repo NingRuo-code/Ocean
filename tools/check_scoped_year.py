@@ -62,14 +62,24 @@ def verify(base, spec, release, private=False):
                      "/annual-forecast/2024-01-01.js", "/data/effort/2024-09-02.json",
                      "/api/selection/archive", "/api/selection/plans"):
             read(path,404)
+        hidden_days = 0
         if not private:
-            read("/api/classroom/dates/2024-05-01/cells/3331",404)
+            visible = set(allowed)
+            for offset in range((date(2025, 1, 1) - date(2024, 1, 1)).days):
+                day = (date(2024, 1, 1) + timedelta(days=offset)).isoformat()
+                if day in visible:
+                    continue
+                path = "/api/classroom/dates/" + day
+                read(path + "/cells/3459", 404)
+                read(path + "/recommendation?lon=119.125&lat=24.875&radius_km=50", 404)
+                hidden_days += 1
         require(read("/api/frontend/day/2024-08-22")["front"] is not None and
                 read("/api/query/demo-effort") is not None, "Prior public examples unavailable")
     finally:
         conn.close()
     return {"utc":datetime.now(timezone.utc).isoformat(), "release_id":release, "stage":stage,
-            "days":results, "failed":failures, "eligible_at_10_100":[1,31], "private_routes_denied":True}
+            "days":results, "failed":failures, "eligible_at_10_100":[1,31], "private_routes_denied":True,
+            "unpublished_dates_denied": hidden_days}
 
 
 def check_day(read, day, reference, release, stage):
