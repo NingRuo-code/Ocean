@@ -63,6 +63,7 @@ jobs:
             days = if ($expanded) { @($api.days.psobject.Properties.Name) } else { $api.days }
             radius_candidates = $api.eligible_at_10_100
             private_routes_denied = $true
+            unpublished_dates_denied = $api.unpublished_dates_denied
             browser = (Get-Content -Raw $out | ConvertFrom-Json).checks
             scope = 'public regional queries'
           }
