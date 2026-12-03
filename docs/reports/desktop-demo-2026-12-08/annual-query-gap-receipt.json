@@ -1,0 +1,116 @@
+{
+  "scope": "two 50 km recommendations and seven observed days; diagnostic only",
+  "counts": {
+    "approved": 130,
+    "private_only": 236,
+    "with_empty": 14,
+    "missing_types_without_empty": {
+      "effort": 47,
+      "effort+front": 59,
+      "front": 116
+    },
+    "one_missing_day_counts": {
+      "effort": 20,
+      "front": 116
+    },
+    "distinct_items_for_one_missing_days": 130
+  },
+  "school_front_days": 116,
+  "school_job": 8579,
+  "earlier_failed_job": 8578,
+  "matched_raw_files": 232,
+  "school_sha256": "21096fd736ec499ef03343ea23ca09c980b070492ae0def8b513eb8d67750332",
+  "school_checked_cell": 3459,
+  "front_water_pixels": 20,
+  "incomplete_native_pixels": 1,
+  "native_center": [
+    118.875,
+    24.975
+  ],
+  "c3s_and_shoreline_checked_days": 92,
+  "quarter_target_overlap": 46,
+  "independent_thermal_complete_days_at_this_pixel": 0,
+  "checked_thermal_days": 92,
+  "terrain": {
+    "dataset": "NOAA ETOPO1 etopo180",
+    "nodes": 16,
+    "range_metres": [
+      7,
+      71
+    ],
+    "sha256": "8c6fb910918e4c500e41e13bc51458103a9f48ab10b3f869db8084a0c0e268ab"
+  },
+  "environmental_samples": [
+    {
+      "cell": 3331,
+      "variable": "uo",
+      "units": "m s-1",
+      "value": 0.15259253978729248,
+      "source_point": [
+        118.83335022552063,
+        24.58333333333333
+      ],
+      "sha256": "3c2630a7fedb479625ae0969b7a9dad7dc30d554457a1d53638b3db677f47497"
+    },
+    {
+      "cell": 3331,
+      "variable": "vo",
+      "units": "m s-1",
+      "value": 0.1580858826637268,
+      "source_point": [
+        118.83335022552063,
+        24.58333333333333
+      ],
+      "sha256": "7af82bc55abd86d285a29bcbf8a3d8f8acd0fc294837a8165cca783ad31014ca"
+    },
+    {
+      "cell": 3331,
+      "variable": "CHL",
+      "units": "milligram m-3",
+      "value": 4.578100204467773,
+      "source_point": [
+        118.85417002551964,
+        24.604168057469323
+      ],
+      "sha256": "b60f82bfad081913a031a92b0455528c00e5ba4173485ab704c683fbe3df1dd8"
+    },
+    {
+      "cell": 6168,
+      "variable": "uo",
+      "units": "m s-1",
+      "value": 0.07629626989364624,
+      "source_point": [
+        124.08335052228796,
+        30.08333333333333
+      ],
+      "sha256": "41705bdf6043d4975a48f8dd14df7d5b6130cba417b5e3d19749c3efc11788ef"
+    },
+    {
+      "cell": 6168,
+      "variable": "vo",
+      "units": "m s-1",
+      "value": 0.029908139258623123,
+      "source_point": [
+        124.08335052228796,
+        30.08333333333333
+      ],
+      "sha256": "87ff023a63f8e8f7214f95f4746b672e1485be3e04d24906183bf47581a0464a"
+    },
+    {
+      "cell": 6168,
+      "variable": "CHL",
+      "units": "milligram m-3",
+      "value": null,
+      "source_point": [
+        124.10417017388613,
+        30.104168368368477
+      ],
+      "sha256": "fc02c5a31572d3df27c644eadb314ca91638032d8c2a13055784de089f921e18"
+    }
+  ],
+  "adjacent_date_verified": true,
+  "developed_default_changed": false,
+  "new_public_days_from_scope_review": 0,
+  "new_observations_from_mask_review": 0,
+  "private_priority_sha256": "c675b910fbe49ca8d5849f765f67edbe69503037d832696bf6abab65178f6a88"
+}
