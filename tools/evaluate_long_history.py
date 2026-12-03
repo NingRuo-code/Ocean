@@ -16,6 +16,9 @@ from school_effort_history import produce
 from verify_august_archive_members import check_member, load_catalog
 
 METHODS = (*BASELINES, "mean30", "mean90")
+SEASONAL_PROTOCOL_SHA = "312d7413161295bfd7dd03e3e1010a6b8fcaeb87a2b1e6ca91ce2b7c67d59b3e"
+SEASONAL_EXPORT_SHA = "740675234d9c7ddd00fced326f06c3851fbcbc9d96ae3b2fba91beaa3f3935f0"
+TRAINING_AUDIT_SHA = "29d29e8de5274dd9452db8cc709ed0f8b4ea19286d8bf1261b7ea8156575f7f7"
 
 
 def window_scores(day, cell, effort):
@@ -33,31 +36,32 @@ def window_scores(day, cell, effort):
     return scores, support
 
 
-def load_calendar(seasonal,training,cells):
-    data=json.loads(seasonal.read_bytes())
-    audit=json.loads(training.read_bytes())
-    expected={str(date(2023,8,18)+timedelta(days=k)) for k in range(58)}
-    if (set(data["days"])!=expected or data["request"]["cells"]!=sorted(cells)
-            or data["request"]["sample_sha256"]!="1673b2e6641573d91552d3a381081abf2f2e3cc6fff88ed83fd6166b44f3162a"
-            or data["request"]["protocol_sha256"]!="312d7413161295bfd7dd03e3e1010a6b8fcaeb87a2b1e6ca91ce2b7c67d59b3e"
-            or audit["verified_originals"]!=1095 or audit["verified_regional_files"]!=730):
+def load_calendar(seasonal, training, cells):
+    data = json.loads(checked(seasonal.read_bytes(), SEASONAL_EXPORT_SHA))
+    audit = json.loads(checked(training.read_bytes(), TRAINING_AUDIT_SHA))
+    expected = {str(date(2023, 8, 18) + timedelta(days=k)) for k in range(58)}
+    if (set(data["days"]) != expected or data["request"]["cells"] != sorted(cells)
+            or data["request"]["sample_sha256"] != SAMPLE_SHA
+            or data["request"]["protocol_sha256"] != SEASONAL_PROTOCOL_SHA
+            or audit["verified_originals"] != 1095 or audit["verified_regional_files"] != 730):
         raise ValueError("Unmatched training calendar, development protocol or footprint")
-    result={}
-    for d,row in data["days"].items():
-        ref=audit["days"][d]
-        obs=dict(row["observed"])
-        if (row["original"]!=ref["sources"]["gfw"] or row["product"]!=ref["observed_effort"]
-                or not obs.keys()<=cells or len(obs)!=len(row["observed"])
-                or any(not math.isfinite(h) or h<0 for h in obs.values())):
-            raise ValueError("Unverified school inputs on "+d)
-        result[date.fromisoformat(d)]=obs
+    result = {}
+    for day, row in data["days"].items():
+        reference = audit["days"][day]
+        observed = dict(row["observed"])
+        if (row["original"] != reference["sources"]["gfw"] or row["product"] != reference["observed_effort"]
+                or not observed.keys() <= cells or len(observed) != len(row["observed"])
+                or any(not math.isfinite(hours) or hours < 0 for hours in observed.values())):
+            raise ValueError("Unverified school inputs on " + day)
+        result[date.fromisoformat(day)] = observed
     return result
 
 
-def prior_year_score(day,cell,history,fallback):
-    center=day.replace(year=2023)
-    values=[v for k in range(-14,15) if (v:=history[center+timedelta(days=k)].get(cell)) is not None]
-    return (mean(values) if len(values)>=6 else fallback),len(values)
+def prior_year_score(day, cell, history, fallback):
+    center = day.replace(year=day.year - 1)
+    window = (history[center + timedelta(days=k)].get(cell) for k in range(-14, 15))
+    values = [hours for hours in window if hours is not None]
+    return (mean(values) if len(values) >= 6 else fallback), len(values)
 
 
 def evaluate(archive_path, samples_path, raw, output, sst_audit=None, early_cache=None, seasonal=None, training=None):
@@ -104,9 +108,10 @@ def evaluate(archive_path, samples_path, raw, output, sst_audit=None, early_cach
                     raise ValueError(f"Early source {iso}: {status}")
                 part = early_cache if early_cache is not None else output / "earlier"
                 previous = part / f"checked-{iso}.json"
-                record, _ = produce((raw / relative).parent, part, iso, digest,
-                                    json.loads(previous.read_bytes()) if previous.exists() else None)
-                previous.write_text(json.dumps(record), encoding="utf8")
+                cached = json.loads(previous.read_bytes()) if previous.exists() else None
+                record, _ = produce((raw / relative).parent, part, iso, digest, cached)
+                if cached != record:
+                    previous.write_text(json.dumps(record), encoding="utf8")
                 values = {c: e for c, _, e in json.loads((part / record["file"]).read_bytes())["cells"]}
                 pins[iso] = digest
             effort[day] = {c: v for c, v in values.items() if c in cells}
