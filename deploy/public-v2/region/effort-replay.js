@@ -50,5 +50,22 @@ window.OceanEffortReplay = (() => {
     }
     document.getElementById("tallyNote").textContent = failed ? "部分日期读取失败，可重新查询。" : "按当前选区的逐日归档统计，覆盖未知的日期单列。";
   }
-  return {read, mapResult, showWeek};
+  const bounds = document.querySelector('meta[name="ocean-effort-period"]')?.content.split(",") || [];
+  function dateBounds(input, enabled) {
+    input.min = enabled && bounds.length ? bounds[0] : "";
+    input.max = enabled && bounds.length ? bounds[1] : "";
+  }
+  function week(day) {
+    const ms = 86400000;
+    const selected = Date.parse(day + "T00:00:00Z");
+    const anchor = Date.UTC(2024, 7, 22);
+    let start = anchor + 7 * ms * Math.floor((selected - anchor) / (7 * ms));
+    if (bounds.length && day >= bounds[0] && day <= bounds[1]) {
+      const first = Date.parse(bounds[0]+"T00:00:00Z");
+      const last = Date.parse(bounds[1]+"T00:00:00Z");
+      start = Math.max(first, Math.min(start, last - 6 * ms));
+    }
+    return Array.from({length:7}, (_,i) => new Date(start + i * ms).toISOString().slice(0,10));
+  }
+  return {read, mapResult, showWeek, week, dateBounds};
 })();
