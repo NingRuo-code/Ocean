@@ -53,8 +53,12 @@ def run(base, directory):
         assert row["status"] == expected
         states[str(cell)] = {"status":row["status"], "observed":row["evidence"]["reported_hours"],
                              "estimated":row["evidence"]["estimated_hours"]}
-    assert query("2024-08-27",124,30,10)["status"] == "fixed_circle_only"
-    assert query("2024-07-01",119.125,24.875,50)["status"] == "date_unavailable"
+    if (directory/"region-products/annual-effort-circle.json").is_file():
+        assert query("2024-08-27",124,30,10)["status"] == "no_grid_center"
+        assert query("2024-07-01",119.125,24.875,50)["evidence"]["method"] == "grid_centers"
+    else:
+        assert query("2024-08-27",124,30,10)["status"] == "fixed_circle_only"
+        assert query("2024-07-01",119.125,24.875,50)["status"] == "date_unavailable"
     small = query("2024-10-17",122.625,39.375,10)
     assert small["status"] == "observed" and small["evidence"]["reported_hours"] == 0.0008
     assert small["verdict"] == "0.0008 船·小时"
