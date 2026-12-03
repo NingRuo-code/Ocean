@@ -122,6 +122,27 @@ def create_router(root: FilePath, manifest, release_id, read_effort, *, cell_env
                 "observed_rank": None if actual is None else 1 + sum(x > actual for x in known),
                 "observed_tie": actual is not None and known.count(actual) > 1}
 
+    if cell_environment is not None:
+        @router.get("/{day}/chart-observations")
+        def chart_observations(day: date, response: Response, lon: float = Query(ge=118, lt=150),
+                               lat: float = Query(ge=18, lt=45), radius_km: int = Query()):
+            result = identity(day, response)
+            if radius_km not in (10, 20, 30, 50, 100):
+                raise HTTPException(422, "请选择已开放的半径")
+            iso = result["day"]
+            measured = effort(iso, catalog["days"][iso]["products"]["effort"]["sha256"])[0]
+            dy = radius_km / 110
+            dx = dy / math.cos(math.radians(lat + dy))
+            rows = []
+            for j in range(max(0, math.floor((lat-dy-18)*4)), min(108, math.ceil((lat+dy-18)*4))):
+                for i in range(max(0, math.floor((lon-dx-118)*4)), min(128, math.ceil((lon+dx-118)*4))):
+                    cell = 128*j+i
+                    x, y = center(cell)
+                    if distance((lon, lat), (x, y)) <= radius_km + 1e-9:
+                        rows.append({"cell": cell, "lon": x, "lat": y, "observed_hours": measured.get(cell),
+                                     "environment": cell_environment(iso, cell)})
+            return {**result, "lon": lon, "lat": lat, "radius_km": radius_km, "cells": rows}
+
     @router.get("/{day}/cells/{cell}")
     def cell_detail(day: date, response: Response, cell: int = Path(ge=0, lt=13824)):
         result = identity(day, response)

@@ -26,6 +26,11 @@ try {
     await c.send("Page.navigate",{url:base+"/"});
     const nav = "document.querySelector('button.ri[data-view=region]')";
     await ready("location.hash==='#home' && document.readyState==='complete' && typeof "+nav+"?.onclick==='function'");
+    if (await c.evaluate("!!window.OceanPublicRegion")) {
+      const {checkSharedChart}=await import("./check-shared-region-chart.mjs");
+      checks.push(await checkSharedChart(c,{base,output,width,height,publicDays}));
+      continue;
+    }
     await c.evaluate(nav+".click()");
     await grid(3331);
     assert.match(await c.evaluate(el("hours")+".textContent"),/677\.80.+1032\.02/);
