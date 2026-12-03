@@ -1,15 +1,15 @@
 .view.wide[data-view="region"] {padding-top:0}
 body[data-region-chart] .view[data-view="map"]:not([hidden]) {height:auto;padding-bottom:.85rem}
 body[data-region-chart] #mapWrap {flex:none;height:clamp(360px,calc(100dvh - 265px),850px)}
-.map-tools .chart-action {align-self:center;padding:.35rem .55rem;border-radius:.45rem;background:var(--card);color:var(--ink);font-size:.85rem}
-.map-tools .chart-action select {font:inherit;color:inherit;background:var(--card);border:0}
+.map-tools .region-only {align-self:center;padding:.35rem .55rem;border-radius:.45rem;background:var(--surface);color:var(--ink);font-size:.85rem}
+.map-tools .region-only select {font:inherit;color:inherit;background:var(--surface);border:0}
 #chartScopeStatus {font-size:.82rem;color:var(--muted)}
 body[data-circle-observations] .legend-card .ramp.act,
 body[data-circle-observations] .legend-card .ramp.act + .ends {display:none}
 @media (max-width:600px) {
   body:has(.view[data-view="map"]:not([hidden])) .ctx .chip:last-child {display:inline-flex}
   body:has(.view[data-view="map"]:not([hidden])) .ctx .chip:first-child {display:none}
-  .map-tools .chart-action {padding:.2rem}
+  .map-tools .region-only {padding:.2rem}
 }
 #region-result {font-size:1.35rem}
 #region-detail th,#region-detail td,#region-inspect th,#region-inspect td {text-align:left;padding:.15rem 1rem .15rem 0}
