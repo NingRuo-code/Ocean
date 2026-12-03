@@ -23,6 +23,10 @@ on:
         description: Verify daily retrospective front intensity and the weekly chart
         type: boolean
         default: false
+      chart_center:
+        description: Check visible SST and move the observation center with real mouse clicks
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -45,6 +49,7 @@ jobs:
           EFFORT_REPLAY: ${{ inputs.effort_replay }}
           ANNUAL_EFFORT: ${{ inputs.annual_effort }}
           ANNUAL_FRONT: ${{ inputs.annual_front }}
+          CHART_CENTER: ${{ inputs.chart_center }}
         run: |
           $ErrorActionPreference = 'Stop'
           if ($env:RELEASE -cnotmatch '^sha256:[0-9a-f]{64}$') { throw 'Expected a release digest' }
@@ -68,6 +73,13 @@ jobs:
           $browserArgs = if ($expanded) { @(($api.days.psobject.Properties | Measure-Object).Count, $spec) } else { @(3) }
           & (Join-Path $node.FullName 'x64/node.exe') tools/check-public-region.mjs $base $out @browserArgs
           if ($LASTEXITCODE) { throw 'Desktop browser checks failed' }
+          $center = $null
+          if ($env:CHART_CENTER -eq 'true') {
+            $centerOut = Join-Path $env:RUNNER_TEMP 'observation-center.json'
+            & (Join-Path $node.FullName 'x64/node.exe') tools/check-chart-center.mjs $base $centerOut
+            if ($LASTEXITCODE) { throw 'Water coverage or real chart click failed' }
+            $center = Get-Content -Raw $centerOut -Encoding utf8 | ConvertFrom-Json
+          }
           $effort = @()
           $annualEffort = $null
           $annualArgs = @()
@@ -109,6 +121,7 @@ jobs:
             effort_replay = $effort
             annual_effort = $annualEffort
             annual_front = $front
+            chart_center = $center
             scope = 'public regional queries'
           }
           Write-Output ('OCEAN_EXTERNAL_RESULT ' + ($result | ConvertTo-Json -Depth 8 -Compress))
