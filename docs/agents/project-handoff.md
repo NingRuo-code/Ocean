@@ -1,6 +1,6 @@
 # Ocean 跨对话交接入口
 
-2026-12-03，青岛努力量回放已开放 2024 全年 366 天；区域预测可查 130 天。 [全年日期和计量方法](../reports/desktop-demo-2026-12-08/annual-effort-public.md)
+2026-12-03，青岛努力量回放已开放 2024 全年 366 天；区域预测可查 130 天。 [全年日期和计量方法](../reports/desktop-demo-2026-12-08/annual-effort-public.md) · [同版机器回执](../reports/desktop-demo-2026-12-08/annual-effort-acceptance.json)
 
 2026-12-03，青岛普通网页按所选日期和海域展示归档努力量。08-22 固定圈为 300.05 船·小时，公开区域日历保持 130 天。Q77 新核 116 天留在私有候选。 [课堂操作与口径](../reports/desktop-demo-2026-12-08/public-effort-replay.md)
 
