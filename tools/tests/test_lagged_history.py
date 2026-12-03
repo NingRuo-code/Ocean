@@ -1,7 +1,7 @@
 from datetime import date, datetime, timedelta, timezone
 
 from tools.evaluate_lagged_history import BASELINES, circle_result, historical_scores, metrics
-from tools.evaluate_long_history import window_scores
+from tools.evaluate_long_history import prior_year_score, window_scores
 from tools.research_cutoff_sst import thermal_score
 
 
@@ -50,3 +50,14 @@ def test_temperature_excludes_late_files_and_keeps_observed_zero():
     assert thermal_score(day, cutoff, 2, effort, sst, 9) == (0, 6)
     sst[day - timedelta(days=7)] = (cutoff + timedelta(seconds=1), {2: 25})
     assert thermal_score(day, cutoff, 2, effort, sst, 9) == (9, 5)
+
+
+def test_prior_season_includes_observed_zero_and_requires_six_real_days():
+    when=date(2023,9,2)
+    history={when+timedelta(days=i):{} for i in range(-15,16)}
+    for k in (-15,-14,-13,0,12,13,14,15):
+        history[when+timedelta(days=k)]={2: 0 if k == -14 else (100 if abs(k)==15 else 12)}
+    history[when.replace(year=2024)]={2:900}
+    assert prior_year_score(date(2024,9,2),2,history,77) == (10,6)
+    history[when+timedelta(days=14)].clear()
+    assert prior_year_score(date(2024,9,2),2,history,77) == (77,5)
