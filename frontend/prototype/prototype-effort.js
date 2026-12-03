@@ -6,6 +6,19 @@ function renderEffortSummary() {
   $("nowLead").closest(".card").hidden = active;
   if (!active) return;
 
+  if (window.OceanEffortReplay) {
+    const result = window.OceanEffortReplay.mapResult(state);
+    const row = result.row, evidence = row?.evidence;
+    $("nowScopeTag").textContent = state.range + " km";
+    $("heroWhen").textContent = state.date + " / 归档作业量";
+    $("heroVerdict").textContent = row?.verdict || result.label;
+    $("heroLine").textContent = row?.reason || "";
+    $("nowMetrics").replaceChildren();
+    $("heroWhyBody").textContent = evidence?.source_sha256 ?
+      evidence.source + " · " + evidence.version + " · 原档 SHA-256 " + evidence.source_sha256 : "";
+    return;
+  }
+
   const day = OFData.fishingDay(state.date), load = OFData.loadState().fishing;
   const source = day?.source || {}, unit = source.unit;
   const unitConflict = !OFData.fishingHoursUnitSupported(day);

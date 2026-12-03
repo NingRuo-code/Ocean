@@ -11,6 +11,10 @@ on:
         description: Verify the dates individually qualified under Q76
         type: boolean
         default: false
+      effort_replay:
+        description: Exercise the seven daily effort summaries and chart on the live site
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -30,6 +34,7 @@ jobs:
           PUBLIC_ORIGIN: ${{ secrets.OCEAN_SCOPED_PUBLIC_ORIGIN }}
           RELEASE: ${{ inputs.release_id }}
           SCOPED_YEAR: ${{ inputs.scoped_year }}
+          EFFORT_REPLAY: ${{ inputs.effort_replay }}
         run: |
           $ErrorActionPreference = 'Stop'
           if ($env:RELEASE -cnotmatch '^sha256:[0-9a-f]{64}$') { throw 'Expected a release digest' }
@@ -53,6 +58,13 @@ jobs:
           $browserArgs = if ($expanded) { @(($api.days.psobject.Properties | Measure-Object).Count, $spec) } else { @(3) }
           & (Join-Path $node.FullName 'x64/node.exe') tools/check-public-region.mjs $base $out @browserArgs
           if ($LASTEXITCODE) { throw 'Desktop browser checks failed' }
+          $effort = @()
+          if ($env:EFFORT_REPLAY -eq 'true') {
+            $effortOut = Join-Path $env:RUNNER_TEMP 'public-effort-browser.json'
+            & (Join-Path $node.FullName 'x64/node.exe') tools/check-effort-replay.mjs $base $effortOut
+            if ($LASTEXITCODE) { throw 'Effort replay or chart failed' }
+            $effort = (Get-Content -Raw $effortOut -Encoding utf8 | ConvertFrom-Json).checks
+          }
           $result = [ordered]@{
             runner = $env:RUNNER_ENVIRONMENT
             image = $env:ImageVersion
@@ -65,6 +77,7 @@ jobs:
             private_routes_denied = $true
             unpublished_dates_denied = $api.unpublished_dates_denied
             browser = (Get-Content -Raw $out | ConvertFrom-Json).checks
+            effort_replay = $effort
             scope = 'public regional queries'
           }
           Write-Output ('OCEAN_EXTERNAL_RESULT ' + ($result | ConvertTo-Json -Depth 8 -Compress))
