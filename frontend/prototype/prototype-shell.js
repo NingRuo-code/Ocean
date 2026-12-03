@@ -324,7 +324,12 @@
       const mean=r?.retrospective_front?.statistics?.mean, b=node("button",null,"bar-column");
       b.dataset.day=week()[i];const bar=node("i");
       if(Number.isFinite(mean))bar.style.height=mean/max*100+"px";else bar.className="gap";
-      const label=Number.isFinite(mean)?mean.toFixed(3):r?.retrospective_front?.status==="missing_day"?"缺档":"无读数";
+      const front=r?.retrospective_front, stats=front?.statistics;
+      const empty={missing_day:"缺档",no_valid_pixels:"无有效格心",outside_scope:"范围外",restricted:"未开放"};
+      const label=Number.isFinite(mean)?mean.toFixed(3):failures.has(week()[i])?"读取失败":empty[front?.status]||(r?"无读数":"读取中");
+      b.title=week()[i]+" · "+label+(Number.isFinite(mean)?" °C/100 km":"")+
+        (stats?" · 有效格心 "+stats.valid_pixel_count+" / "+stats.pixel_count:"");
+      b.setAttribute("aria-label",b.title);
       b.append(bar,node("small",week()[i].slice(8)+"日"),node("small",label));bars.append(b);
     });
   }

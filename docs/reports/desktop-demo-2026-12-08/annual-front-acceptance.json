@@ -1,0 +1,55 @@
+{
+  "build": {
+    "release_id": "sha256:86723fc3ddc51c2cd702c66d6acc3d6df8a8cbd3ba9d7e914a84764535d41c1d",
+    "package_sha256": "3773803be4e0f47113fd7b6a77f3a4f49a776e178fe7cc1a9df0d5e5b4d5bb1c",
+    "front_days": 366,
+    "effort_days": 366,
+    "prediction_days": 130
+  },
+  "source": {
+    "publisher_md5": "112dff8eda6e1ad114c9573f4dd28ef0",
+    "checked_originals": 366,
+    "legacy_circle_days": 11,
+    "existing_local_originals": 16,
+    "job": "https://github.com/NingRuo-code/Ocean/actions/runs/47068218430",
+    "school_region_sha256": "881e384d3512e444bf138ec1922aa84884258b285f464acea4f75805896f8f89"
+  },
+  "environments": {
+    "cold-front": {
+      "utc": "2026-12-03T08:54:09.095559+00:00",
+      "release_id": "sha256:86723fc3ddc51c2cd702c66d6acc3d6df8a8cbd3ba9d7e914a84764535d41c1d",
+      "dates": 366,
+      "circles": 1134,
+      "fixed_circle_days_with_values": 366
+    },
+    "stage-front": {
+      "utc": "2026-12-03T08:55:30.715719+00:00",
+      "release_id": "sha256:86723fc3ddc51c2cd702c66d6acc3d6df8a8cbd3ba9d7e914a84764535d41c1d",
+      "dates": 366,
+      "circles": 1134,
+      "fixed_circle_days_with_values": 366
+    },
+    "campus-front": {
+      "utc": "2026-12-03T09:02:10.814925+00:00",
+      "release_id": "sha256:86723fc3ddc51c2cd702c66d6acc3d6df8a8cbd3ba9d7e914a84764535d41c1d",
+      "dates": 366,
+      "circles": 1134,
+      "fixed_circle_days_with_values": 366
+    },
+    "cold-browser": {
+      "checks": 10,
+      "desktop_sizes": [
+        "1366x768",
+        "1440x900"
+      ]
+    },
+    "campus-browser": {
+      "checks": 10,
+      "desktop_sizes": [
+        "1366x768",
+        "1440x900"
+      ]
+    }
+  },
+  "cold_effort_circles": 1098
+}
