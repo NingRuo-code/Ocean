@@ -41,8 +41,13 @@ try {
     await c.send("Page.navigate", {url: base + "/?day=2024-08-27&lon=124&lat=30&radius_km=10#forecast"});
     await ready(view("vText") + "?.textContent.includes('所选范围暂无公开汇总')");
     assert.doesNotMatch(await c.evaluate(view("vText")+".textContent"), /1,173/);
+    await c.send("Page.navigate", {url:base+"/prototype-fishing.html?day=2024-08-22&lon=124&lat=30&radius_km=20&advice=real#prediction"});
+    await ready(view("adviceVerdict") + "?.textContent.includes('300.05 船·小时')");
+    assert.match(await c.evaluate(view("adviceEvidenceLink")+".href"), /day=2024-08-22.*#forecast$/);
+    await c.send("Page.navigate", {url:base+"/?day=2024-10-17&lon=122.625&lat=39.375&radius_km=10#forecast"});
+    await ready(view("vText") + "?.textContent.includes('0.0008 船·小时')");
     assert.equal(await c.evaluate("document.documentElement.scrollWidth<=innerWidth"), true);
-    results.push({width,height,weekly,mapLabel,gridCalls,changed_radius:"fixed_circle_only"});
+    results.push({width,height,weekly,mapLabel,gridCalls,changed_radius:"fixed_circle_only",legacy_link:true,small_positive:0.0008});
   }
   await writeFile(output,JSON.stringify({utc:new Date().toISOString(),checks:results},null,2));
 } catch (err) {

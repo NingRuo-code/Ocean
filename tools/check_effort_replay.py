@@ -55,8 +55,11 @@ def run(base, directory):
                              "estimated":row["evidence"]["estimated_hours"]}
     assert query("2024-08-27",124,30,10)["status"] == "fixed_circle_only"
     assert query("2024-07-01",119.125,24.875,50)["status"] == "date_unavailable"
+    small = query("2024-10-17",122.625,39.375,10)
+    assert small["status"] == "observed" and small["evidence"]["reported_hours"] == 0.0008
+    assert small["verdict"] == "0.0008 船·小时"
     return {"utc":datetime.now(timezone.utc).isoformat(),"release_id":release,"dates":len(dates),
-            "verified_circle_queries":checked,"week":week,"controls":states}
+            "verified_circle_queries":checked,"week":week,"controls":states,"small_positive":small["evidence"]["reported_hours"]}
 
 
 if __name__ == "__main__":

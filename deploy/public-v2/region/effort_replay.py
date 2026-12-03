@@ -10,6 +10,10 @@ from app.fishing_advice import FOOTPRINT, read_verified, retrospective_front
 from app.monthly_plans import distance
 
 
+def display_hours(hours):
+    return f"{hours:.6g}" if 0 < hours < 0.005 else f"{hours:,.2f}"
+
+
 def create_effort_router(catalog, read_effort, release_id):
     if catalog["stage"] != "scoped-public":
         raise ValueError("Expected a public date allowlist")
@@ -57,7 +61,7 @@ def create_effort_router(catalog, read_effort, release_id):
         status = ("observed" if hours is not None and hours > 0 else "recorded_zero" if recorded
                   else "estimate_only" if estimates else "unknown" if method in ("grid_centers", "overlap_uniform") else method)
         if recorded:
-            verdict = f"{hours:,.2f} 船·小时"
+            verdict = f"{display_hours(hours)} 船·小时"
             allocation = "按原生格与圆的重叠面积分摊" if method == "overlap_uniform" else "按圈内 0.25° 海格格心汇总"
             reason = f"{allocation}。{recorded} 个格有记录，其中 {zeros} 个记录为零。"
             if absent is not None:
@@ -67,7 +71,7 @@ def create_effort_router(catalog, read_effort, release_id):
             if estimates:
                 reason += f"另有 {estimates} 个估算格，单独计量。"
         elif estimates:
-            verdict = f"估算 {estimated:,.2f} 船·小时"
+            verdict = f"估算 {display_hours(estimated)} 船·小时"
             reason = f"圈内 {estimates} 个格有合格估算，缺少实测小时。"
         else:
             verdict, reason = {

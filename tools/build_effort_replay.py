@@ -40,6 +40,14 @@ def build(parent, destination):
                         'app.mount("/", legacy_server.app)')])
                 elif name in (WEB+"prototype-workbench.js", WEB+"prototype-effort.js"):
                     raw = (ROOT/name).read_text(encoding="utf8").encode()
+                elif name == WEB+"fishing-advice.js":
+                    raw = replace_text(raw, [
+                        ('const data = await OceanDailyAdvice(', 'const data = await OceanEffortReplay.read('),
+                        ('evidenceUrl.searchParams.set("evidence_id", data.evidence_id);',
+                         'evidenceUrl.pathname = evidenceUrl.pathname.replace(/[^/]*$/, "");\n'
+                         '        evidenceUrl.search = new URLSearchParams({day, lon, lat, radius_km:range, advice:"real"});\n'
+                         '        evidenceUrl.hash = "forecast";'),
+                    ])
                 elif name == WEB+"prototype-data.js":
                     raw = replace_text(raw, [("function ensureFishing(iso) {",
                         'function ensureFishing(iso) {\n    if (window.OceanEffortReplay) { publishLoad("fishing", "scoped-query"); return Promise.resolve(false); }')])
