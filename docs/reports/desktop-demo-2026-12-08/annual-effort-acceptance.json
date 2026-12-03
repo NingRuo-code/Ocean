@@ -1,0 +1,244 @@
+{
+  "build": {
+    "release_id": "sha256:08a17598abd4c02728369a0058557b89fa1c143609e165deddf69b544d2003af",
+    "package_sha256": "877b40c3d3d8e841b9cf7b1e9bc0d0224d88b3143cd8323ced758df5b272eac5",
+    "effort_days": 366,
+    "prediction_days": 130,
+    "circle_sha256": "d8486870cfc850ab05d599dfabd7feacd786000197c643fa98cf25fd261844dd"
+  },
+  "school": {
+    "slurm_id": 8586,
+    "source_files": 366,
+    "elapsed_seconds": 460,
+    "sha256": "d8486870cfc850ab05d599dfabd7feacd786000197c643fa98cf25fd261844dd"
+  },
+  "campus_annual": {
+    "fixed_no_rows": 51,
+    "fixed_positive": 264,
+    "fixed_zero": 51,
+    "release_id": "sha256:08a17598abd4c02728369a0058557b89fa1c143609e165deddf69b544d2003af",
+    "samples": {
+      "2024-01-01": 912.68555826,
+      "2024-02-29": 1406.6211368,
+      "2024-07-01": null,
+      "2024-08-22": 300.04551839,
+      "2024-12-31": 79.24332131
+    },
+    "utc": "2026-12-03T08:07:28.498138+00:00",
+    "verified_circles": 1098,
+    "verified_dates": 366
+  },
+  "campus_free_point": {
+    "verified_utc": "2026-12-03T08:08:31.273253+00:00",
+    "days": 366,
+    "release_id": "sha256:08a17598abd4c02728369a0058557b89fa1c143609e165deddf69b544d2003af",
+    "center": [
+      119.375,
+      24.875
+    ],
+    "radii_km": [
+      10,
+      20,
+      30,
+      50,
+      100
+    ],
+    "live_free_queries": 1830,
+    "observed_zero_estimate_counts_compared": true
+  },
+  "campus_map": [
+    {
+      "width": 1440,
+      "height": 900,
+      "day": "2024-02-29",
+      "label": "海况图层：当日暂无资料 / 努力量：圈内归档 1,406.62 船·小时"
+    },
+    {
+      "width": 1440,
+      "height": 900,
+      "day": "2024-02-04",
+      "label": "海况图层：当日暂无资料 / 努力量：圈内归档 0.00 船·小时"
+    },
+    {
+      "width": 1440,
+      "height": 900,
+      "day": "2024-07-01",
+      "label": "日资料：就绪 / 视野：部分覆盖 / 努力量：圈内无作业记录"
+    },
+    {
+      "width": 1440,
+      "height": 900,
+      "day": "2024-12-31",
+      "label": "海况图层：当日暂无资料 / 努力量：圈内归档 79.24 船·小时"
+    },
+    {
+      "width": 1366,
+      "height": 768,
+      "day": "2024-02-29",
+      "label": "海况图层：当日暂无资料 / 努力量：圈内归档 1,406.62 船·小时"
+    },
+    {
+      "width": 1366,
+      "height": 768,
+      "day": "2024-02-04",
+      "label": "海况图层：当日暂无资料 / 努力量：圈内归档 0.00 船·小时"
+    },
+    {
+      "width": 1366,
+      "height": 768,
+      "day": "2024-07-01",
+      "label": "日资料：就绪 / 视野：部分覆盖 / 努力量：圈内无作业记录"
+    },
+    {
+      "width": 1366,
+      "height": 768,
+      "day": "2024-12-31",
+      "label": "海况图层：当日暂无资料 / 努力量：圈内归档 79.24 船·小时"
+    }
+  ],
+  "external_annual": {
+    "fixed_no_rows": 51,
+    "fixed_positive": 264,
+    "fixed_zero": 51,
+    "release_id": "sha256:08a17598abd4c02728369a0058557b89fa1c143609e165deddf69b544d2003af",
+    "samples": {
+      "2024-01-01": 912.68555826,
+      "2024-02-29": 1406.6211368,
+      "2024-07-01": null,
+      "2024-08-22": 300.04551839,
+      "2024-12-31": 79.24332131
+    },
+    "utc": "2026-12-03T08:19:05.588965+00:00",
+    "verified_circles": 1098,
+    "verified_dates": 366
+  },
+  "verified_region_dates": 130,
+  "remaining_private_region_dates": 236,
+  "isolated_network": {
+    "utc": "2026-12-03T08:05:24.955690+00:00",
+    "release_id": "sha256:08a17598abd4c02728369a0058557b89fa1c143609e165deddf69b544d2003af",
+    "verified_dates": 366,
+    "verified_circles": 1098,
+    "fixed_positive": 264,
+    "fixed_zero": 51,
+    "fixed_no_rows": 51,
+    "samples": {
+      "2024-01-01": 912.68555826,
+      "2024-02-29": 1406.6211368,
+      "2024-07-01": null,
+      "2024-08-22": 300.04551839,
+      "2024-12-31": 79.24332131
+    },
+    "interfaces": [
+      "lo"
+    ],
+    "external_routes": 0,
+    "verified_prediction_dates": 130,
+    "hidden_prediction_dates": 236
+  },
+  "external_browser": [
+    {
+      "width": 1440,
+      "height": 900,
+      "weekly": [
+        "300.05",
+        "657.77",
+        "1,275.07",
+        "1,829.85",
+        "1,252.80",
+        "1,173.06",
+        "1,070.84"
+      ],
+      "mapLabel": "日资料：就绪 / 视野：部分覆盖 / 努力量：圈内归档 300.05 船·小时",
+      "gridCalls": 0,
+      "changed_radius": "no_grid_center",
+      "legacy_link": true,
+      "small_positive": 0.0008,
+      "annualDates": [
+        {
+          "day": "2024-02-29",
+          "first": "2024-02-29",
+          "last": "2024-03-06",
+          "hours": 1406.6211368
+        },
+        {
+          "day": "2024-03-01",
+          "first": "2024-02-29",
+          "last": "2024-03-06",
+          "hours": 850.63358461
+        },
+        {
+          "day": "2024-07-01",
+          "first": "2024-06-27",
+          "last": "2024-07-03",
+          "hours": null
+        },
+        {
+          "day": "2024-12-31",
+          "first": "2024-12-25",
+          "last": "2024-12-31",
+          "hours": 79.24332131
+        },
+        {
+          "day": "2024-01-01",
+          "first": "2024-01-01",
+          "last": "2024-01-07",
+          "hours": 912.68555826
+        }
+      ]
+    },
+    {
+      "width": 1366,
+      "height": 768,
+      "weekly": [
+        "300.05",
+        "657.77",
+        "1,275.07",
+        "1,829.85",
+        "1,252.80",
+        "1,173.06",
+        "1,070.84"
+      ],
+      "mapLabel": "日资料：就绪 / 视野：部分覆盖 / 努力量：圈内归档 300.05 船·小时",
+      "gridCalls": 0,
+      "changed_radius": "no_grid_center",
+      "legacy_link": true,
+      "small_positive": 0.0008,
+      "annualDates": [
+        {
+          "day": "2024-02-29",
+          "first": "2024-02-29",
+          "last": "2024-03-06",
+          "hours": 1406.6211368
+        },
+        {
+          "day": "2024-03-01",
+          "first": "2024-02-29",
+          "last": "2024-03-06",
+          "hours": 850.63358461
+        },
+        {
+          "day": "2024-07-01",
+          "first": "2024-06-27",
+          "last": "2024-07-03",
+          "hours": null
+        },
+        {
+          "day": "2024-12-31",
+          "first": "2024-12-25",
+          "last": "2024-12-31",
+          "hours": 79.24332131
+        },
+        {
+          "day": "2024-01-01",
+          "first": "2024-01-01",
+          "last": "2024-01-07",
+          "hours": 912.68555826
+        }
+      ]
+    }
+  ],
+  "external_run": "https://github.com/NingRuo-code/Ocean/actions/runs/47063960403",
+  "commit": "6b19ba997907e750c6ba6317228e23fd95394660",
+  "full_domain_accepted_days": 0
+}
