@@ -4,7 +4,9 @@ import {dirname,join} from "node:path";
 import {waitFor} from "./lib/browser-driver.mjs";
 
 export async function checkSharedChart(c,{base,output,width,height,publicDays}) {
-  const run=code=>c.evaluate(code), ready=code=>waitFor(c,code,30000);
+  const run=async code=>{
+    try {return await c.evaluate(code);} catch(error) {throw Error(code.slice(0,130),{cause:error});}
+  }, ready=code=>waitFor(c,code,30000);
   const id=name=>"document.getElementById("+JSON.stringify(name)+")";
   const frame=id("mapFrame")+".contentWindow", svg=frame+".document.getElementById('mapSvg')";
   const nav=view=>run("document.querySelector('.ri[data-view="+view+"]').click()");
@@ -35,7 +37,15 @@ export async function checkSharedChart(c,{base,output,width,height,publicDays}) 
   if(first==="region") await grid(5139);
   async function pointerCenter(x,y) {
     assert.equal(await run(id("region-action")+".value"),"center");
-    await run("Promise.all(document.getAnimations().filter(a=>a.effect.getTiming().iterations!==Infinity).map(a=>a.finished.catch(()=>{})))");
+    // Wait for the actual click target to settle, including its projection after a scope change.
+    const position="(()=>{const f="+id("mapFrame")+",p=f.contentWindow.screenOf("+x+","+y+"),b=f.getBoundingClientRect();return [b.x,b.y,p.x,p.y]})()";
+    let last=await run(position);
+    for(let attempt=0;attempt<20;attempt++){
+      await new Promise(resolve=>setTimeout(resolve,80));
+      const next=await run(position);
+      if(next.every((v,i)=>Math.abs(v-last[i])<.25)) break;
+      last=next;
+    }
     const client=await run("(()=>{const f="+id("mapFrame")+",w=f.contentWindow,p=w.screenOf("+x+","+y+"),map=w.document.getElementById('map'),m=map.getBoundingClientRect(),b=f.getBoundingClientRect();window.clickedGeo=null;map.addEventListener('click',e=>window.clickedGeo=w.geoOfScreen(e.clientX,e.clientY),{once:true,capture:true});return {x:b.left+f.clientLeft+m.left+p.x,y:b.top+f.clientTop+m.top+p.y}})()");
     await c.send("Input.dispatchMouseEvent",{type:"mouseMoved",...client});
     await c.send("Input.dispatchMouseEvent",{type:"mousePressed",button:"left",buttons:1,clickCount:1,...client});
@@ -89,14 +99,33 @@ export async function checkSharedChart(c,{base,output,width,height,publicDays}) 
   await area("main",20);await date("2024-07-18");
   await run("(()=>{const b=document.querySelector('[data-layer=sst]');if(b.getAttribute('aria-pressed')==='false')b.click()})()");
   await ready(svg+".dataset.renderDate==='2024-07-18' && "+svg+".querySelector('[data-layer=sst]')");
-  await ready(id("region-result")+".textContent.includes('尚未开放') && "+id("region-locate")+".disabled");
+  if(publicDays["2024-07-18"]) {
+    const point=await run("fetch('/api/classroom/dates/2024-07-18/recommendation?lon=124&lat=30&radius_km=20').then(r=>r.json()).then(r=>r.recommendation)");
+    if(point) await grid(point.cell);
+    else await ready(id("region-result")+".textContent.includes('此圈内没有合格推荐格')");
+  } else await ready(id("region-result")+".textContent.includes('尚未开放') && "+id("region-locate")+".disabled");
   await nav("map");await ready("location.hash==='#map' && "+id("ctxDate")+".value==='2024-07-18' && "+frame+".OceanEmbedded.context().radius===20");
   await nav("region");await area("comparison");
   const all=Object.keys(publicDays).sort();
   const catalog=await run("fetch('/api/classroom/dates').then(r=>r.json()).then(r=>r.days)");
   assert.deepEqual(catalog,all);
   const samples=all.filter((d,i)=>!i || d.slice(0,7)!==all[i-1].slice(0,7));
-  for (const day of new Set([...samples,all.at(-1)])) {await date(day);await grid(publicDays[day].comparison);}
+  for (const day of new Set([...samples,all.at(-1)])) {
+    await date(day);
+    if(publicDays[day].comparison!=null) await grid(publicDays[day].comparison);
+    else await ready(id("region-result")+".textContent.includes('此圈内没有合格推荐格')");
+  }
+  if(publicDays["2024-07-18"]?.example) {
+    const [day,ref]=Object.entries(publicDays).find(([,r])=>r.main===null || r.comparison===null);
+    await date(day);await area(ref.main===null?"main":"comparison");
+    await ready(id("region-result")+".textContent.includes('此圈内没有合格推荐格') && !"+id("region-example")+".hidden");
+    await run(id("region-example")+".click()");await grid(ref.example.cell);
+    assert.deepEqual(await run(ctx),{day,lon:ref.example.lon,lat:ref.example.lat,radius:ref.example.radius_km});
+    assert.equal(await run(id("region-example")+".hidden"),true);
+    const partial=Object.entries(publicDays).find(([,r])=>r.comparison===3459 && !r.q76);
+    await date(partial[0]);await area("comparison");await grid(3459);
+    await ready(id("region-detail")+".textContent.includes('同格事后锋面强度') && !"+id("region-example")+".hidden");
+  }
   await ready(id("hotspotDates")+".options.length>1");
   await run(id("hotspotDates")+".selectedIndex=1;"+id("hotspotDates")+".dispatchEvent(new Event('change'))");
   await ready(id("region-result")+".textContent.includes('尚未开放') && "+id("region-locate")+".disabled && !"+svg+".querySelector('[data-region-cell]') && !"+id("hotspotLegend")+".hidden");

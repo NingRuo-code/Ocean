@@ -13,7 +13,7 @@ export async function waitFor(cdp, expression, timeoutMs = 10000) {
   throw new Error("Browser condition did not become ready: " + expression);
 }
 
-export async function connectCdp(url) {
+export async function connectCdp(url, commandTimeoutMs=5000) {
   const socket = new WebSocket(url);
   await new Promise((done, fail) => { socket.addEventListener("open", done, { once: true }); socket.addEventListener("error", fail, { once: true }); });
   let sequence = 0;
@@ -32,7 +32,7 @@ export async function connectCdp(url) {
     send(method, params = {}) {
       return new Promise((done, fail) => {
         const id = ++sequence;
-        const timer = setTimeout(() => { pending.delete(id); fail(new Error(`CDP timeout: ${method}`)); }, 5000);
+        const timer = setTimeout(() => { pending.delete(id); fail(new Error(`CDP timeout: ${method}`)); }, commandTimeoutMs);
         pending.set(id, { done, fail, timer });
         socket.send(JSON.stringify({ id, method, params }));
       });
@@ -49,7 +49,7 @@ export async function connectCdp(url) {
   };
 }
 
-export async function launchBrowser(executable) {
+export async function launchBrowser(executable, commandTimeoutMs=5000) {
   const temporaryRoot = resolve(tmpdir());
   const profile = await mkdtemp(join(temporaryRoot, "ocean-benchmark-"));
   const child = spawn(executable, ["--headless=new", "--no-first-run", "--no-default-browser-check",
@@ -68,7 +68,7 @@ export async function launchBrowser(executable) {
     const version = await (await fetch(`http://127.0.0.1:${port}/json/version`)).json();
     const pages = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json();
     const page = pages.find((entry) => entry.type === "page");
-    const cdp = await connectCdp(page.webSocketDebuggerUrl);
+    const cdp = await connectCdp(page.webSocketDebuggerUrl,commandTimeoutMs);
     const browser = await connectCdp(version.webSocketDebuggerUrl);
     return {
       cdp, browser, version,
