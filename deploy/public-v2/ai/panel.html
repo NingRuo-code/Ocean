@@ -1,0 +1,10 @@
+<section class="view workspace-view" data-view="ai" hidden>
+  <header class="workspace-head"><h2 class="sec serif">AI 分析</h2><button type="button" class="btn" id="ai-reset" hidden>新对话</button></header>
+  <div id="ai-thread"></div>
+  <form id="ai-compose">
+    <textarea id="ai-question" aria-label="询问 Ocean 的数据或推荐" placeholder="询问 Ocean 的数据或推荐" rows="2" maxlength="1500" required></textarea>
+    <button id="ai-submit" class="btn primary" type="submit">发送</button>
+    <button id="ai-stop" class="btn" type="button" hidden>停止</button>
+  </form>
+  <p id="ai-status" class="small" role="status" aria-live="polite"></p>
+</section>

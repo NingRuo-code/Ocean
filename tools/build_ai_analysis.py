@@ -1,0 +1,92 @@
+"""Package the approved anonymous AI interface on the verified annual public release."""
+import argparse
+import json
+import os
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
+
+from build_public_region import ROOT, WEB, checked, encoded, replace_once, sha
+from build_private_year import digest
+
+
+PARENT = "45b77187da9bf997cfff44be71e5d218463b8e722de543678925e90f20eceed0"
+ASSETS = ROOT / "deploy/public-v2/ai"
+
+
+def public_sources():
+    folder = Path("docs/reports/desktop-demo-2026-12-08")
+    entries = {
+        "selection": ("annual-regional-recommendations.md", "每个日期均从学校冻结预测"),
+        "effort": ("annual-effort-public.md", "固定圈全年均用"),
+        "front": ("annual-front-strength.md", "数据来自 Xing"),
+        "release": ("annual-regional-recommendations.md", "2026-12-04，青岛网页"),
+    }
+    excerpts = {}
+    for key, (name, opening) in entries.items():
+        path = folder / name
+        raw = (ROOT/path).read_text(encoding="utf8")
+        line, = [line for line in raw.splitlines() if line.startswith(opening)]
+        # Publish just this reviewed paragraph. Strip document-local links and operational references.
+        passage = line.split("[",1)[0].strip()
+        excerpts[key] = dict(path=path.as_posix(),passage=passage,sha256=sha(passage.encode()),
+                             heading=raw.splitlines()[0].lstrip("# "),data_release="sha256:"+PARENT)
+    return encoded(excerpts)
+
+
+def replace_block(text, begin, end, replacement):
+    if text.count(begin) != 1:
+        raise ValueError("Unexpected AI view in parent")
+    start = text.index(begin)
+    return text[:start] + replacement + text[text.index(end,start)+len(end):]
+
+
+def build(parent, target):
+    target.parent.mkdir(parents=True, exist_ok=True)
+    with ZipFile(parent) as original, TemporaryDirectory(dir=target.parent) as tmp:
+        old = json.loads(checked(original.read("release.json"),PARENT))
+        def parent_text(name):
+            return checked(original.read(name), old["files"][name]).decode()
+        html = replace_block(parent_text(WEB+"index.html"), '<section class="view workspace-view" data-view="ai"',
+                             "</section>", (ASSETS/"panel.html").read_text(encoding="utf8").strip())
+        html = replace_once(html, "</head>", '<link rel="stylesheet" href="analysis.css">\n</head>')
+        html = replace_once(html, "</body>", '<script src="analysis.js"></script>\n</body>')
+        shell = replace_block(parent_text(WEB+"prototype-shell.js"), '    if(view==="ai"){', '\n    }', '')
+        shell = replace_once(shell, "activeRequest=request;", 'activeRequest=request;\n    if(view==="ai")return;')
+        server = parent_text("server.py")
+        install = """public_readers = {}
+def register(router):
+    app.include_router(router)
+    for route in router.routes:
+        if route.name in {"recommendation", "cell_detail", "replay"}:
+            public_readers[route.name] = route.endpoint
+"""
+        server = server.replace("app.include_router(", "register(")
+        server = replace_once(server,'@app.get("/api/classroom/dates")',install+'\n@app.get("/api/classroom/dates")')
+        server = replace_once(server,'app.mount("/", legacy_server.app)',
+                              'from ai_chat import install\ninstall(app,catalog,identity["release_id"],public_readers)\napp.mount("/", legacy_server.app)')
+        updates = {WEB+"index.html":html.encode(), WEB+"prototype-shell.js":shell.encode(), "server.py":server.encode()}
+        updates["ai_public_sources.json"] = public_sources()
+        for name in ("analysis.js","analysis.css","ai_evidence.py","ai_chat.py"):
+            path = WEB+name if name.endswith((".js",".css")) else name
+            updates[path] = (ASSETS/name).read_text(encoding="utf8").encode()
+        stage = Path(tmp)/"site.zip"
+        with ZipFile(stage,"x") as dest:
+            files = {}
+            for name in sorted(old["files"].keys() | updates.keys()):
+                data = updates[name] if name in updates else checked(original.read(name),old["files"][name])
+                dest.writestr(ZipInfo(name),data,compress_type=ZIP_DEFLATED)
+                files[name] = sha(data)
+            manifest = encoded(dict(old,files=files,parent_release_id="sha256:"+PARENT,
+                                     parent_package_sha256=digest(parent)))
+            dest.writestr(ZipInfo("release.json"),manifest,compress_type=ZIP_DEFLATED)
+        os.link(stage,target)
+    return dict(release_id="sha256:"+sha(manifest),package_sha256=digest(target),days=len(old["region_days"]))
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("parent",type=Path)
+    parser.add_argument("output",type=Path)
+    args = parser.parse_args()
+    print(json.dumps(build(args.parent,args.output)))

@@ -1,0 +1,110 @@
+"""Exercise the actual packaged ASGI app. Model protocol tests use a named loopback fixture."""
+import argparse
+import json
+import os
+import sys
+from contextlib import contextmanager
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from threading import Thread
+from unittest.mock import patch
+
+from fastapi.testclient import TestClient
+
+
+@contextmanager
+def provider():
+    class Handler(BaseHTTPRequestHandler):
+        def do_POST(self):
+            request = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+            self.server.calls.append(request)
+            if self.server.quota:
+                self.send_error(429)
+                return
+            routing = "schema" in request["messages"][0]["content"].lower()
+            if self.server.fail_answer and not routing:
+                self.send_error(503)
+                return
+            content = (json.dumps(dict(operation="recommendation",start="2024-09-02",areas=[
+                dict(lon=119.125,lat=24.875,radius=50)])) if routing else "该推荐格实测位列第一，实测高于预计。")
+            raw = json.dumps({"choices":[{"message":{"content":content}}]}).encode()
+            self.send_response(200)
+            self.send_header("Content-Type","application/json")
+            self.send_header("Content-Length",str(len(raw)))
+            self.end_headers()
+            self.wfile.write(raw)
+
+        def log_message(self, *args):
+            pass
+    server = ThreadingHTTPServer(("127.0.0.1",0),Handler)
+    server.calls, server.quota, server.fail_answer = [], False, False
+    thread = Thread(target=server.serve_forever,daemon=True)
+    thread.start()
+    try:
+        with patch.dict(os.environ, OCEAN_SELECTION_AI_ENDPOINT=f"http://127.0.0.1:{server.server_port}/chat",
+                        OCEAN_SELECTION_AI_MODEL="protocol-fixture",OCEAN_SELECTION_AI_KEY=""):
+            yield server
+    finally:
+        server.shutdown()
+        thread.join()
+        server.server_close()
+
+
+def verify(root):
+    sys.path[:0] = [str(root), str(root/"backend")]
+    import server
+    with TestClient(server.app) as c:
+        release = c.get("/api/release").json()["release_id"]
+        def ask(question, context=None):
+            r = c.post("/api/ai/chat",json=dict(question=question,previous=context))
+            r.raise_for_status()
+            events = [json.loads(x) for x in r.text.splitlines()]
+            assert events[0]==dict(type="release",value=release) and events[-1]["type"]=="done", events
+            return {k:[x["value"] for x in events if x["type"]==k] for k in ("evidence","context","answer","done","clarify")}
+        def texts(events):
+            return "\n".join(item["text"] for item in events["evidence"])
+        with patch.dict(os.environ,OCEAN_SELECTION_AI_ENDPOINT="",OCEAN_SELECTION_AI_MODEL=""):
+            first = ask("9月2日对照圈50公里推荐准吗？")
+            assert "3331" in texts(first) and "+354.23" in texts(first) and first["done"]==["unconfigured"]
+            main = ask("主圈呢？",first["context"][0])
+            assert "6168" in texts(main) and "-23.53" in texts(main)
+            before = ask("前一天呢？",ask("9月1日主圈50公里推荐准吗")["context"][0])
+            assert "2024-08-31" in texts(before)
+            history = ask("看同格七天历史",first["context"][0])["evidence"][0]
+            assert len(history["rows"])==7 and history["rows"][-1]==["2024-09-02","1,032.02"]
+            month = ask("九月两个正式圈的首选格几天实测高于预计？")
+            assert "13/30" in texts(month) and "6/20" in texts(month) and "共同可比 20" in texts(month)
+            assert month["evidence"][0]["rows"][0]==["2024-09-19","+1,682.91"]
+            assert "没有合格候选" in texts(ask("1月26日主圈50公里推荐如何？"))
+            for cell, phrase in [(70,"实测 0.00"),(0,"覆盖未知"),(292,"估算 0.64")]:
+                assert phrase in texts(ask(f"2024-09-02 格 {cell} 同格历史"))
+            assert "300.05" in texts(ask("2024-08-22 主圈20公里圈内努力量"))
+            span = texts(ask("2024-08-22 至 2024-08-23 主圈20公里圈内努力量"))
+            replay = [c.get(f"/api/effort-replay/2024-08-{day}?lon=124&lat=30&radius_km=20").json()
+                      for day in (22,23)]
+            assert f"{sum(r['evidence']['reported_hours'] for r in replay):,.2f}" in span
+            docs = ask("努力量单位是什么")["evidence"][0]
+            article = c.get(docs["sources"][0]["href"]).json()
+            assert article["release_id"]==release and article["repository"]["passage"] in docs["text"]
+            assert c.get("/api/ai/sources/private").status_code==404
+            assert ask("哪里作业最多？")["clarify"]
+        with provider() as fake:
+            online = ask("换个说法，这片海域推荐点后来表现怎样？")
+            assert online["done"]==["online"] and online["answer"] and len(fake.calls)==2
+            assert "354.23" in fake.calls[-1]["messages"][-1]["content"]
+            fake.fail_answer = True
+            disconnected = ask("9月2日对照圈推荐准吗？")
+            assert disconnected["done"]==["unavailable"] and not disconnected["answer"] and "354.23" in texts(disconnected)
+            fake.quota = True
+            failed = ask("9月2日对照圈50公里推荐准吗？")
+            assert failed["done"]==["quota"] and "3331" in texts(failed)
+        return dict(release_id=release,comparison=3331,main=6168,month=["13/30","6/20"],
+                    common_dates=20,history=7,missing_states=3,source_lookup=True,
+                    model_transport="loopback protocol fixture",quota_fallback=True,
+                    answer_stage_outage_retained_evidence=True,live_model_test=False)
+
+
+if __name__=="__main__":
+    cli=argparse.ArgumentParser(description=__doc__)
+    cli.add_argument("release_dir",type=Path)
+    print(json.dumps(verify(cli.parse_args().release_dir.resolve()),indent=2))
