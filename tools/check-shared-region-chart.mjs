@@ -4,7 +4,9 @@ import {dirname,join} from "node:path";
 import {waitFor} from "./lib/browser-driver.mjs";
 
 export async function checkSharedChart(c,{base,output,width,height,publicDays}) {
-  const run=code=>c.evaluate(code), ready=code=>waitFor(c,code,30000);
+  const run=async code=>{
+    try {return await c.evaluate(code);} catch(error) {throw Error(code.slice(0,130),{cause:error});}
+  }, ready=code=>waitFor(c,code,30000);
   const id=name=>"document.getElementById("+JSON.stringify(name)+")";
   const frame=id("mapFrame")+".contentWindow", svg=frame+".document.getElementById('mapSvg')";
   const nav=view=>run("document.querySelector('.ri[data-view="+view+"]').click()");
@@ -35,7 +37,15 @@ export async function checkSharedChart(c,{base,output,width,height,publicDays}) 
   if(first==="region") await grid(5139);
   async function pointerCenter(x,y) {
     assert.equal(await run(id("region-action")+".value"),"center");
-    await run("Promise.all(document.getAnimations().filter(a=>a.effect.getTiming().iterations!==Infinity).map(a=>a.finished.catch(()=>{})))");
+    // Wait for the actual click target to settle, including its projection after a scope change.
+    const position="(()=>{const f="+id("mapFrame")+",p=f.contentWindow.screenOf("+x+","+y+"),b=f.getBoundingClientRect();return [b.x,b.y,p.x,p.y]})()";
+    let last=await run(position);
+    for(let attempt=0;attempt<20;attempt++){
+      await new Promise(resolve=>setTimeout(resolve,80));
+      const next=await run(position);
+      if(next.every((v,i)=>Math.abs(v-last[i])<.25)) break;
+      last=next;
+    }
     const client=await run("(()=>{const f="+id("mapFrame")+",w=f.contentWindow,p=w.screenOf("+x+","+y+"),map=w.document.getElementById('map'),m=map.getBoundingClientRect(),b=f.getBoundingClientRect();window.clickedGeo=null;map.addEventListener('click',e=>window.clickedGeo=w.geoOfScreen(e.clientX,e.clientY),{once:true,capture:true});return {x:b.left+f.clientLeft+m.left+p.x,y:b.top+f.clientTop+m.top+p.y}})()");
     await c.send("Input.dispatchMouseEvent",{type:"mouseMoved",...client});
     await c.send("Input.dispatchMouseEvent",{type:"mousePressed",button:"left",buttons:1,clickCount:1,...client});
