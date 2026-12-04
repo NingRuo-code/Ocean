@@ -23,6 +23,7 @@ try {
   await c.send("Page.enable");
   for (const [width,height] of [[1440,900],[1366,768]]) {
     await c.send("Emulation.setDeviceMetricsOverride",{width,height,deviceScaleFactor:1,mobile:false});
+    if (publicDays) await c.send("Storage.clearDataForOrigin",{origin:new URL(base).origin,storageTypes:"local_storage"});
     await c.send("Page.navigate",{url:base+"/"});
     const nav = "document.querySelector('button.ri[data-view=region]')";
     await ready("location.hash==='#home' && document.readyState==='complete' && typeof "+nav+"?.onclick==='function'");
