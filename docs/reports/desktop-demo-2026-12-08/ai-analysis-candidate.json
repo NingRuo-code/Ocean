@@ -1,0 +1,206 @@
+{
+  "verified_utc": "2026-12-04T09:12:37.443939+00:00",
+  "candidate": "sha256:d4043c9380b3bfc348f8d9a44af9b3e4d4a6310d3309f5a59eae0cc91dda826c",
+  "zip_sha256": "6e01581a7f2c231cfa99967092c1bb0e93cf36a757afe66b24f90652b4545fe3",
+  "public_parent": "sha256:45b77187da9bf997cfff44be71e5d218463b8e722de543678925e90f20eceed0",
+  "protocol": {
+    "release_id": "sha256:d4043c9380b3bfc348f8d9a44af9b3e4d4a6310d3309f5a59eae0cc91dda826c",
+    "comparison": 3331,
+    "main": 6168,
+    "month": [
+      "13/30",
+      "6/20"
+    ],
+    "common_dates": 20,
+    "history": 7,
+    "missing_states": 3,
+    "source_lookup": true,
+    "model_transport": "loopback protocol fixture",
+    "quota_fallback": true,
+    "answer_stage_outage_retained_evidence": true,
+    "live_model_test": false
+  },
+  "local_qa": {
+    "regional_days": 366,
+    "regional_failures": 0,
+    "effort_queries": 1098,
+    "private_routes_denied": true,
+    "ai_desktop": [
+      {
+        "width": 1440,
+        "height": 900,
+        "theme": "dark",
+        "reducedMotion": false,
+        "monthly": [
+          "13/30",
+          "6/20"
+        ],
+        "refresh": true,
+        "reset": true,
+        "stopRetry": true,
+        "history": 7,
+        "monthBoundary": true,
+        "ime": true
+      },
+      {
+        "width": 1366,
+        "height": 768,
+        "theme": "light",
+        "reducedMotion": true,
+        "monthly": [
+          "13/30",
+          "6/20"
+        ],
+        "refresh": true,
+        "reset": true,
+        "stopRetry": true,
+        "history": 7,
+        "monthBoundary": true,
+        "ime": true
+      }
+    ],
+    "shared_chart": {
+      "utc": "2026-12-04T09:10:28.415Z",
+      "checks": [
+        {
+          "width": 1440,
+          "height": 900,
+          "days": 366,
+          "comparison": 3331,
+          "main": 6168,
+          "free": 3462,
+          "radius_candidates": [
+            1,
+            31
+          ],
+          "history": 7,
+          "inspected": 3460,
+          "annualDays": [
+            "2024-01-01",
+            "2024-02-01",
+            "2024-03-01",
+            "2024-04-01",
+            "2024-05-01",
+            "2024-06-01",
+            "2024-07-01",
+            "2024-08-01",
+            "2024-09-01",
+            "2024-10-01",
+            "2024-11-01",
+            "2024-12-01"
+          ],
+          "shared_frame": true,
+          "archive_and_unpublished": true,
+          "legacy_bookmark": true,
+          "first_view": "map",
+          "default_layers": [
+            true,
+            true,
+            true
+          ],
+          "clicked_views": [
+            "map",
+            "region"
+          ]
+        },
+        {
+          "width": 1366,
+          "height": 768,
+          "days": 366,
+          "comparison": 3331,
+          "main": 6168,
+          "free": 3462,
+          "radius_candidates": [
+            1,
+            31
+          ],
+          "history": 7,
+          "inspected": 3460,
+          "annualDays": [
+            "2024-01-01",
+            "2024-02-01",
+            "2024-03-01",
+            "2024-04-01",
+            "2024-05-01",
+            "2024-06-01",
+            "2024-07-01",
+            "2024-08-01",
+            "2024-09-01",
+            "2024-10-01",
+            "2024-11-01",
+            "2024-12-01"
+          ],
+          "shared_frame": true,
+          "archive_and_unpublished": true,
+          "legacy_bookmark": true,
+          "first_view": "region",
+          "default_layers": [
+            true,
+            true,
+            true
+          ],
+          "clicked_views": [
+            "region",
+            "map"
+          ]
+        }
+      ]
+    }
+  },
+  "qingdao": {
+    "unit": "ocean-ai-candidate-d4043c9380b3",
+    "loopback_port": 18322,
+    "ai_desktop_over_operator_tunnel": [
+      {
+        "width": 1440,
+        "height": 900,
+        "theme": "dark",
+        "reducedMotion": false,
+        "monthly": [
+          "13/30",
+          "6/20"
+        ],
+        "refresh": true,
+        "reset": true,
+        "stopRetry": true,
+        "history": 7,
+        "monthBoundary": true,
+        "ime": true
+      },
+      {
+        "width": 1366,
+        "height": 768,
+        "theme": "light",
+        "reducedMotion": true,
+        "monthly": [
+          "13/30",
+          "6/20"
+        ],
+        "refresh": true,
+        "reset": true,
+        "stopRetry": true,
+        "history": 7,
+        "monthBoundary": true,
+        "ime": true
+      }
+    ],
+    "isolated_tls": {
+      "release_id": "sha256:d4043c9380b3bfc348f8d9a44af9b3e4d4a6310d3309f5a59eae0cc91dda826c",
+      "tls_certificate_verified": true,
+      "listener": "isolated-loopback",
+      "chat_post": 200,
+      "chat_get": 403,
+      "other_post": 403,
+      "observed_cell": 6168,
+      "model_status": "unconfigured"
+    }
+  },
+  "online_model": {
+    "completed": false,
+    "status": [
+      "unconfigured"
+    ],
+    "data_matches": true
+  },
+  "promoted": false
+}
