@@ -82,10 +82,10 @@ def local_intent(turn, first, last):
     if concepts and re.search(r"单位|来源|算法|规则|是什么|含义|怎么算|怎么选|因果|造成|导致|版本|仓库", text):
         return Intent(operation="docs", topics=concepts)
     years = set(range(first.year, last.year + 1))
-    specified_year = re.search(r"((?:19|20)\d{2})(?:年|[-/])", text)
+    specified_year = re.search(r"((?:19|20)\d{2})\s*(?:年|[-/])", text)
     year = int(specified_year[1]) if specified_year else (plan.start.year if plan.start else first.year if len(years)==1 else None)
-    day_matches = list(re.finditer(r"(?<!\d)(\d{1,2})(?:月|[-/])(\d{1,2})(?:日|号)?(?!\d)", text))
-    month_match = re.search(r"(\d{1,2}|十二|十一|十|九|八|七|六|五|四|三|二|一)月", text)
+    day_matches = list(re.finditer(r"(?<!\d)(\d{1,2})\s*(?:月|[-/])\s*(\d{1,2})\s*(?:日|号)?(?!\d)", text))
+    month_match = re.search(r"(\d{1,2}|十二|十一|十|九|八|七|六|五|四|三|二|一)\s*月", text)
     if year and day_matches:
         parsed = [date(year, int(m[1]), int(m[2])) for m in day_matches]
         plan.start, plan.end = parsed[0], parsed[-1]

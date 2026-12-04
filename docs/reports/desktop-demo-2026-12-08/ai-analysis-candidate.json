@@ -1,10 +1,11 @@
 {
-  "verified_utc": "2026-12-04T09:12:37.443939+00:00",
-  "candidate": "sha256:d4043c9380b3bfc348f8d9a44af9b3e4d4a6310d3309f5a59eae0cc91dda826c",
-  "zip_sha256": "6e01581a7f2c231cfa99967092c1bb0e93cf36a757afe66b24f90652b4545fe3",
+  "verified_utc": "2026-12-04T09:21:04.883951+00:00",
+  "candidate": "sha256:8b25f14b047edd4fc20b8a6e2897c0644c8f25c01156e7246ebbd883a4832e71",
+  "zip_sha256": "fa28676bb3d69720c6c5f303c6bc8d7581df71ec4a7a792361d316492f5f24f8",
+  "isolated_worktree_rebuild_matches": true,
   "public_parent": "sha256:45b77187da9bf997cfff44be71e5d218463b8e722de543678925e90f20eceed0",
   "protocol": {
-    "release_id": "sha256:d4043c9380b3bfc348f8d9a44af9b3e4d4a6310d3309f5a59eae0cc91dda826c",
+    "release_id": "sha256:8b25f14b047edd4fc20b8a6e2897c0644c8f25c01156e7246ebbd883a4832e71",
     "comparison": 3331,
     "main": 6168,
     "month": [
@@ -60,7 +61,7 @@
       }
     ],
     "shared_chart": {
-      "utc": "2026-12-04T09:10:28.415Z",
+      "utc": "2026-12-04T09:20:02.390Z",
       "checks": [
         {
           "width": 1440,
@@ -148,8 +149,8 @@
     }
   },
   "qingdao": {
-    "unit": "ocean-ai-candidate-d4043c9380b3",
-    "loopback_port": 18322,
+    "unit": "ocean-ai-candidate-8b25f14b047e",
+    "loopback_port": 18321,
     "ai_desktop_over_operator_tunnel": [
       {
         "width": 1440,
@@ -185,7 +186,7 @@
       }
     ],
     "isolated_tls": {
-      "release_id": "sha256:d4043c9380b3bfc348f8d9a44af9b3e4d4a6310d3309f5a59eae0cc91dda826c",
+      "release_id": "sha256:8b25f14b047edd4fc20b8a6e2897c0644c8f25c01156e7246ebbd883a4832e71",
       "tls_certificate_verified": true,
       "listener": "isolated-loopback",
       "chat_post": 200,
@@ -200,7 +201,17 @@
     "status": [
       "unconfigured"
     ],
-    "data_matches": true
+    "data_matches": true,
+    "acceptance_exit_code": 2
   },
-  "promoted": false
+  "promoted": false,
+  "clean_checkout_backend": {
+    "passed": 482,
+    "skipped": 12,
+    "failed": 0
+  },
+  "data_check": {
+    "checks": 922,
+    "failed": 0
+  }
 }

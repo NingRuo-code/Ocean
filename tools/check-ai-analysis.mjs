@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import {writeFile} from "node:fs/promises";
 import {launchBrowser, waitFor} from "./lib/browser-driver.mjs";
 
-const [base, executable, output] = process.argv.slice(2);
+const [base, executable, output, screenshot] = process.argv.slice(2);
 const browser = await launchBrowser(executable, 30000);
 const c = browser.cdp;
 const receipts = [];
@@ -29,9 +29,14 @@ try {
     assert.equal(await run("document.querySelector('#ai-question').offsetWidth>200 && document.querySelector('#ai-submit').offsetHeight>0"),true);
     await run("document.querySelector('#ai-question').value='作'; document.querySelector('#ai-question').dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',isComposing:true,bubbles:true}))");
     assert.equal(await run("document.querySelector('#ai-thread').children.length"),0);
-    assert.match(await submit("9月2日对照圈50公里推荐准吗"),/3331/);
+    assert.equal(await run("document.querySelector('.topbar .ctx').offsetWidth"),0);
+    assert.match(await submit("9 月 2 日对照圈 50 公里，推荐准吗？"),/3331/);
     await run("document.querySelector('#ai-thread summary').click()");
     assert.ok(await run("document.querySelector('#ai-thread details').open && document.querySelector('#ai-thread details a').href.includes('/recommendation?')"));
+    if (screenshot && width===1440) {
+      const frame=await c.send("Page.captureScreenshot",{format:"png",captureBeyondViewport:false});
+      await writeFile(screenshot,Buffer.from(frame.data,"base64"));
+    }
     assert.match(await submit("主圈呢？"),/6168/);
     await c.send("Page.reload");
     await ready("document.querySelectorAll('#ai-thread article').length===2");

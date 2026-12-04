@@ -14,3 +14,4 @@
 .ai-turn table{border-collapse:collapse;font-variant-numeric:tabular-nums;margin:6px 0}
 .ai-turn th,.ai-turn td{padding:6px 12px 6px 0;border-bottom:1px solid var(--hairline);text-align:left}
 #ai-status:empty{display:none}
+body:has(.view[data-view="ai"]:not([hidden])) .topbar .ctx{display:none}
