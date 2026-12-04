@@ -39,7 +39,7 @@ def controls(school_zip, circle_file):
     return expected
 
 
-def verify(base, release, expected):
+def verify(base, release, expected, regional_days=None):
     site = urlsplit(base)
     if site.scheme != "https" and (site.scheme,site.hostname) != ("http","127.0.0.1"):
         raise ValueError("Use HTTPS or local staging")
@@ -58,14 +58,16 @@ def verify(base, release, expected):
         calendar=read(conn,"/api/effort-dates")
         if calendar!={"days":DAYS,"unit":"fishing_hours","release_id":release} or sorted(expected)!=DAYS:
             raise ValueError("Unexpected effort calendar")
-        if len(read(conn,"/api/classroom/dates")["days"])!=130:
+        regional=read(conn,"/api/classroom/dates")["days"]
+        if (regional_days is None and len(regional)!=130) or (regional_days is not None and regional!=sorted(regional_days)):
             raise ValueError("Prediction scope changed")
         for day in ("2023-12-31","2025-01-01"):
             if read(conn,"/api/effort-replay/"+day)["status"]!="date_unavailable":
                 raise ValueError("Unreleased effort date")
         for path in ("/region-products/annual-effort-circle.json","/data/effort/2024-07-01.json",
-                     "/api/classroom/dates/2024-07-01/cells/3459"):
+                     "/api/classroom/dates/2023-12-31/cells/3459"):
             read(conn,path,404)
+        read(conn,"/api/classroom/dates/2024-07-01/cells/3459",200 if "2024-07-01" in (regional_days or ()) else 404)
     finally:
         conn.close()
     def verify_days(days):
@@ -111,10 +113,12 @@ if __name__=="__main__":
     check.add_argument("base")
     check.add_argument("release")
     check.add_argument("reference",type=Path)
+    check.add_argument("--regional-spec",type=Path,help="Approved regional query dates for this release")
     cli.add_argument("--output",type=Path)
     args=cli.parse_args()
     result=(controls(args.school,args.circle) if args.action=="reference"
-            else verify(args.base,args.release,json.loads(args.reference.read_bytes())))
+            else verify(args.base,args.release,json.loads(args.reference.read_bytes()),
+                        json.loads(args.regional_spec.read_bytes())["days"] if args.regional_spec else None))
     raw=json.dumps(result,sort_keys=True,indent=2)+"\n"
     if args.output:args.output.write_text(raw,encoding="utf8",newline="\n")
     else:print(raw)

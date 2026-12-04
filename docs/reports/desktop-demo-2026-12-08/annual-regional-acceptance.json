@@ -1,0 +1,1741 @@
+{
+  "coastal-samples": {
+    "2024-01-27": {
+      "cell": 3459,
+      "day": "2024-01-27",
+      "etag": "\"1a2f6c08-6127c5d9bcc00\"",
+      "lat": 24.975,
+      "lon": 118.875,
+      "qualified_units_of_25": 0,
+      "quality_levels": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "state": "unresolved"
+    },
+    "2024-11-11": {
+      "cell": 3459,
+      "day": "2024-11-11",
+      "etag": "\"1af6e4cb-62bb37abc49d3\"",
+      "lat": 24.975,
+      "lon": 118.875,
+      "qualified_units_of_25": 0,
+      "quality_levels": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "state": "unresolved"
+    }
+  },
+  "coastal_strength": {
+    "cell": 3459,
+    "dates": 187,
+    "nominal_centers": 25,
+    "original_position_mask": "frozen",
+    "unit": "degC/100 km",
+    "valid_intensity_centers": 19,
+    "verified_mean_range": [
+      0.24571394325941642,
+      4.601456074722416
+    ]
+  },
+  "daily_examples": 366,
+  "example_0815": {
+    "cell": 5011,
+    "eligible": 11,
+    "expected": 227.15673828125,
+    "front_missing": 0,
+    "history": 7,
+    "observed": 399.7347,
+    "release": "sha256:45b77187da9bf997cfff44be71e5d218463b8e722de543678925e90f20eceed0",
+    "sst": 31.0
+  },
+  "hosted": {
+    "conclusion": "success",
+    "dates": 366,
+    "desktop_sizes": [
+      [
+        1440,
+        900
+      ],
+      [
+        1366,
+        768
+      ]
+    ],
+    "headSha": "9bf35aa67052780ce21338386e1e907faa38d17d",
+    "private_routes_denied": true,
+    "release": "sha256:45b77187da9bf997cfff44be71e5d218463b8e722de543678925e90f20eceed0",
+    "run_id": "47292903617",
+    "runner": "github-hosted",
+    "status": "completed",
+    "url": "https://github.com/NingRuo-code/Ocean/actions/runs/47292903617",
+    "utc": "2026-12-04T07:59:45.791033+00:00"
+  },
+  "https-effort": {
+    "fixed_no_rows": 51,
+    "fixed_positive": 264,
+    "fixed_zero": 51,
+    "release_id": "sha256:45b77187da9bf997cfff44be71e5d218463b8e722de543678925e90f20eceed0",
+    "samples": {
+      "2024-01-01": 912.68555826,
+      "2024-02-29": 1406.6211368,
+      "2024-07-01": null,
+      "2024-08-22": 300.04551839,
+      "2024-12-31": 79.24332131
+    },
+    "utc": "2026-12-04T08:06:10.983273+00:00",
+    "verified_circles": 1098,
+    "verified_dates": 366
+  },
+  "independent_thermal": {
+    "classified_original_pixels": 200,
+    "complete_day_cells": [
+      [
+        "2024-07-23",
+        6799
+      ],
+      [
+        "2024-08-29",
+        6799
+      ],
+      [
+        "2024-09-18",
+        6799
+      ],
+      [
+        "2024-08-06",
+        6799
+      ]
+    ],
+    "days_screened": 92
+  },
+  "isolated": {
+    "external_routes": 0,
+    "hidden_prediction_dates": 0,
+    "interfaces": [
+      "lo"
+    ],
+    "release_id": "sha256:45b77187da9bf997cfff44be71e5d218463b8e722de543678925e90f20eceed0",
+    "verified_prediction_dates": 366
+  },
+  "native_effort_review": {
+    "days": {
+      "2024-01-20": {
+        "controls": [
+          36,
+          39
+        ],
+        "date": "2024-01-20",
+        "source_sha256": "7ac31a0a3e62205439fac75936fa4e121fa0eb7e4a482b4b4d450de6c4517141",
+        "targets": {
+          "6039": {
+            "native_rows": 0,
+            "observed_hours": null
+          },
+          "6041": {
+            "native_rows": 0,
+            "observed_hours": null
+          },
+          "6168": {
+            "native_rows": 0,
+            "observed_hours": null
+          }
+        }
+      },
+      "2024-01-21": {
+        "controls": [
+          41,
+          0
+        ],
+        "date": "2024-01-21",
+        "source_sha256": "77bfe731642f7ae66a0eae60b1c94c382b566255a5a149e3c0ae36da425758ae",
+        "targets": {
+          "6039": {
+            "native_rows": 0,
+            "observed_hours": null
+          },
+          "6041": {
+            "native_rows": 0,
+            "observed_hours": null
+          },
+          "6166": {
+            "native_rows": 0,
+            "observed_hours": null
+          },
+          "6167": {
+            "native_rows": 0,
+            "observed_hours": null
+          },
+          "6168": {
+            "native_rows": 0,
+            "observed_hours": null
+          }
+        }
+      },
+      "2024-01-22": {
+        "controls": [
+          42,
+          30
+        ],
+        "date": "2024-01-22",
+        "source_sha256": "cff6188568bce416f1985f431e25f713b9ddd03b6dd42fbf6215b4b961a67ec8",
+        "targets": {
+          "3332": {
+            "native_rows": 0,
+            "observed_hours": null
+          },
+          "3460": {
+            "native_rows": 0,
+            "observed_hours": null
+          },
+          "3461": {
+            "native_rows": 0,
+            "observed_hours": null
+          },
+          "6038": {
+            "native_rows": 0,
+            "observed_hours": null
+          },
+          "6039": {
+            "native_rows": 0,
+            "observed_hours": null
+          },
+          "6041": {
+            "native_rows": 0,
+            "observed_hours": null
+          },
+          "6166": {
+            "native_rows": 0,
+            "observed_hours": null
+          },
+          "6167": {
+            "native_rows": 0,
+            "observed_hours": null
+          }
+        }
+      },
+      "2024-01-23": {
+        "controls": [
+          37,
+          34
+        ],
+        "date": "2024-01-23",
+        "source_sha256": "3c7b6d0e5995f3dfb06dbaa3de7efde27f76722fc8a9fee10be0d8b626800dd9",
+        "targets": {
+          "6041": {
+            "native_rows": 0,
+            "observed_hours": null
+          },
+          "6166": {
+            "native_rows": 0,
+            "observed_hours": null
+          },
+          "6167": {
+            "native_rows": 0,
+            "observed_hours": null
+          }
+        }
+      },
+      "2024-02-04": {
+        "controls": [
+          39,
+          174
+        ],
+        "date": "2024-02-04",
+        "source_sha256": "f928e876e1eabc98255d3e2e828aefe8ae1a30f2f62402c9279c7766160be65b",
+        "targets": {
+          "6040": {
+            "native_rows": 0,
+            "observed_hours": null
+          }
+        }
+      },
+      "2024-02-05": {
+        "controls": [
+          51,
+          48
+        ],
+        "date": "2024-02-05",
+        "source_sha256": "c74eacc3cf7285b646c929d94aeaf3a497ae32d05797887a657e67319d791019",
+        "targets": {
+          "6040": {
+            "native_rows": 0,
+            "observed_hours": null
+          },
+          "6166": {
+            "native_rows": 0,
+            "observed_hours": null
+          }
+        }
+      },
+      "2024-02-08": {
+        "controls": [
+          45,
+          44
+        ],
+        "date": "2024-02-08",
+        "source_sha256": "22f1055305033f489cd498f9161da8e5e61b5a7fb0653eef671bc1c275457756",
+        "targets": {
+          "6038": {
+            "native_rows": 0,
+            "observed_hours": null
+          }
+        }
+      },
+      "2024-02-09": {
+        "controls": [
+          59,
+          19
+        ],
+        "date": "2024-02-09",
+        "source_sha256": "d2e6f63d988bd5f5f56373ca54b3d928d9a61bfe6e2e61395c53598866e062d0",
+        "targets": {
+          "3332": {
+            "native_rows": 0,
+            "observed_hours": null
+          }
+        }
+      },
+      "2024-02-24": {
+        "controls": [
+          37,
+          1
+        ],
+        "date": "2024-02-24",
+        "source_sha256": "de0f69fc02625dc9dfbdda0889fd338ef044c81fc6370a6c0196fff072e74627",
+        "targets": {
+          "3333": {
+            "native_rows": 0,
+            "observed_hours": null
+          }
+        }
+      },
+      "2024-02-25": {
+        "controls": [
+          36,
+          50
+        ],
+        "date": "2024-02-25",
+        "source_sha256": "c9660d3a0eaf0516b63f2099b17c4c30c13215f8cb5c21da5318b97bb60979f0",
+        "targets": {
+          "3333": {
+            "native_rows": 0,
+            "observed_hours": null
+          }
+        }
+      },
+      "2024-02-26": {
+        "controls": [
+          45,
+          42
+        ],
+        "date": "2024-02-26",
+        "source_sha256": "14dd15c8c5e9a7d6e4fdb619dda049f96a1463b1ce0128846cd4be001e08a7e2",
+        "targets": {
+          "3331": {
+            "native_rows": 0,
+            "observed_hours": null
+          }
+        }
+      },
+      "2024-03-01": {
+        "controls": [
+          128,
+          32
+        ],
+        "date": "2024-03-01",
+        "source_sha256": "bf96e79970be8bc60db1fd60ef7e22e07d93b7f9bc209d14e619ed794e5225d1",
+        "targets": {
+          "3331": {
+            "native_rows": 0,
+            "observed_hours": null
+          }
+        }
+      },
+      "2024-03-07": {
+        "controls": [
+          45,
+          0
+        ],
+        "date": "2024-03-07",
+        "source_sha256": "a98b1976581fe2f7982b67ff71bb90fbd8dd79ae27cf5db97a5745c4569895f6",
+        "targets": {
+          "3332": {
+            "native_rows": 0,
+            "observed_hours": null
+          }
+        }
+      },
+      "2024-04-30": {
+        "controls": [
+          82,
+          35
+        ],
+        "date": "2024-04-30",
+        "source_sha256": "7b5cc7295b7e6ccfbce4932b60b2871a887a04e46b5af84394922855c1cd630a",
+        "targets": {
+          "6040": {
+            "native_rows": 0,
+            "observed_hours": null
+          }
+        }
+      },
+      "2024-05-01": {
+        "controls": [
+          81,
+          57
+        ],
+        "date": "2024-05-01",
+        "source_sha256": "06c5887e736885cb240fd6219e5be5d647f25c53c8ceb656e97690b70f1eb578",
+        "targets": {
+          "6038": {
+            "native_rows": 0,
+            "observed_hours": null
+          },
+          "6166": {
+            "native_rows": 0,
+            "observed_hours": null
+          },
+          "6295": {
+            "native_rows": 0,
+            "observed_hours": null
+          }
+        }
+      },
+      "2024-05-02": {
+        "controls": [
+          0,
+          199
+        ],
+        "date": "2024-05-02",
+        "source_sha256": "2a30f47ca6bf24a2e0ae21fb85fdddb262dc29115ec297dd584259318f6ef21e",
+        "targets": {
+          "5911": {
+            "native_rows": 0,
+            "observed_hours": null
+          },
+          "6038": {
+            "native_rows": 0,
+            "observed_hours": null
+          },
+          "6040": {
+            "native_rows": 0,
+            "observed_hours": null
+          },
+          "6166": {
+            "native_rows": 0,
+            "observed_hours": null
+          }
+        }
+      },
+      "2024-05-03": {
+        "controls": [
+          67,
+          0
+        ],
+        "date": "2024-05-03",
+        "source_sha256": "5624e62d49e0145e21f9ee65982647d9cb42fb185080d694dc59e00ec13daa66",
+        "targets": {
+          "5911": {
+            "native_rows": 0,
+            "observed_hours": null
+          },
+          "5912": {
+            "native_rows": 0,
+            "observed_hours": null
+          },
+          "6038": {
+            "native_rows": 0,
+            "observed_hours": null
+          },
+          "6040": {
+            "native_rows": 0,
+            "observed_hours": null
+          },
+          "6166": {
+            "native_rows": 0,
+            "observed_hours": null
+          },
+          "6295": {
+            "native_rows": 0,
+            "observed_hours": null
+          }
+        }
+      },
+      "2024-05-04": {
+        "controls": [
+          0,
+          34
+        ],
+        "date": "2024-05-04",
+        "source_sha256": "e0ed9da84e05bb58225cf124d753d0bd185fb08aa2ddd1fb34aba2903ac0b53b",
+        "targets": {
+          "5911": {
+            "native_rows": 0,
+            "observed_hours": null
+          },
+          "6038": {
+            "native_rows": 0,
+            "observed_hours": null
+          },
+          "6041": {
+            "native_rows": 0,
+            "observed_hours": null
+          },
+          "6166": {
+            "native_rows": 0,
+            "observed_hours": null
+          },
+          "6295": {
+            "native_rows": 0,
+            "observed_hours": null
+          }
+        }
+      },
+      "2024-05-05": {
+        "controls": [
+          0,
+          3
+        ],
+        "date": "2024-05-05",
+        "source_sha256": "8df65181418395a03fb9570af5825ff7ebf3e3b42ac8723ea393eb8e651fbcb5",
+        "targets": {
+          "6038": {
+            "native_rows": 0,
+            "observed_hours": null
+          },
+          "6169": {
+            "native_rows": 0,
+            "observed_hours": null
+          },
+          "6295": {
+            "native_rows": 0,
+            "observed_hours": null
+          }
+        }
+      },
+      "2024-05-06": {
+        "controls": [
+          0,
+          81
+        ],
+        "date": "2024-05-06",
+        "source_sha256": "0bd3030978e25403dbffbc5267025e5ba0feb4fd2d11c7b2ea004f7c6544ef70",
+        "targets": {
+          "5912": {
+            "native_rows": 0,
+            "observed_hours": null
+          }
+        }
+      },
+      "2024-05-08": {
+        "controls": [
+          4,
+          0
+        ],
+        "date": "2024-05-08",
+        "source_sha256": "3a3dee96937b6173c3bc9e9d2640f8f939ccca481b57c43193d25cb2f7c35b64",
+        "targets": {
+          "5912": {
+            "native_rows": 0,
+            "observed_hours": null
+          }
+        }
+      },
+      "2024-05-09": {
+        "controls": [
+          4,
+          54
+        ],
+        "date": "2024-05-09",
+        "source_sha256": "2439ce5c5a36a65fd75a7df138e3d07ef394bb8428731ac0b064027e3eb1b75e",
+        "targets": {
+          "5912": {
+            "native_rows": 0,
+            "observed_hours": null
+          },
+          "6169": {
+            "native_rows": 0,
+            "observed_hours": null
+          }
+        }
+      },
+      "2024-05-10": {
+        "controls": [
+          43,
+          3
+        ],
+        "date": "2024-05-10",
+        "source_sha256": "d60cc4b3ed0cdf4b899292b0deb45656cc849cc64fdb16622fcebd8d670af596",
+        "targets": {
+          "6169": {
+            "native_rows": 0,
+            "observed_hours": null
+          }
+        }
+      },
+      "2024-05-11": {
+        "controls": [
+          58,
+          86
+        ],
+        "date": "2024-05-11",
+        "source_sha256": "1bad0ab2e7b4d91bfb8d587b2f80fc4395ed13a0e269cae6423b9dded843ae47",
+        "targets": {
+          "6169": {
+            "native_rows": 0,
+            "observed_hours": null
+          }
+        }
+      },
+      "2024-05-16": {
+        "controls": [
+          0,
+          39
+        ],
+        "date": "2024-05-16",
+        "source_sha256": "f91c8bad38c46946b7dc6a64e27e3a28623f05c882d006fb15442dd7e7811545",
+        "targets": {
+          "6040": {
+            "native_rows": 0,
+            "observed_hours": null
+          },
+          "6041": {
+            "native_rows": 0,
+            "observed_hours": null
+          }
+        }
+      },
+      "2024-05-17": {
+        "controls": [
+          0,
+          9
+        ],
+        "date": "2024-05-17",
+        "source_sha256": "422b7a6a14ba028507c996c5f6a0671c770cb8c96054095f38329366b747dff1",
+        "targets": {
+          "5911": {
+            "native_rows": 0,
+            "observed_hours": null
+          }
+        }
+      },
+      "2024-05-18": {
+        "controls": [
+          0,
+          9
+        ],
+        "date": "2024-05-18",
+        "source_sha256": "758374df8372a293d7258567aa4d93a968dddc79366c75b3e9c7cccafceeca59",
+        "targets": {
+          "6040": {
+            "native_rows": 0,
+            "observed_hours": null
+          },
+          "6041": {
+            "native_rows": 0,
+            "observed_hours": null
+          }
+        }
+      },
+      "2024-05-20": {
+        "controls": [
+          0,
+          39
+        ],
+        "date": "2024-05-20",
+        "source_sha256": "b78b0e8a47d7fb53d8562219feb2709a4e53e9ae1ee1e01e349f129fd71be90b",
+        "targets": {
+          "5911": {
+            "native_rows": 0,
+            "observed_hours": null
+          }
+        }
+      },
+      "2024-05-21": {
+        "controls": [
+          0,
+          1
+        ],
+        "date": "2024-05-21",
+        "source_sha256": "e630699aea97369ae21b909f58c59953717b9c0455bf1c52c29dfcb049cfa26a",
+        "targets": {
+          "6040": {
+            "native_rows": 0,
+            "observed_hours": null
+          },
+          "6295": {
+            "native_rows": 0,
+            "observed_hours": null
+          }
+        }
+      },
+      "2024-05-22": {
+        "controls": [
+          0,
+          1
+        ],
+        "date": "2024-05-22",
+        "source_sha256": "e061976f75e0019875aae9dac8222b7f657ae20ff254146cffb2a6d53cefa729",
+        "targets": {
+          "5911": {
+            "native_rows": 0,
+            "observed_hours": null
+          },
+          "6040": {
+            "native_rows": 0,
+            "observed_hours": null
+          },
+          "6041": {
+            "native_rows": 0,
+            "observed_hours": null
+          }
+        }
+      },
+      "2024-05-23": {
+        "controls": [
+          0,
+          33
+        ],
+        "date": "2024-05-23",
+        "source_sha256": "39e4daee95e85ea77254242a32416ea5d1eb390e71cb4abaebede9be27f5ba25",
+        "targets": {
+          "6038": {
+            "native_rows": 0,
+            "observed_hours": null
+          },
+          "6295": {
+            "native_rows": 0,
+            "observed_hours": null
+          }
+        }
+      },
+      "2024-05-24": {
+        "controls": [
+          0,
+          76
+        ],
+        "date": "2024-05-24",
+        "source_sha256": "a933827fed3903a775caec1b296dc113c6cf66431765a96133a3c4244dd02282",
+        "targets": {
+          "6169": {
+            "native_rows": 0,
+            "observed_hours": null
+          }
+        }
+      },
+      "2024-05-26": {
+        "controls": [
+          0,
+          2
+        ],
+        "date": "2024-05-26",
+        "source_sha256": "3c1c971993aa284ce6658794ea4b91e56271753b276f8418cdffdae8a6af8a33",
+        "targets": {
+          "6040": {
+            "native_rows": 0,
+            "observed_hours": null
+          },
+          "6041": {
+            "native_rows": 0,
+            "observed_hours": null
+          },
+          "6169": {
+            "native_rows": 0,
+            "observed_hours": null
+          }
+        }
+      },
+      "2024-05-27": {
+        "controls": [
+          70,
+          6
+        ],
+        "date": "2024-05-27",
+        "source_sha256": "adeb57a5702c7f13abe9ee0876369a7cd7ce4a472de758e6403ce36d82b3526f",
+        "targets": {
+          "6038": {
+            "native_rows": 0,
+            "observed_hours": null
+          },
+          "6041": {
+            "native_rows": 0,
+            "observed_hours": null
+          }
+        }
+      },
+      "2024-05-29": {
+        "controls": [
+          72,
+          76
+        ],
+        "date": "2024-05-29",
+        "source_sha256": "ff4a107a5c042c868ae320360f28ada30d8aab840f61647ff31bf1d03b980fd9",
+        "targets": {
+          "6038": {
+            "native_rows": 0,
+            "observed_hours": null
+          },
+          "6169": {
+            "native_rows": 0,
+            "observed_hours": null
+          }
+        }
+      },
+      "2024-05-30": {
+        "controls": [
+          77,
+          31
+        ],
+        "date": "2024-05-30",
+        "source_sha256": "0aa4eaf4f368c4645d9c17e65abe3cb2dcc3f43711576eb09d2d983594e811c5",
+        "targets": {
+          "5911": {
+            "native_rows": 0,
+            "observed_hours": null
+          },
+          "6169": {
+            "native_rows": 0,
+            "observed_hours": null
+          }
+        }
+      },
+      "2024-05-31": {
+        "controls": [
+          1,
+          130
+        ],
+        "date": "2024-05-31",
+        "source_sha256": "ff4909dec1d7f318bb090e1392799cdb2fe8a588511f8fa9f8340723e6c70dcf",
+        "targets": {
+          "5911": {
+            "native_rows": 0,
+            "observed_hours": null
+          }
+        }
+      },
+      "2024-06-01": {
+        "controls": [
+          1,
+          35
+        ],
+        "date": "2024-06-01",
+        "source_sha256": "c090a0bc37455a0d82c357d894d37df9fbe7647851d4747673613b2c61ba2ce3",
+        "targets": {
+          "6040": {
+            "native_rows": 0,
+            "observed_hours": null
+          }
+        }
+      },
+      "2024-06-02": {
+        "controls": [
+          1,
+          0
+        ],
+        "date": "2024-06-02",
+        "source_sha256": "571c1e9b8009bc6878521a703618dd0fd85288fe535fac40c11777c4ab7cdac3",
+        "targets": {
+          "6040": {
+            "native_rows": 0,
+            "observed_hours": null
+          },
+          "6166": {
+            "native_rows": 0,
+            "observed_hours": null
+          }
+        }
+      },
+      "2024-06-03": {
+        "controls": [
+          1,
+          42
+        ],
+        "date": "2024-06-03",
+        "source_sha256": "82c72ef65b09b2a8fbf8ccc63d67bd11ccf557b084808d89b24f231848b06556",
+        "targets": {
+          "6040": {
+            "native_rows": 0,
+            "observed_hours": null
+          },
+          "6166": {
+            "native_rows": 0,
+            "observed_hours": null
+          }
+        }
+      },
+      "2024-06-04": {
+        "controls": [
+          0,
+          40
+        ],
+        "date": "2024-06-04",
+        "source_sha256": "ae4b04975d55d1d27ca1bd3b8b0132e7212a8050f7ae97def8f55568b7a1e1e0",
+        "targets": {
+          "5911": {
+            "native_rows": 0,
+            "observed_hours": null
+          },
+          "6039": {
+            "native_rows": 0,
+            "observed_hours": null
+          },
+          "6040": {
+            "native_rows": 0,
+            "observed_hours": null
+          },
+          "6166": {
+            "native_rows": 0,
+            "observed_hours": null
+          }
+        }
+      },
+      "2024-06-05": {
+        "controls": [
+          0,
+          1
+        ],
+        "date": "2024-06-05",
+        "source_sha256": "f9e207b1e884363100f5ce7f0b3dbade3cdbe59cd9c4c13293819cf2d0a124b6",
+        "targets": {
+          "6039": {
+            "native_rows": 0,
+            "observed_hours": null
+          },
+          "6040": {
+            "native_rows": 0,
+            "observed_hours": null
+          }
+        }
+      },
+      "2024-06-07": {
+        "controls": [
+          0,
+          386
+        ],
+        "date": "2024-06-07",
+        "source_sha256": "73a7a2fbe91889a057971e4c2b77be34078c7b8dee7dace4eecc150c14d82afd",
+        "targets": {
+          "5911": {
+            "native_rows": 0,
+            "observed_hours": null
+          },
+          "5912": {
+            "native_rows": 0,
+            "observed_hours": null
+          },
+          "6039": {
+            "native_rows": 0,
+            "observed_hours": null
+          },
+          "6166": {
+            "native_rows": 0,
+            "observed_hours": null
+          }
+        }
+      },
+      "2024-06-08": {
+        "controls": [
+          129,
+          32
+        ],
+        "date": "2024-06-08",
+        "source_sha256": "9fd7629de5085749a8fb50aa13a5d5dbd9a8ba50034386a4f82e43c102fff470",
+        "targets": {
+          "5912": {
+            "native_rows": 0,
+            "observed_hours": null
+          },
+          "6039": {
+            "native_rows": 0,
+            "observed_hours": null
+          },
+          "6166": {
+            "native_rows": 0,
+            "observed_hours": null
+          }
+        }
+      },
+      "2024-06-09": {
+        "controls": [
+          39,
+          7
+        ],
+        "date": "2024-06-09",
+        "source_sha256": "f6e81c47d2f613609e27515ac780fca16155b1c7bc26025a60e16fcec98a5201",
+        "targets": {
+          "5911": {
+            "native_rows": 0,
+            "observed_hours": null
+          },
+          "5912": {
+            "native_rows": 0,
+            "observed_hours": null
+          },
+          "6166": {
+            "native_rows": 0,
+            "observed_hours": null
+          }
+        }
+      },
+      "2024-06-10": {
+        "controls": [
+          304,
+          0
+        ],
+        "date": "2024-06-10",
+        "source_sha256": "fec51e6e47a9743b9a708d345ed12f155b9401ca7ddaf49285da06f35bc121b0",
+        "targets": {
+          "5911": {
+            "native_rows": 0,
+            "observed_hours": null
+          },
+          "6041": {
+            "native_rows": 0,
+            "observed_hours": null
+          }
+        }
+      },
+      "2024-06-11": {
+        "controls": [
+          304,
+          30
+        ],
+        "date": "2024-06-11",
+        "source_sha256": "b95466488bac6a6b3d110ef70601e7a3b57e9e6f080dd7ec4b92c9db577d41e6",
+        "targets": {
+          "5911": {
+            "native_rows": 0,
+            "observed_hours": null
+          },
+          "5912": {
+            "native_rows": 0,
+            "observed_hours": null
+          },
+          "6166": {
+            "native_rows": 0,
+            "observed_hours": null
+          }
+        }
+      },
+      "2024-06-12": {
+        "controls": [
+          56,
+          30
+        ],
+        "date": "2024-06-12",
+        "source_sha256": "ce8ae445bf3019e7f0f1b384d9f3ba72c7ceb604ec58b5c811751af50607ce6e",
+        "targets": {
+          "3332": {
+            "native_rows": 0,
+            "observed_hours": null
+          },
+          "5911": {
+            "native_rows": 0,
+            "observed_hours": null
+          },
+          "6041": {
+            "native_rows": 0,
+            "observed_hours": null
+          },
+          "6166": {
+            "native_rows": 0,
+            "observed_hours": null
+          }
+        }
+      },
+      "2024-06-13": {
+        "controls": [
+          57,
+          178
+        ],
+        "date": "2024-06-13",
+        "source_sha256": "41da9faef319bba73d012eb9ee184e381d9da725093a4456b35c493f7b62471e",
+        "targets": {
+          "6039": {
+            "native_rows": 0,
+            "observed_hours": null
+          },
+          "6041": {
+            "native_rows": 0,
+            "observed_hours": null
+          },
+          "6166": {
+            "native_rows": 0,
+            "observed_hours": null
+          }
+        }
+      },
+      "2024-06-14": {
+        "controls": [
+          56,
+          32
+        ],
+        "date": "2024-06-14",
+        "source_sha256": "415b30c0c5f02a7088e55081c3b8da6078c75900f3e38f97ea69b1cd433ce364",
+        "targets": {
+          "6166": {
+            "native_rows": 0,
+            "observed_hours": null
+          }
+        }
+      },
+      "2024-06-15": {
+        "controls": [
+          57,
+          52
+        ],
+        "date": "2024-06-15",
+        "source_sha256": "d2bfbee901e6d00b072435d747ac5e549ff8f03cff401e4a36a27e73a56d14db",
+        "targets": {
+          "6039": {
+            "native_rows": 0,
+            "observed_hours": null
+          },
+          "6041": {
+            "native_rows": 0,
+            "observed_hours": null
+          }
+        }
+      },
+      "2024-06-17": {
+        "controls": [
+          82,
+          33
+        ],
+        "date": "2024-06-17",
+        "source_sha256": "2f7b16a21349aea4b0462434f1b154b71d86beda337638fe0370a06cbe06af70",
+        "targets": {
+          "5911": {
+            "native_rows": 0,
+            "observed_hours": null
+          },
+          "6039": {
+            "native_rows": 0,
+            "observed_hours": null
+          },
+          "6041": {
+            "native_rows": 0,
+            "observed_hours": null
+          }
+        }
+      },
+      "2024-06-18": {
+        "controls": [
+          62,
+          38
+        ],
+        "date": "2024-06-18",
+        "source_sha256": "15ed7cb7a63437e4e5b0ccf2df5efada6c9ded9056bfd2937cc32e4d5ef7de5c",
+        "targets": {
+          "6040": {
+            "native_rows": 0,
+            "observed_hours": null
+          },
+          "6041": {
+            "native_rows": 0,
+            "observed_hours": null
+          }
+        }
+      },
+      "2024-06-19": {
+        "controls": [
+          86,
+          8
+        ],
+        "date": "2024-06-19",
+        "source_sha256": "0907b896eba0c64cee0491af6e02ee44e0323032f7c88fc279fbc02884414388",
+        "targets": {
+          "6041": {
+            "native_rows": 0,
+            "observed_hours": null
+          },
+          "6168": {
+            "native_rows": 0,
+            "observed_hours": null
+          }
+        }
+      },
+      "2024-06-20": {
+        "controls": [
+          87,
+          9
+        ],
+        "date": "2024-06-20",
+        "source_sha256": "f62263c9284b01f986c84782feb3228d43718de108bc22b8d763c97f7ab3e36b",
+        "targets": {
+          "5912": {
+            "native_rows": 0,
+            "observed_hours": null
+          },
+          "6040": {
+            "native_rows": 0,
+            "observed_hours": null
+          },
+          "6041": {
+            "native_rows": 0,
+            "observed_hours": null
+          }
+        }
+      },
+      "2024-06-21": {
+        "controls": [
+          51,
+          53
+        ],
+        "date": "2024-06-21",
+        "source_sha256": "144c131b2c1fc367d5b83816299412f3de28234b852bfbe1b0c05d5b56d5c7b7",
+        "targets": {
+          "6041": {
+            "native_rows": 0,
+            "observed_hours": null
+          },
+          "6168": {
+            "native_rows": 0,
+            "observed_hours": null
+          }
+        }
+      },
+      "2024-06-22": {
+        "controls": [
+          51,
+          59
+        ],
+        "date": "2024-06-22",
+        "source_sha256": "6707f00b7bb0b596c894ba286224a32eeaee101f2b3b4904cb6f2791e1387a35",
+        "targets": {
+          "6040": {
+            "native_rows": 0,
+            "observed_hours": null
+          },
+          "6168": {
+            "native_rows": 0,
+            "observed_hours": null
+          }
+        }
+      },
+      "2024-06-23": {
+        "controls": [
+          51,
+          31
+        ],
+        "date": "2024-06-23",
+        "source_sha256": "2a01c3fa7d9fdb59edc26b24754dfda473a658fa831f6f52652aee0fab4f57ea",
+        "targets": {
+          "6168": {
+            "native_rows": 0,
+            "observed_hours": null
+          }
+        }
+      },
+      "2024-06-26": {
+        "controls": [
+          2432,
+          2944
+        ],
+        "date": "2024-06-26",
+        "source_sha256": "afaea330cc51526571a6681b28db7cf58296474e770b97baef28f11d76834525",
+        "targets": {
+          "6040": {
+            "native_rows": 0,
+            "observed_hours": null
+          }
+        }
+      },
+      "2024-07-23": {
+        "controls": [
+          512,
+          640
+        ],
+        "date": "2024-07-23",
+        "source_sha256": "7b0c2a65ac0cd3c252d0ba9139aa2e343ee855f1af848fed69f3988a5d6ce588",
+        "targets": {
+          "5912": {
+            "native_rows": 0,
+            "observed_hours": null
+          },
+          "6039": {
+            "native_rows": 0,
+            "observed_hours": null
+          },
+          "6041": {
+            "native_rows": 0,
+            "observed_hours": null
+          }
+        }
+      },
+      "2024-07-24": {
+        "controls": [
+          512,
+          3201
+        ],
+        "date": "2024-07-24",
+        "source_sha256": "587d425440214d6fb7169ea4d94f7c88a59306ec9bcb16d9710213fc5aca6547",
+        "targets": {
+          "5912": {
+            "native_rows": 0,
+            "observed_hours": null
+          },
+          "6039": {
+            "native_rows": 0,
+            "observed_hours": null
+          },
+          "6041": {
+            "native_rows": 0,
+            "observed_hours": null
+          }
+        }
+      },
+      "2024-07-25": {
+        "controls": [
+          3200,
+          10368
+        ],
+        "date": "2024-07-25",
+        "source_sha256": "f499eb883c64e33325e5f6825ffdab50b5ad77b269b399e23738d7883d4ce97e",
+        "targets": {
+          "5912": {
+            "native_rows": 0,
+            "observed_hours": null
+          },
+          "6041": {
+            "native_rows": 0,
+            "observed_hours": null
+          }
+        }
+      },
+      "2024-07-26": {
+        "controls": [
+          3200,
+          2560
+        ],
+        "date": "2024-07-26",
+        "source_sha256": "d7981217be0910c454f4d95d2460a2e329fabf619ee68e94fd3c9e9946d57fd9",
+        "targets": {
+          "5911": {
+            "native_rows": 0,
+            "observed_hours": null
+          },
+          "5912": {
+            "native_rows": 0,
+            "observed_hours": null
+          },
+          "6041": {
+            "native_rows": 0,
+            "observed_hours": null
+          }
+        }
+      },
+      "2024-07-27": {
+        "controls": [
+          3200,
+          2304
+        ],
+        "date": "2024-07-27",
+        "source_sha256": "aa4e985625b16df9493a3fdf6a961a02c90b34f3507c474989dd1a3f7d420801",
+        "targets": {
+          "5912": {
+            "native_rows": 0,
+            "observed_hours": null
+          },
+          "6168": {
+            "native_rows": 0,
+            "observed_hours": null
+          }
+        }
+      },
+      "2024-09-14": {
+        "controls": [
+          2048,
+          2434
+        ],
+        "date": "2024-09-14",
+        "source_sha256": "1f5b29ce4c1914b4177cc6b69cc811a72e0f497153c981e2f14a75cccf50db98",
+        "targets": {
+          "6041": {
+            "native_rows": 0,
+            "observed_hours": null
+          },
+          "6167": {
+            "native_rows": 0,
+            "observed_hours": null
+          },
+          "6169": {
+            "native_rows": 0,
+            "observed_hours": null
+          },
+          "6295": {
+            "native_rows": 0,
+            "observed_hours": null
+          }
+        }
+      },
+      "2024-09-15": {
+        "controls": [
+          2048,
+          896
+        ],
+        "date": "2024-09-15",
+        "source_sha256": "d290caf50f0d4385ce6f358d2dcc802162601860fcb1d0d5bfc4b13682bd6ee9",
+        "targets": {
+          "6038": {
+            "native_rows": 0,
+            "observed_hours": null
+          },
+          "6041": {
+            "native_rows": 0,
+            "observed_hours": null
+          },
+          "6166": {
+            "native_rows": 0,
+            "observed_hours": null
+          },
+          "6167": {
+            "native_rows": 0,
+            "observed_hours": null
+          },
+          "6295": {
+            "native_rows": 0,
+            "observed_hours": null
+          }
+        }
+      },
+      "2024-09-16": {
+        "controls": [
+          1280,
+          1152
+        ],
+        "date": "2024-09-16",
+        "source_sha256": "3c3f9d0ea81ab1399c8bff3347f97061fbd8171d44e8017973adf90f7b034219",
+        "targets": {
+          "6166": {
+            "native_rows": 0,
+            "observed_hours": null
+          },
+          "6167": {
+            "native_rows": 0,
+            "observed_hours": null
+          }
+        }
+      },
+      "2024-09-17": {
+        "controls": [
+          2048,
+          7169
+        ],
+        "date": "2024-09-17",
+        "source_sha256": "88987612b4ee1ecec12c2a81ef534831c2e324dc3d7a7a7ab89d78c27c1dfb91",
+        "targets": {
+          "6295": {
+            "native_rows": 0,
+            "observed_hours": null
+          }
+        }
+      },
+      "2024-09-18": {
+        "controls": [
+          896,
+          2304
+        ],
+        "date": "2024-09-18",
+        "source_sha256": "4fd1ba391a5805e4e994e7b240bf7b836cab44a4da8096cdc13e8c29df85e502",
+        "targets": {
+          "6038": {
+            "native_rows": 0,
+            "observed_hours": null
+          },
+          "6166": {
+            "native_rows": 0,
+            "observed_hours": null
+          }
+        }
+      },
+      "2024-09-19": {
+        "controls": [
+          768,
+          10112
+        ],
+        "date": "2024-09-19",
+        "source_sha256": "96a5abeaf94806f57a1a2b44c0fcc652c2387d70c7fc69c89e5503832f22831a",
+        "targets": {
+          "6038": {
+            "native_rows": 0,
+            "observed_hours": null
+          },
+          "6166": {
+            "native_rows": 0,
+            "observed_hours": null
+          }
+        }
+      },
+      "2024-09-30": {
+        "controls": [
+          3072,
+          2816
+        ],
+        "date": "2024-09-30",
+        "source_sha256": "84483289a8894047ed8dd739fa8744993edda13da14c9154cfe4af803bb8cf68",
+        "targets": {
+          "6166": {
+            "native_rows": 0,
+            "observed_hours": null
+          },
+          "6167": {
+            "native_rows": 0,
+            "observed_hours": null
+          },
+          "6168": {
+            "native_rows": 0,
+            "observed_hours": null
+          }
+        }
+      },
+      "2024-10-01": {
+        "controls": [
+          943,
+          46
+        ],
+        "date": "2024-10-01",
+        "source_sha256": "dd77b04dc68e305b22dc6c756e322d24603b9a4e0d9132ae683bd5452be57bb6",
+        "targets": {
+          "6166": {
+            "native_rows": 0,
+            "observed_hours": null
+          }
+        }
+      },
+      "2024-10-23": {
+        "controls": [
+          599,
+          89
+        ],
+        "date": "2024-10-23",
+        "source_sha256": "a5061d3b58a9186052c609c162d3d8d42a951bb9a76a9fc45e94cbf709ae7fac",
+        "targets": {
+          "3460": {
+            "native_rows": 0,
+            "observed_hours": null
+          }
+        }
+      },
+      "2024-10-24": {
+        "controls": [
+          215,
+          86
+        ],
+        "date": "2024-10-24",
+        "source_sha256": "44eef086d9900961c84c1b633df8292fb9153bb9630ae49c6572d09ca605130c",
+        "targets": {
+          "3460": {
+            "native_rows": 0,
+            "observed_hours": null
+          }
+        }
+      },
+      "2024-10-30": {
+        "controls": [
+          2057,
+          71
+        ],
+        "date": "2024-10-30",
+        "source_sha256": "9e419d2dbf9add00c801afdcb7e9a8ecead6db59d30c1778a4e5824dbbf94124",
+        "targets": {
+          "3331": {
+            "native_rows": 0,
+            "observed_hours": null
+          }
+        }
+      },
+      "2024-11-01": {
+        "controls": [
+          385,
+          57
+        ],
+        "date": "2024-11-01",
+        "source_sha256": "4ea843e0d9bec51a32eb627a21c01e3f4a866d6a868b840b17ca3d2e29ab58b2",
+        "targets": {
+          "5911": {
+            "native_rows": 0,
+            "observed_hours": null
+          },
+          "6168": {
+            "native_rows": 0,
+            "observed_hours": null
+          },
+          "6296": {
+            "native_rows": 0,
+            "observed_hours": null
+          }
+        }
+      },
+      "2024-11-17": {
+        "controls": [
+          725,
+          33
+        ],
+        "date": "2024-11-17",
+        "source_sha256": "76045cc1404b042e5a12f2d1ec140823d21d05ee71f456d56053be2b5b69d64f",
+        "targets": {
+          "6038": {
+            "native_rows": 0,
+            "observed_hours": null
+          }
+        }
+      },
+      "2024-11-26": {
+        "controls": [
+          512,
+          77
+        ],
+        "date": "2024-11-26",
+        "source_sha256": "da0e212e1d896b1e153513d74a0fd86d06502d90635cda4eda439909ee185527",
+        "targets": {
+          "6038": {
+            "native_rows": 0,
+            "observed_hours": null
+          },
+          "6040": {
+            "native_rows": 0,
+            "observed_hours": null
+          }
+        }
+      },
+      "2024-11-27": {
+        "controls": [
+          685,
+          27
+        ],
+        "date": "2024-11-27",
+        "source_sha256": "f3a40d12110917390e949e9388b5157b3aae32a208d3e656497224843f448f77",
+        "targets": {
+          "6040": {
+            "native_rows": 0,
+            "observed_hours": null
+          }
+        }
+      },
+      "2024-11-28": {
+        "controls": [
+          127,
+          80
+        ],
+        "date": "2024-11-28",
+        "source_sha256": "e1f83e330c463e8e61277effc60023b27ff5313c30295b499bab475a2e9d2e04",
+        "targets": {
+          "6295": {
+            "native_rows": 0,
+            "observed_hours": null
+          }
+        }
+      }
+    },
+    "newly_observed": 0,
+    "pending_day_cells": 0,
+    "source_dates": 80,
+    "target_day_cells": 177
+  },
+  "original_missing_selected_or_history": {
+    "effort": 177,
+    "front": 187
+  },
+  "previous_dates": 130,
+  "release": {
+    "bytes": 81013656,
+    "days": 366,
+    "package_sha256": "a90b30ad624891918df7145243d91cdc0ad6621579eff73ad071c3e2d27f8309",
+    "release_id": "sha256:45b77187da9bf997cfff44be71e5d218463b8e722de543678925e90f20eceed0"
+  },
+  "scope": "annual regional queries, frozen selection and user-selected complete example",
+  "source_release": "sha256:cb4e04bb02e8ead4422c2f6511dc79a2ba538fbd0e712a86649341af6fc9d2e0",
+  "verification": {
+    "campus": {
+      "previous_controls": [
+        3331,
+        6168,
+        3462
+      ],
+      "sha256": "e4224b4d1eb37048199a408f2906ad711d8095816c441fe881fc037fe4f0fb19",
+      "utc": "2026-12-04T07:50:24.328Z",
+      "viewports": [
+        [
+          1440,
+          900
+        ],
+        [
+          1366,
+          768
+        ]
+      ]
+    },
+    "cold-api": {
+      "days": 366,
+      "private_routes_denied": true,
+      "sha256": "d2a00e5f0ef2d392240f08da973a0fe778e0617e4ec8fce4eba911bbacc4ddd3",
+      "utc": "2026-12-04T07:40:21.817301+00:00"
+    },
+    "cold-browser": {
+      "previous_controls": [
+        3331,
+        6168,
+        3462
+      ],
+      "sha256": "8563560e79869f28386c9aa88206907dd2cdc06574b4bab3bd72b36b2a1c2a35",
+      "utc": "2026-12-04T07:39:25.724Z",
+      "viewports": [
+        [
+          1440,
+          900
+        ],
+        [
+          1366,
+          768
+        ]
+      ]
+    },
+    "https-all": {
+      "days": 366,
+      "private_routes_denied": true,
+      "sha256": "dc5ceaff1651dd41592c068dfbf8975cc4ecf5c1d0fce5616811c0d906e57d40",
+      "utc": "2026-12-04T07:47:12.115275+00:00"
+    },
+    "promote-366": {
+      "days": 366,
+      "private_routes_denied": true,
+      "sha256": "47201db6d2551d46b225a0d6a418da5d9300d10afc67560a76a70b8919704890",
+      "utc": "2026-12-04T07:42:35.529753+00:00"
+    },
+    "stage-366": {
+      "days": 366,
+      "private_routes_denied": true,
+      "sha256": "f542ffde87811ca2731bf941f71c42b4febb7a2e9ea872bc4d32356505f99c91",
+      "utc": "2026-12-04T07:40:13.145582+00:00"
+    }
+  }
+}

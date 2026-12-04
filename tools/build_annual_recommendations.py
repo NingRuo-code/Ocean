@@ -90,7 +90,7 @@ def build(site, annual, spec, thermal, output):
                     write(name,checked(year.read(name),pin))
             write(config_path,encoded(config))
             write("region-products/thermal-observations.json",encoded(thermal))
-            write("cell_fronts.py",(ASSETS/"cell_fronts.py").read_bytes())
+            write("cell_fronts.py",(ASSETS/"cell_fronts.py").read_text(encoding="utf8").encode())
             old.update(region_days=YEAR,parent_package_sha256=PARENT,parent_release_id="sha256:"+sha(previous),
                        query_receipt_sha256=sha(encoded(spec)),files=files)
             manifest=encoded(old)
