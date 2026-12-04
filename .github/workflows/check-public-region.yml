@@ -75,7 +75,8 @@ jobs:
           $annualArgs = @()
           if ($env:ANNUAL_EFFORT -eq 'true') {
             $annualArgs = @('--annual')
-            $annualRaw = python tools/check_annual_effort.py verify $base $env:RELEASE docs/reports/desktop-demo-2026-12-08/annual-effort-controls.json
+            $regionalArgs = if ($expanded) { @('--regional-spec', $spec) } else { @() }
+            $annualRaw = python tools/check_annual_effort.py verify $base $env:RELEASE docs/reports/desktop-demo-2026-12-08/annual-effort-controls.json @regionalArgs
             if ($LASTEXITCODE) { throw 'Annual effort source checks failed' }
             $annualEffort = ($annualRaw -join [Environment]::NewLine) | ConvertFrom-Json
           }
