@@ -22,7 +22,35 @@ export async function checkSharedChart(c,{base,output,width,height,publicDays}) 
     await run("(()=>{const w="+frame+",m=w.document.getElementById('map'),r=m.getBoundingClientRect(),p=w.screenOf("+x+","+y+");"+
       "m.dispatchEvent(new w.MouseEvent('click',{bubbles:true,clientX:r.left+p.x,clientY:r.top+p.y}));})()");
   }
-  await nav("region");await grid(3331);
+  assert.equal(await run(id("heroTitle")+".textContent"),"Ocean · 渔场向导");
+  assert.equal(await run("document.querySelectorAll('.view[data-view=home] .area-card .bottom,.view[data-view=home] .lead,.view[data-view=home] .sec,.view[data-view=home] .foot').length"),0);
+  assert.equal(await run("document.querySelector('.feature[data-go=map] p').textContent"),"查看水温、锋面和捕捞活动。");
+  const first=width===1440?"map":"region", second=first==="map"?"region":"map";
+  await nav(first);
+  const ctx=frame+".OceanEmbedded.context()";
+  await ready(svg+"?.dataset.renderDate==='2024-08-22' && "+svg+".querySelector('[data-observed-cell=\"5012\"] [data-effort-hours]')");
+  assert.deepEqual(await run(ctx),{day:"2024-08-22",lon:123.125,lat:27.875,radius:50});
+  const visibleLayers=await run("['[data-layer=sst]','[data-layer=front-line]','[data-effort-hours]'].map(selector=>[..."+svg+".querySelectorAll(selector)].some(el=>{const b=el.getBoundingClientRect(),m="+svg+".getBoundingClientRect();return b.width>0&&b.height>0&&b.left<m.right&&b.top<m.bottom&&b.right>m.left&&b.bottom>m.top}))");
+  assert.deepEqual(visibleLayers,[true,true,true]);
+  if(first==="region") await grid(5139);
+  async function pointerCenter(x,y) {
+    assert.equal(await run(id("region-action")+".value"),"center");
+    await run("Promise.all(document.getAnimations().filter(a=>a.effect.getTiming().iterations!==Infinity).map(a=>a.finished.catch(()=>{})))");
+    const client=await run("(()=>{const f="+id("mapFrame")+",w=f.contentWindow,p=w.screenOf("+x+","+y+"),map=w.document.getElementById('map'),m=map.getBoundingClientRect(),b=f.getBoundingClientRect();window.clickedGeo=null;map.addEventListener('click',e=>window.clickedGeo=w.geoOfScreen(e.clientX,e.clientY),{once:true,capture:true});return {x:b.left+f.clientLeft+m.left+p.x,y:b.top+f.clientTop+m.top+p.y}})()");
+    await c.send("Input.dispatchMouseEvent",{type:"mouseMoved",...client});
+    await c.send("Input.dispatchMouseEvent",{type:"mousePressed",button:"left",buttons:1,clickCount:1,...client});
+    await c.send("Input.dispatchMouseEvent",{type:"mouseReleased",button:"left",buttons:0,clickCount:1,...client});
+    await ready("window.clickedGeo && Math.abs("+ctx+".lon-clickedGeo[0])<.0001 && Math.abs("+ctx+".lat-clickedGeo[1])<.0001 && Number(new URLSearchParams(location.search).get('lon'))==="+ctx+".lon");
+    const actual=await run(ctx);
+    assert.ok(Math.abs(actual.lon-x)<.075 && Math.abs(actual.lat-y)<.075);
+    return actual;
+  }
+  const moved=await pointerCenter(123.375,28.125);
+  await nav(second);await ready("location.hash==='#"+second+"'");
+  assert.deepEqual(await run(ctx),moved);
+  await pointerCenter(123.375,27.875);
+  if(second==="region") await ready(id("region-result")+".textContent.startsWith('推荐格 ')");
+  await nav("region");await area("comparison");await date("2024-09-02");await grid(3331);
   assert.match(await run(id("region-hours")+".textContent"),/677\.80.+1032\.02/);
   await ready(svg+".dataset.renderDate==='2024-09-02' && !"+id("ctxDate")+".closest('.ctx').hidden");
   assert.equal(await run("document.querySelectorAll('#mapFrame,#region-map').length"),1);
@@ -42,7 +70,7 @@ export async function checkSharedChart(c,{base,output,width,height,publicDays}) 
   await area("comparison",10);await ready(id("region-detail")+".textContent.includes('圈内 1 个合格候选')");
   await area("comparison",100);await ready(id("region-detail")+".textContent.includes('圈内 31 个合格候选')");
   await area("comparison");await grid(3331);
-  await clickGeo(...center);await ready("!"+id("region-coordinates")+".hidden");
+  await run(id("region-action")+".value='probe'");await clickGeo(...center);await ready("!"+id("region-coordinates")+".hidden");
   await run(id("region-action")+".value='cell'");await clickGeo(119.125,24.875);
   await ready(id("region-inspect")+".textContent.includes('海格 3460') && "+id("region-inspect")+".querySelectorAll('tr').length===7");
   await run(id("region-inspect")+".querySelector('button').click()");
@@ -92,5 +120,6 @@ export async function checkSharedChart(c,{base,output,width,height,publicDays}) 
     await writeFile(join(dirname(output),"region-desktop.png"),Buffer.from(shot.data,"base64"));
   }
   return {width,height,days:all.length,comparison:3331,main:6168,free:3462,radius_candidates:[1,31],
-    history:7,inspected:3460,annualDays:samples,shared_frame:true,archive_and_unpublished:true,legacy_bookmark:true};
+    history:7,inspected:3460,annualDays:samples,shared_frame:true,archive_and_unpublished:true,legacy_bookmark:true,
+    first_view:first,default_layers:visibleLayers,clicked_views:[first,second]};
 }

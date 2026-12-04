@@ -5,9 +5,9 @@ const OceanPublicRegion = (() => {
   const coords=byId("coordinates"), locate=byId("locate"), action=byId("action");
   const inspect=byId("inspect"), inspectionBody=inspect.querySelector("div");
   const presets={comparison:[119.125,24.875], main:[124,30]};
-  const initial={day:"2024-09-02",lon:119.125,lat:24.875,radius:50};
+  const initial={day:"2024-08-22",lon:123.125,lat:27.875,radius:50};
   const key="ocean-public-region-scope", entry=new URLSearchParams(location.search);
-  let chosen=["day","lon","lat","radius_km"].some(k=>entry.has(k)), first=true;
+  let first=true, chartActive=false;
   let scope, best, catalog, queryRequest, cellRequest, change, fitPending=false;
   const engine=()=>document.getElementById("mapFrame").contentWindow?.OceanEmbedded;
   const inArea=(x,y)=>x>=118 && x<150 && y>=18 && y<45;
@@ -20,25 +20,29 @@ const OceanPublicRegion = (() => {
     if (!response.ok) throw Error(String(response.status));
     return response.json();
   }
+  function defaults(valid) {
+    if (["day","lon","lat","radius_km","advice"].some(k=>entry.has(k))) return initial;
+    try {
+      const saved=JSON.parse(localStorage.getItem(key));
+      // Older releases also saved their automatic comparison circle as though it had been chosen.
+      if (saved && valid(saved) && (saved.selected || saved.lon!==119.125 || saved.lat!==24.875)) return saved;
+    } catch {}
+    return initial;
+  }
   function enter(view,selection,valid) {
-    if (view==="region") {
-      let picked;
-      if (first && [...entry.keys()].some(k=>k.startsWith("region_"))) {
-        picked={...selection};
-        for (const k of ["day","lon","lat","radius"]) if (entry.has("region_"+k))
-          picked[k]=k==="day"?entry.get("region_day"):Number(entry.get("region_"+k));
-        const preset=presets[entry.get("region_area")];
-        if (preset) [picked.lon,picked.lat]=preset;
-      } else if (!chosen) {
-        try {picked=JSON.parse(localStorage.getItem(key));} catch {}
-        if (!picked || !valid({...picked,radius:+picked.radius})) picked=initial;
-      }
-      if (picked && valid({...picked,radius:+picked.radius}))
-        selection={...selection,day:picked.day,lon:picked.lon,lat:picked.lat,radius:+picked.radius};
+    if (first && view==="region" && [...entry.keys()].some(k=>k.startsWith("region_"))) {
+      const picked={...selection};
+      for (const k of ["day","lon","lat","radius"]) if (entry.has("region_"+k))
+        picked[k]=k==="day"?entry.get("region_day"):Number(entry.get("region_"+k));
+      const preset=presets[entry.get("region_area")];
+      if (preset) [picked.lon,picked.lat]=preset;
+      if (valid(picked)) selection=picked;
     }
-    if (view==="map" || view==="region") chosen=true;
     first=false;
     return selection;
+  }
+  function remember({day,lon,lat,radius,rehearsal}) {
+    if (!rehearsal) try {localStorage.setItem(key,JSON.stringify({day,lon,lat,radius,selected:true}));} catch {}
   }
   function clearInspection() {
     cellRequest?.abort();inspect.hidden=true;inspectionBody.replaceChildren();
@@ -75,7 +79,6 @@ const OceanPublicRegion = (() => {
     paint();
     if (!scope) return;
     const {day,lon,lat,radius}=scope;
-    try {localStorage.setItem(key,JSON.stringify({day,lon,lat,radius}));} catch {}
     result.textContent="正在读取推荐格…";
     try {
       if (!catalog) {
@@ -116,19 +119,23 @@ const OceanPublicRegion = (() => {
       showCell(row,inspectionBody);
     } catch {if (!signal.aborted) inspectionBody.textContent="该格查询未完成，请重新点选";}
   }
-  function activate(view,selection,onChange,fit) {
+  function activate(view,selection,onChange,fit,keepCamera=false) {
     const previous=scope;
+    chartActive=view==="region" || view==="map";
+    change=onChange;
     scope=view==="region"?selection:null;
     document.body.toggleAttribute("data-region-chart",!!scope);
+    action.querySelector('[value="cell"]').disabled=!scope;
+    if (!scope && action.value==="cell") action.value="probe";
     if (!previous && !scope) return;
-    change=onChange;action.value="probe";
-    fitPending=!!scope && (previous?["lon","lat","radius"].some(k=>previous[k]!==scope[k]):fit);
+    fitPending=!keepCamera && !!scope && (previous?["lon","lat","radius"].some(k=>previous[k]!==scope[k]):fit);
     query();
   }
   function click(lon,lat) {
+    if (!chartActive) return false;
+    if (action.value==="center") {change({lon:+lon.toFixed(4),lat:+lat.toFixed(4)},false,true);return true;}
     if (!scope) return false;
     if (action.value==="cell") {inspectCell(lon,lat);return true;}
-    if (action.value==="center") {change({lon:+lon.toFixed(4),lat:+lat.toFixed(4)});return true;}
     if (best && Math.abs(lon-best.lon)<=.125 && Math.abs(lat-best.lat)<=.125) {coordinates();return true;}
     return false;
   }
@@ -149,6 +156,6 @@ const OceanPublicRegion = (() => {
     try {await navigator.clipboard.writeText(coords.querySelector("output").textContent);button.textContent="已复制";}
     catch {button.textContent="请选择坐标文字复制";}
   };
-  return {enter,activate,click,paint,dialog,choose:()=>{chosen=true;}};
+  return {enter,defaults,activate,click,paint,dialog,remember};
 })();
 window.OceanPublicRegion=OceanPublicRegion;
