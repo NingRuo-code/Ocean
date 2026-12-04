@@ -89,14 +89,33 @@ export async function checkSharedChart(c,{base,output,width,height,publicDays}) 
   await area("main",20);await date("2024-07-18");
   await run("(()=>{const b=document.querySelector('[data-layer=sst]');if(b.getAttribute('aria-pressed')==='false')b.click()})()");
   await ready(svg+".dataset.renderDate==='2024-07-18' && "+svg+".querySelector('[data-layer=sst]')");
-  await ready(id("region-result")+".textContent.includes('尚未开放') && "+id("region-locate")+".disabled");
+  if(publicDays["2024-07-18"]) {
+    const point=await run("fetch('/api/classroom/dates/2024-07-18/recommendation?lon=124&lat=30&radius_km=20').then(r=>r.json()).then(r=>r.recommendation)");
+    if(point) await grid(point.cell);
+    else await ready(id("region-result")+".textContent.includes('此圈内没有合格推荐格')");
+  } else await ready(id("region-result")+".textContent.includes('尚未开放') && "+id("region-locate")+".disabled");
   await nav("map");await ready("location.hash==='#map' && "+id("ctxDate")+".value==='2024-07-18' && "+frame+".OceanEmbedded.context().radius===20");
   await nav("region");await area("comparison");
   const all=Object.keys(publicDays).sort();
   const catalog=await run("fetch('/api/classroom/dates').then(r=>r.json()).then(r=>r.days)");
   assert.deepEqual(catalog,all);
   const samples=all.filter((d,i)=>!i || d.slice(0,7)!==all[i-1].slice(0,7));
-  for (const day of new Set([...samples,all.at(-1)])) {await date(day);await grid(publicDays[day].comparison);}
+  for (const day of new Set([...samples,all.at(-1)])) {
+    await date(day);
+    if(publicDays[day].comparison!=null) await grid(publicDays[day].comparison);
+    else await ready(id("region-result")+".textContent.includes('此圈内没有合格推荐格')");
+  }
+  if(publicDays["2024-07-18"]?.example) {
+    const [day,ref]=Object.entries(publicDays).find(([,r])=>r.main===null || r.comparison===null);
+    await date(day);await area(ref.main===null?"main":"comparison");
+    await ready(id("region-result")+".textContent.includes('此圈内没有合格推荐格') && !"+id("region-example")+".hidden");
+    await run(id("region-example")+".click()");await grid(ref.example.cell);
+    assert.deepEqual(await run(ctx),{day,lon:ref.example.lon,lat:ref.example.lat,radius:ref.example.radius_km});
+    assert.equal(await run(id("region-example")+".hidden"),true);
+    const partial=Object.entries(publicDays).find(([,r])=>r.comparison===3459 && !r.q76);
+    await date(partial[0]);await area("comparison");await grid(3459);
+    await ready(id("region-detail")+".textContent.includes('同格事后锋面强度') && !"+id("region-example")+".hidden");
+  }
   await ready(id("hotspotDates")+".options.length>1");
   await run(id("hotspotDates")+".selectedIndex=1;"+id("hotspotDates")+".dispatchEvent(new Event('change'))");
   await ready(id("region-result")+".textContent.includes('尚未开放') && "+id("region-locate")+".disabled && !"+svg+".querySelector('[data-region-cell]') && !"+id("hotspotLegend")+".hidden");

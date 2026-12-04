@@ -3,6 +3,7 @@ const OceanPublicRegion = (() => {
   const form=document.getElementById("scopeForm"), fields=form.elements;
   const panel=byId("detail"), details=panel.querySelector("div"), result=byId("result");
   const coords=byId("coordinates"), locate=byId("locate"), action=byId("action");
+  const exampleButton=byId("example");
   const inspect=byId("inspect"), inspectionBody=inspect.querySelector("div");
   const presets={comparison:[119.125,24.875], main:[124,30]};
   const initial={day:"2024-08-22",lon:123.125,lat:27.875,radius:50};
@@ -58,12 +59,23 @@ const OceanPublicRegion = (() => {
     coords.querySelector("output").textContent=best.lon.toFixed(3)+"°E, "+best.lat.toFixed(3)+"°N";
     coords.hidden=false;
   }
-  function showCell(cell,host) {
+  function showCell(cell,host,signal) {
     if (cell.estimated_hours!=null) text("p","历史图层估算 "+amount(cell.estimated_hours),host);
     const e=cell.environment;
     if (e?.water_pixels) {
       const front=e.front_missing_pixels?"覆盖不足（缺 "+e.front_missing_pixels+" 个水面像元）":e.front_positive_pixels?"检出":"有效未检出";
       text("p","格心水温 "+(e.sst_center_c==null?"缺测":e.sst_center_c.toFixed(e.sst_bin_c===0.01?2:1)+" °C")+"　·　原始锋线 "+front+"，检出 "+e.front_positive_pixels+" 个像元",host);
+      if (e.front_missing_pixels && catalog?.examples) {
+        const supplement=text("p","正在读取同格补充观测…",host);
+        read("/api/classroom/dates/"+cell.day+"/cells/"+cell.cell+"/front-observations",signal).then(row=>{
+          if (signal.aborted) return;
+          if (row.day!==cell.day || row.cell!==cell.cell || row.release_id!==cell.release_id) throw Error("版本已更新");
+          const labels=[];
+          if (row.valid_pixels) labels.push("同格事后锋面强度 "+row.mean.toFixed(3)+" °C/100 km（"+row.valid_pixels+"/"+row.total_pixels+" 个格心有效）");
+          if (row.thermal) labels.push("NOAA 独立热锋在原缺位置检出 "+row.thermal.detected+"、有效未检出 "+row.thermal.negative+" 个像元，余缺 "+row.thermal.remaining+" 个");
+          supplement.textContent=labels.join("　·　") || "同格暂无补充锋面观测";
+        }).catch(()=>{if(!signal.aborted) supplement.textContent="补充锋面观测暂时无法读取";});
+      }
     } else text("p","该格缺少适用水面环境资料",host);
     const table=document.createElement("table");host.append(table);text("caption","同格七天实测作业量",table);
     for (const h of cell.history) {
@@ -76,6 +88,7 @@ const OceanPublicRegion = (() => {
     const {signal}=queryRequest;
     best=null;locate.disabled=true;coords.hidden=true;coords.querySelector("button").textContent="复制格心坐标";
     byId("hours").textContent="";panel.hidden=true;details.replaceChildren();byId("retry").hidden=true;
+    exampleButton.hidden=true;
     paint();
     if (!scope) return;
     const {day,lon,lat,radius}=scope;
@@ -87,18 +100,22 @@ const OceanPublicRegion = (() => {
         catalog=next;
       }
       if (scope.rehearsal || !catalog.days.includes(day)) {result.textContent=day+" 尚未开放区域推荐";return;}
-      if (!inArea(lon,lat)) {result.textContent="所选位置超出区域推荐范围";return;}
+      const example=catalog.examples?.[day];
+      if (!inArea(lon,lat)) {result.textContent="所选位置超出区域推荐范围";exampleButton.hidden=!example;return;}
       const path="/api/classroom/dates/"+day;
       const r=await read(path+"/recommendation?"+new URLSearchParams({lon,lat,radius_km:radius}),signal);
       const p=r.recommendation, cell=p && await read(path+"/cells/"+p.cell,signal);
       if (signal.aborted) return;
       if (r.release_id!==catalog.release_id || (cell && cell.release_id!==r.release_id)) throw Error("版本已更新");
-      if (!p) {result.textContent="此圈内没有合格推荐格";return;}
+      if (!p) {result.textContent="此圈内没有合格推荐格";exampleButton.hidden=!example;return;}
       best=p;result.textContent="推荐格 "+p.cell;locate.disabled=false;
       byId("hours").textContent="模型预计 "+amount(p.hours)+"　·　事后实测 "+amount(cell.observed_hours);
       text("p","圈内 "+r.eligible_count+" 个合格候选中，该格预计作业量最高，其中 "+r.observed_count+" 格有实测记录。",details);
       text("p","出现作业的预测概率 "+(100*p.prob).toFixed(1)+"%　·　资料截止 "+r.cutoff,details);
-      showCell(cell,details);panel.hidden=false;paint();
+      const e=cell.environment;
+      exampleButton.hidden=!example || (e?.water_pixels>0 && e.sst_center_c!=null && e.sst_valid_pixels===e.water_pixels
+        && e.front_missing_pixels===0 && cell.history.every(h=>h.status==="observed" && h.hours!=null));
+      showCell(cell,details,signal);panel.hidden=false;paint();
     } catch {if (!signal.aborted) {catalog=null;result.textContent="推荐资料暂时无法读取";byId("retry").hidden=false;}}
   }
   async function inspectCell(lon,lat) {
@@ -116,7 +133,7 @@ const OceanPublicRegion = (() => {
       if (row.release_id!==catalog.release_id) throw Error("版本已更新");
       inspectionBody.replaceChildren();text("h3","海格 "+row.cell+"　"+row.lon+"°E，"+row.lat+"°N",inspectionBody);
       text("p","模型预计 "+(row.prediction?amount(row.prediction.hours):"本格不满足预测条件")+"　·　事后实测 "+amount(row.observed_hours),inspectionBody);
-      showCell(row,inspectionBody);
+      showCell(row,inspectionBody,signal);
     } catch {if (!signal.aborted) inspectionBody.textContent="该格查询未完成，请重新点选";}
   }
   function activate(view,selection,onChange,fit,keepCamera=false) {
@@ -149,6 +166,10 @@ const OceanPublicRegion = (() => {
   };
   fields.lon.oninput=fields.lat.oninput=()=>{fields.area.value="free";};
   inspect.querySelector("button").onclick=clearInspection;
+  exampleButton.onclick=()=>{
+    const example=catalog?.examples?.[scope?.day];
+    if (example) change({lon:example.lon,lat:example.lat,radius:example.radius_km});
+  };
   byId("retry").onclick=query;
   locate.onclick=()=>{engine()?.region.locate();coordinates();document.getElementById("mapWrap").scrollIntoView({block:"nearest"});};
   coords.querySelector("button").onclick=async e=>{
