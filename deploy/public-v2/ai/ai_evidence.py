@@ -119,7 +119,8 @@ def sst_result(day, point, layer, release):
     value = "缺少有效水温观测" if row["temperature_c"] is None else f"{row['temperature_c']:.1f} °C"
     query = urlencode(dict(lon=point.lon, lat=point.lat, layer=layer))
     lon, lat = row["center"]
-    return result(f"{day} UTC，格心（经度 {lon:g}°，纬度 {lat:g}°）的{label}：{value}。"
+    return result(f"{day} UTC，查询点（经度 {point.lon:g}°，纬度 {point.lat:g}°）所在海格的{label}：{value}。"
+                  f"格心为经度 {lon:g}°、纬度 {lat:g}°。"
                   f"NOAA GHRSST 夜间分析，{row['resolution_deg']:g}° 海格，按 {row['bin_c']} °C 分箱。",
                   [citation("所选坐标的同版海温及来源", f"/api/ai/sst/{day}?{query}")])
 

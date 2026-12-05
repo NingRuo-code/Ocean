@@ -1,5 +1,7 @@
 # Ocean 跨对话交接入口
 
+2026-12-05，本机隐藏预览已接通真实 DeepSeek，四轮核心问答、五个额外用例及 Edge 来源核验通过。负责人可从本机 18470 试问。后续为自由问法与公开前服务验收，负责人确认后安排上线。[验收与下一步](../reports/desktop-demo-2026-12-08/deepseek-local-acceptance.md)
+
 2026-12-05，Q92–Q94 历史预测问答仅在 `codex/ai-history-preview` 开发。当前验收使用本机隐藏入口，交付顺序为数据和界面复核、真实模型回答核验、负责人确认、再安排主线和青岛。全球海温可按日和坐标查询。[本机操作与验收](../reports/desktop-demo-2026-12-08/historical-ai-review.md)
 
 2026-12-04，青岛 AI 问答候选 `8b25f14b047e` 已在回环 18321 验完只读数据、公开文档依据和两档桌面交互。模型配置保管人需提供获准的匿名试用端点；公网发行仍为 `45b77187da9b`。[候选验收与接入方法](../reports/desktop-demo-2026-12-08/ai-analysis-candidate.md)

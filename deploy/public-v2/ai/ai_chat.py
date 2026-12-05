@@ -13,7 +13,7 @@ from urllib.request import HTTPRedirectHandler, Request as RemoteRequest, build_
 
 from fastapi import APIRouter, HTTPException, Query, Response
 from fastapi.responses import StreamingResponse
-from pydantic import BaseModel, ConfigDict, Field, ValidationError
+from pydantic import BaseModel, ConfigDict, Field
 
 from ai_evidence import (CENTERS, DOCS, Area, Intent, SeaPoint, cell_result, citation, daily, daily_route,
                          document, period_result, period_rows, result, sst_at, sst_result)
@@ -40,19 +40,24 @@ def model(messages):
     key = os.environ.get("OCEAN_SELECTION_AI_KEY")
     if key:
         headers["Authorization"] = "Bearer " + key
-    body = json.dumps(dict(model=name, messages=messages, temperature=0, max_tokens=700)).encode()
     try:
         parts = urlsplit(url)
         loopback = parts.hostname in {"localhost", "127.0.0.1", "::1"}
         if (not parts.hostname or parts.username or parts.password or parts.fragment
                 or not (parts.scheme == "https" or parts.scheme == "http" and loopback)):
             return None, "unavailable"
-        req = RemoteRequest(url, data=body, headers=headers)
+        payload = dict(model=name, messages=messages, temperature=0, max_tokens=700)
+        if parts.hostname == "api.deepseek.com" and name == "deepseek-flash":
+            payload["thinking"] = {"type": "disabled"}
+        req = RemoteRequest(url, data=json.dumps(payload).encode(), headers=headers)
         with build_opener(NoRedirect).open(req, timeout=35) as response:
             raw = response.read(120001)
         if len(raw) > 120000:
             return None, "unavailable"
-        answer = json.loads(raw)["choices"][0]["message"]["content"]
+        choice = json.loads(raw)["choices"][0]
+        if choice.get("finish_reason") == "length":
+            return None, "truncated"
+        answer = choice["message"]["content"]
         if isinstance(answer, str) and answer.strip():
             return answer.strip(), "online"
     except HTTPError as error:
@@ -99,7 +104,7 @@ def local_intent(turn, first, last):
     concepts = [key for key, pattern in TOPICS.items() if re.search(pattern, text, re.I)]
     if re.search(r"哪些日期|覆盖.*日期|哪.*天.*开放|日期范围", text):
         return Intent(operation="dates")
-    if concepts and re.search(r"单位|来源|算法|规则|是什么|含义|怎么算|怎么选|因果|造成|导致|版本|仓库", text):
+    if concepts and re.search(r"单位|来源|算法|规则|是什么|含义|怎么算|怎么选|因果|造成|导致|原因|版本|仓库", text):
         return Intent(operation="docs", topics=concepts)
     years = set(range(first.year, last.year + 1))
     specified_year = re.search(r"((?:19|20)\d{2})\s*(?:年|[-/])", text)
@@ -174,10 +179,13 @@ def local_intent(turn, first, last):
 def choose(turn, first, last):
     if re.search(r"明天|明日|后天|下(?:周|个?月)|未来", turn.question) and not re.search(r"未来资料|未来信息|数据泄漏", turn.question):
         return Intent(operation="future"), "scope"
+    if re.search(r"渔获|鱼获|多少吨鱼|多少公斤鱼|捕获量", turn.question) and re.search(r"换算|多少吨|多少公斤|能推算", turn.question):
+        return Intent(operation="clarify", clarification="Ocean 归档的是捕捞努力量，单位为船·小时。换算渔获重量还需同船队、海域和日期的渔获记录或经验证的单位努力量渔获率。可以查询这个海域的作业小时。"), "scope"
     system = ("你是 Ocean 公共数据查询规划器。只返回一个 JSON 对象，遵循下面的 schema。日期使用 ISO。"
               "只继承对话中已明确的条件，不继承屏幕选区。仅一个开放年份时可补年份。"
               "对照圈是 119.125,24.875，主圈是 124,30，正式圈默认 50 km。自由圈需确认半径。"
-              "比较每日首选格用 compare，圈内汇总用 effort，单格/七天历史用 cell，资料原理/因果用 docs。"
+              "单日首选格编号、预计、实测、实测名次和高低差均用 recommendation。"
+              "跨日期比较每日首选格用 compare，圈内汇总用 effort，单格/七天历史用 cell，资料原理/因果用 docs。"
               "查询历史海温用 sst，point 填用户指定的位置或圈心，西经南纬为负。明确选全球图层才填 global。"
               "海温可查全球，努力量和推荐限已公开区域。超出范围应说明。未来预测用 future。"
               "前一天只改日期；明确换圈则重新查推荐。缺必要条件用 clarify 并用中文追问。"
@@ -185,8 +193,25 @@ def choose(turn, first, last):
     raw, state = model(prompts(system, dict(turn=turn.model_dump(mode="json"), published=[first,last])))
     if raw:
         try:
-            return Intent.model_validate_json(raw.removeprefix("```json").removesuffix("```").strip()), state
-        except ValidationError:
+            plan = Intent.model_validate_json(raw.removeprefix("```json").removesuffix("```").strip())
+            if plan.operation == "docs":
+                # A definition question may also name a specific dated observation (including cell zero).
+                named_cell = re.search(r"(?:格(?:号|子)?\s*(\d+)|(\d+)\s*号格)", turn.question)
+                if named_cell:
+                    number = int(named_cell[1] or named_cell[2])
+                    scope = local_intent(Turn(question=turn.question, previous=turn.previous), first, last)
+                    if scope.operation == "cell" and scope.cell == number and scope.start:
+                        plan.cell, plan.start, plan.end = number, scope.start, scope.end
+            if plan.operation == "clarify":
+                # Formal area names and their default radius are defined by this release.
+                # Resolve an unnecessary request for coordinates only for an explicit, supported query.
+                if re.search(r"主圈|对照圈|两个.*圈|两片海域", turn.question) and re.search(
+                        r"首选|推荐|实测|预计|差多少|换主圈|主圈呢|对照圈呢", turn.question):
+                    known = local_intent(turn, first, last)
+                    if known.operation in {"recommendation", "compare"} and known.start and known.areas:
+                        return known, state
+            return plan, state
+        except (ValueError, OverflowError):
             state = "invalid_response"
     try:
         return local_intent(turn, first, last), state
@@ -207,6 +232,12 @@ def evidence_events(reader, catalog, release, plan):
                                  [citation("已公开日期和示例", "/api/classroom/dates")])
         return
     if plan.operation == "docs":
+        if plan.start and str(plan.start) in catalog["days"] and (plan.end or plan.start) == plan.start:
+            if plan.cell is not None:
+                yield "evidence", cell_result(reader, plan.start, plan.cell)
+            elif "front" in plan.topics or "selection" in plan.topics:
+                for area in plan.areas:
+                    yield "evidence", daily(reader, plan, area, plan.start)
         for key in dict.fromkeys(plan.topics or ["release"]):
             doc = document(key, release)
             excerpt = doc["repository"]
@@ -219,6 +250,10 @@ def evidence_events(reader, catalog, release, plan):
         yield "clarify", "请补充目标日期和海域；查看同格历史时请给出格号。"
         return
     end = plan.end or plan.start
+    if plan.operation == "cell" and (end - plan.start).days == 6:
+        # The cell endpoint already returns the seven calendar dates ending on the target day,
+        # including context before January 1 when the release has it.
+        plan.start = end
     if end < plan.start or (end-plan.start).days >= len(catalog["days"]) or any(
         str(plan.start+timedelta(days=n)) not in catalog["days"] for n in range((end-plan.start).days+1)
     ):
@@ -270,6 +305,13 @@ def evidence_events(reader, catalog, release, plan):
             yield "progress", f"{area.label()} 已查至 {stop}"
             cursor = stop+timedelta(days=1)
         comparable.append({d: delta for d, (_, delta) in rows.items() if delta is not None})
+        if plan.start == end:
+            # A one-day comparison needs the underlying cell and rank as well as the comparable-day count.
+            detail = daily(reader, plan, area, plan.start)
+            if len(plan.areas) == 1:
+                match = re.search(r"推荐格 (\d+)", detail["text"])
+                plan.cell = int(match[1]) if match else None
+            yield "evidence", detail
         yield "evidence", period_result(area, rows, plan.start, end)
     if len(comparable) == 2:
         common = comparable[0].keys() & comparable[1].keys()
@@ -328,7 +370,9 @@ def install(app, catalog, release, reader):
                         yield event("progress", "正在根据查询结果回答")
                         system = ("用简明中文直接回答用户，可参考前几句用户问题。只使用此次服务端 evidence 提供的事实，"
                                   "区分推荐格和圈内汇总、预计和实测、无记录和实测零。缺资料先说明，可建议由用户选择对照。"
-                                  "不生成链接或引用号，界面会显示来源。因果推断需说明限制。不要重抄整张表。")
+                                  "当用户说换主圈或换日期，查询结果已经按新条件返回，直接回答新条件的结果。"
+                                  "海温问题中查询点和格心是两个位置；表述分辨率和温度时按各自单位。"
+                                  "不生成链接或引用号，界面会显示来源。用简短纯文本直接回答。因果推断需说明限制。不要重抄整张表。")
                         answer, status = await asyncio.to_thread(model, prompts(system, {
                             "question":turn.question, "recent":turn.recent_questions, "evidence":evidence}))
                         # Only present new numeric assertions when their values occur in returned evidence.

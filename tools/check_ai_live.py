@@ -18,7 +18,7 @@ def check(base):
     questions = []
     for question, wanted, patterns in [
         ("2024年9月2日50公里对照圈首选格是几号、实测多少船·小时、实际排第几？",
-         ["3331","1,032.02"], [r"\b3331\b|格\s*3331",r"1032\.02",r"第\s*[一1]|排名\s*1"]),
+         ["3331","1,032.02"], [r"(?<!\d)3331(?!\d)",r"(?<!\d)1032\.02(?!\d)",r"第\s*(?:一|1(?!\d))|排名\s*1(?!\d)"]),
         ("同一天换主圈，报格号，告诉我实测比预计多或少多少船·小时。",
          ["6168","-23.53"], [r"6168",r"(?:少|低|低于).{0,15}23\.53|[-−]23\.53"]),
         ("比较这两个50公里圈在2024年9月每天首选格的实测和预计，各有几天实测更高？用“天数/可比日”分别回答。",
@@ -33,7 +33,7 @@ def check(base):
         grouped={typ:[e["value"] for e in events if e["type"]==typ] for typ in
                  ("release","done","model","context","answer","evidence","error","clarify")}
         evidence=" ".join(e["text"] for e in grouped["evidence"])
-        answer = " ".join(grouped["answer"]).replace(",", "")
+        answer = " ".join(grouped["answer"]).replace(",", "").replace("**", "").replace("`", "")
         answer_matches = all(re.search(pattern, answer, re.S) for pattern in patterns)
         data_matches = all(n in evidence for n in wanted)
         passed=(grouped["release"]==[release] and grouped["done"]==["online"] and bool(grouped["model"])
@@ -41,10 +41,11 @@ def check(base):
         receipt["turns"].append(dict(question=question,status=grouped["done"],model=grouped["model"],
                                      answer=grouped["answer"],data_matches=data_matches,answer_matches=answer_matches,
                                      evidence=grouped["evidence"],passed=passed))
-        if not passed: return receipt
+        if grouped["done"] != ["online"] or not grouped["context"]:
+            return receipt
         context=grouped["context"][0]
         questions.append(question)
-    receipt["completed"]=True
+    receipt["completed"]=all(turn["passed"] for turn in receipt["turns"])
     return receipt
 
 

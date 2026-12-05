@@ -25,7 +25,7 @@ def provider():
             if self.server.fail_answer and not routing:
                 self.send_error(503)
                 return
-            content = (json.dumps(dict(operation="recommendation",start="2024-09-02",areas=[
+            content = (json.dumps(dict(operation="compare",start="2024-09-02",areas=[
                 dict(lon=119.125,lat=24.875,radius=50)])) if routing else "该推荐格实测位列第一，实测高于预计。")
             raw = json.dumps({"choices":[{"message":{"content":content}}]}).encode()
             self.send_response(200)
@@ -55,12 +55,36 @@ def verify(root):
     with patch.dict(os.environ, OCEAN_AI_LOCAL_PREVIEW="1"):
         import server
     from ai_chat import supported_numbers
+    from ai_chat import evidence_events
+    from ai_chat import Turn, choose
+    from ai_evidence import Area, Intent
+    from datetime import date
+    with patch("ai_chat.model", return_value=('{"operation":"clarify","clarification":"请给坐标"}', "online")):
+        prior = Intent(operation="recommendation", start=date(2024,9,2), areas=[Area(lon=119.125,lat=24.875,radius=50)])
+        follow, _ = choose(Turn(question="同一天换主圈，报格号和预计、实测差距",previous=prior), date(2024,1,1), date(2024,12,31))
+        assert follow.operation == "recommendation" and follow.areas == [Area(lon=124,lat=30,radius=50)]
+        missing, _ = choose(Turn(question="给我推荐一格"), date(2024,1,1), date(2024,12,31))
+        assert missing.operation == "clarify"
+    with patch("ai_chat.model", return_value=('{"operation":"docs","topics":["effort"]}', "online")):
+        observed, _ = choose(Turn(question="2024年9月2日格0没有作业记录，可以说实测为零吗？"), date(2024,1,1), date(2024,12,31))
+        assert observed.operation == "docs" and observed.cell == 0 and observed.start == date(2024,9,2)
     sample = [dict(text="海温 -0.5 °C。", rows=[], sources=[dict(href="/api/ai/sst/2024-01-01")])]
     assert supported_numbers("海温 −0.5 摄氏度。", sample)
     assert not supported_numbers("海温 0.5 °C。", sample)
     assert not supported_numbers("有 2024 个样本。", sample)
     with TestClient(server.app) as c:
         release = c.get("/api/release").json()["release_id"]
+        window = Intent(operation="cell", start=date(2024,8,27), end=date(2024,9,2), cell=6168)
+        item, = [v for k,v in evidence_events(server.public_readers,server.catalog,release,window) if k=="evidence"]
+        assert len(item["rows"]) == 7 and item["rows"][0]==["2024-08-27","788.17"]
+        assert item["rows"][-1]==["2024-09-02","305.53"] and window.start == window.end
+        for subject, value in [
+            (dict(cell=0, topics=["effort"]), "无实测记录"),
+            (dict(areas=[Area(lon=124, lat=30, radius=50)], topics=["front"]), "6168"),
+        ]:
+            plan = Intent(operation="docs", start=date(2024, 9, 2), **subject)
+            facts = [v["text"] for k,v in evidence_events(server.public_readers,server.catalog,release,plan) if k=="evidence"]
+            assert len(facts)==2 and value in facts[0]
         def ask(question, context=None):
             r = c.post("/api/ai/chat",json=dict(question=question,previous=context))
             r.raise_for_status()
@@ -96,6 +120,7 @@ def verify(root):
             assert ask("哪里作业最多？")["clarify"]
             pacific = ask("9月2日，西经150°、南纬20°的历史海温是多少？")
             assert "25.0 °C" in texts(pacific) and "全球图层格内平均" in texts(pacific)
+            assert "经度 -150°，纬度 -20°" in texts(pacific) and "经度 -149.5°、纬度 -19.5°" in texts(pacific)
             point = c.get(pacific["evidence"][0]["sources"][0]["href"]).json()
             assert point["center"] == [-149.5,-19.5] and point["release_id"] == release
             assert point["source_file"].startswith("20240902") and point["resolution_deg"] == 1
@@ -116,8 +141,11 @@ def verify(root):
         with provider() as fake:
             future = ask("明天主圈推荐哪个格？")
             assert future["done"] == ["scope"] and not future["evidence"] and not fake.calls
+            catch = ask("这个圈的作业能换算成多少吨鱼？")
+            assert catch["done"] == ["scope"] and "船·小时" in catch["clarify"][0] and not fake.calls
             online = ask("换个说法，这片海域推荐点后来表现怎样？")
             assert online["done"]==["online"] and online["answer"] and len(fake.calls)==2
+            assert "3331" in texts(online) and "实测第 1 名" in texts(online)
             assert "354.23" in fake.calls[-1]["messages"][-1]["content"]
             fake.fail_answer = True
             disconnected = ask("9月2日对照圈推荐准吗？")

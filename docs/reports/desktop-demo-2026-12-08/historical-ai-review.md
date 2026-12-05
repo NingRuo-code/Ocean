@@ -1,5 +1,7 @@
 # 历史预测问答 · 本机审阅
 
+下文留存未配置模型时的查询基线。真实 DeepSeek 问答使用单独的本机隐藏入口。[当前入口、验收与后续步骤](deepseek-local-acceptance.md)
+
 2026-12-05。开发分支 `codex/ai-history-preview`。从本机专用地址 `http://127.0.0.1:18464/?preview=ai#ai` 进入。普通首页和侧栏隐藏此页，直接访问普通 `/#ai` 会回到首页。服务默认不注册 AI 查询路由，启动预览需显式设置 `OCEAN_AI_LOCAL_PREVIEW=1`。
 
 | 本机核验 | 可复查的结果 |

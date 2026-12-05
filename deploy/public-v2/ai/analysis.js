@@ -97,7 +97,7 @@
       if (type==="done") {
         finished=true;
         if (value!=="online" && value!=="scope") {
-          const notices={quota:"模型额度暂不可用。",unverified_numbers:"模型表述中的数值未通过核对。",
+          const notices={quota:"模型额度暂不可用。",unverified_numbers:"模型表述中的数值未通过核对。",truncated:"模型回答超出长度限制。",
             invalid_response:"模型返回的查询条件无法核对。"};
           turn.notice=notices[value] || "在线模型暂不可用。";
           if (turn.evidence.length) turn.notice+="以上为 Ocean 数据查询结果。";
