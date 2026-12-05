@@ -1,4 +1,4 @@
-"""Package the approved anonymous AI interface on the verified annual public release."""
+"""Build a local review copy of the current public site with the historical AI tools."""
 import argparse
 import json
 import os
@@ -10,7 +10,7 @@ from build_public_region import ROOT, WEB, checked, encoded, replace_once, sha
 from build_private_year import digest
 
 
-PARENT = "45b77187da9bf997cfff44be71e5d218463b8e722de543678925e90f20eceed0"
+PARENT = "960e31df5cd18fdcab6fc6a9f7140833c3f396a52710742da6614f46f17209f5"
 ASSETS = ROOT / "deploy/public-v2/ai"
 
 
@@ -21,6 +21,7 @@ def public_sources():
         "effort": ("annual-effort-public.md", "固定圈全年均用"),
         "front": ("annual-front-strength.md", "数据来自 Xing"),
         "release": ("annual-regional-recommendations.md", "2026-12-04，青岛网页"),
+        "sst": ("historical-sst-preview.md", "海温读数来自"),
     }
     excerpts = {}
     for key, (name, opening) in entries.items():
@@ -53,6 +54,14 @@ def build(parent, target):
         html = replace_once(html, "</body>", '<script src="analysis.js"></script>\n</body>')
         shell = replace_block(parent_text(WEB+"prototype-shell.js"), '    if(view==="ai"){', '\n    }', '')
         shell = replace_once(shell, "activeRequest=request;", 'activeRequest=request;\n    if(view==="ai")return;')
+        anchor = '  const params = new URLSearchParams(location.search);'
+        shell = replace_once(shell, anchor, anchor + '''
+  if (["localhost", "127.0.0.1", "[::1]"].includes(location.hostname) && params.get("preview") === "ai") {
+    views.set("ai", "AI 分析");
+  }''')
+        old_shell = old["files"][WEB+"prototype-shell.js"]
+        html = replace_once(html, f'prototype-shell.js?v={old_shell[:16]}',
+                            f'prototype-shell.js?v={sha(shell.encode())[:16]}')
         server = parent_text("server.py")
         install = """public_readers = {}
 def register(router):
@@ -64,7 +73,9 @@ def register(router):
         server = server.replace("app.include_router(", "register(")
         server = replace_once(server,'@app.get("/api/classroom/dates")',install+'\n@app.get("/api/classroom/dates")')
         server = replace_once(server,'app.mount("/", legacy_server.app)',
-                              'from ai_chat import install\ninstall(app,catalog,identity["release_id"],public_readers)\napp.mount("/", legacy_server.app)')
+                              'import os\nif os.environ.get("OCEAN_AI_LOCAL_PREVIEW") == "1":\n'
+                              '    from ai_chat import install\n    install(app,catalog,identity["release_id"],public_readers)\n'
+                              'app.mount("/", legacy_server.app)')
         updates = {WEB+"index.html":html.encode(), WEB+"prototype-shell.js":shell.encode(), "server.py":server.encode()}
         updates["ai_public_sources.json"] = public_sources()
         for name in ("analysis.js","analysis.css","ai_evidence.py","ai_chat.py"):

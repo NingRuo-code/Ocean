@@ -1,5 +1,7 @@
 # 青岛 AI 分析候选
 
+本文留存 12 月 4 日的候选操作记录。12 月 5 日起，Q93 要求先在独立分支完成本机隐藏预览并由负责人验收。当前操作使用[本机复核说明](historical-ai-review.md)。
+
 2026-12-04。青岛回环端口 18321 提供独立的匿名问答候选，systemd 单元为 `ocean-ai-candidate-8b25f14b047e`。发行号 `8b25f14b047e`，ZIP SHA-256 为 `fa28676bb3d69720c6c5f303c6bc8d7581df71ec4a7a792361d316492f5f24f8`。公网仍提供 `45b77187da9b`。本地独立解压包和经管理员连接到青岛候选的 Edge 均已复演。实际模型调用返回 `unconfigured`。[分项回执](ai-analysis-candidate.json) · [访谈与验收标准](../../plans/ocean-ai-analysis-2026-12-04.md)
 
 | 核验项 | 实测结果 |

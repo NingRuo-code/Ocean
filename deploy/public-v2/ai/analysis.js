@@ -96,7 +96,7 @@
       if (type==="error") {turn.notice=value;turn.retry=true;finished=true;}
       if (type==="done") {
         finished=true;
-        if (value!=="online") {
+        if (value!=="online" && value!=="scope") {
           const notices={quota:"模型额度暂不可用。",unverified_numbers:"模型表述中的数值未通过核对。",
             invalid_response:"模型返回的查询条件无法核对。"};
           turn.notice=notices[value] || "在线模型暂不可用。";

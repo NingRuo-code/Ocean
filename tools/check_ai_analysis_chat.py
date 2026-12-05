@@ -52,7 +52,13 @@ def provider():
 
 def verify(root):
     sys.path[:0] = [str(root), str(root/"backend")]
-    import server
+    with patch.dict(os.environ, OCEAN_AI_LOCAL_PREVIEW="1"):
+        import server
+    from ai_chat import supported_numbers
+    sample = [dict(text="海温 -0.5 °C。", rows=[], sources=[dict(href="/api/ai/sst/2024-01-01")])]
+    assert supported_numbers("海温 −0.5 摄氏度。", sample)
+    assert not supported_numbers("海温 0.5 °C。", sample)
+    assert not supported_numbers("有 2024 个样本。", sample)
     with TestClient(server.app) as c:
         release = c.get("/api/release").json()["release_id"]
         def ask(question, context=None):
@@ -88,7 +94,28 @@ def verify(root):
             assert article["release_id"]==release and article["repository"]["passage"] in docs["text"]
             assert c.get("/api/ai/sources/private").status_code==404
             assert ask("哪里作业最多？")["clarify"]
+            pacific = ask("9月2日，西经150°、南纬20°的历史海温是多少？")
+            assert "25.0 °C" in texts(pacific) and "全球图层格内平均" in texts(pacific)
+            point = c.get(pacific["evidence"][0]["sources"][0]["href"]).json()
+            assert point["center"] == [-149.5,-19.5] and point["release_id"] == release
+            assert point["source_file"].startswith("20240902") and point["resolution_deg"] == 1
+            assert "2024-09-01" in texts(ask("前一天呢？", pacific["context"][0]))
+            assert ask("这个位置的努力量呢？", pacific["context"][0])["clarify"]
+            east = ask("9月2日 123.125°E, 27.875°N 的海温")
+            assert "30.5 °C" in texts(east) and "0.05°" in texts(east)
+            assert "全球图层格内平均" in texts(ask("换全球图层呢？", east["context"][0]))
+            assert "6168" in texts(ask("同日主圈推荐呢？", east["context"][0]))
+            assert "缺少有效水温" in texts(ask("9月2日 (85, 35) 海温"))
+            assert "25.0 °C" in texts(ask("150°W, 20°S",ask("9月2日海温")["context"][0]))
+            assert c.get("/api/ai/sst/2024-02-29?lon=-180&lat=90").json()["center"] == [-179.5,89.5]
+            assert c.get("/api/ai/sst/2024-02-29?lon=180&lat=-90").json()["center"] == [-179.5,-89.5]
+            assert c.get("/api/ai/sst/2024-09-02?lon=116&lat=22").json()["center"] == [116.025,22.025]
+            assert c.get("/api/ai/sst/2024-09-02?lon=128&lat=34").json()["layer"] == "global"
+            assert c.get("/api/ai/sst/2024-09-02?lon=181&lat=0").status_code == 422
+            assert c.get("/api/ai/sst/2025-01-01?lon=123&lat=28").status_code == 404
         with provider() as fake:
+            future = ask("明天主圈推荐哪个格？")
+            assert future["done"] == ["scope"] and not future["evidence"] and not fake.calls
             online = ask("换个说法，这片海域推荐点后来表现怎样？")
             assert online["done"]==["online"] and online["answer"] and len(fake.calls)==2
             assert "354.23" in fake.calls[-1]["messages"][-1]["content"]
@@ -101,7 +128,8 @@ def verify(root):
         return dict(release_id=release,comparison=3331,main=6168,month=["13/30","6/20"],
                     common_dates=20,history=7,missing_states=3,source_lookup=True,
                     model_transport="loopback protocol fixture",quota_fallback=True,
-                    answer_stage_outage_retained_evidence=True,live_model_test=False)
+                    answer_stage_outage_retained_evidence=True,live_model_test=False,
+                    global_sst_c=25.0,regional_sst_c=30.5,missing_sst=True,historical_only=True)
 
 
 if __name__=="__main__":

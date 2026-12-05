@@ -1,7 +1,7 @@
 """Read approved release queries in process. All metrics retain their original scope."""
 import json
 from datetime import date, timedelta
-from decimal import Decimal
+from decimal import Decimal, ROUND_FLOOR
 from functools import lru_cache
 from pathlib import Path
 from typing import Literal
@@ -13,6 +13,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 CENTERS = {"对照圈": (119.125, 24.875), "主圈": (124.0, 30.0)}
 DOCS = {
+    "sst": ("历史海温", "海图 · 海温读数", "海图提供逐日全球和区域历史海温，查询结果按所在海格展示。", "/api/classroom/dates"),
     "effort": ("努力量与覆盖", "GFW v3.0.0 · 数据字典", "捕捞努力量是 AIS 表观捕捞活动的船·小时。有记录的零小时、无记录且覆盖未知、带标记的估算分别保留。实测评分只计真实记录。圈内汇总的格网和面积分摊方法见对应查询的 method。", "https://zenodo.org/records/14982712"),
     "selection": ("首选格与事后排名", "区域推荐 · 选格规则", "在查询半径内筛选合格海格，首选取预计努力量最高者。排序相同时按距圈心距离、格号处理。实测名次只比较有真实记录的合格候选格；并列情况单列。七天历史为同一格截至目标日的七个日历日。", "/api/classroom/dates"),
     "front": ("锋面与模型输入", "环境观测 · 使用范围", "页面的事后锋面强度是历史环境观测。单格详情记录冻结预测的截止时点和当时使用的历史努力量。不能从目标日出现锋面或两组值同时变化推断锋面导致了作业量差异。", "https://zenodo.org/records/20356239"),
@@ -31,14 +32,22 @@ class Area(BaseModel):
         return f"{name}（{self.lon:g}°E、{self.lat:g}°N，{self.radius} km）"
 
 
+class SeaPoint(BaseModel):
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
+    lon: float = Field(ge=-180, le=180)
+    lat: float = Field(ge=-90, le=90)
+
+
 class Intent(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    operation: Literal["recommendation", "cell", "effort", "compare", "dates", "docs", "clarify"]
+    operation: Literal["recommendation", "cell", "effort", "compare", "dates", "docs", "clarify", "sst", "future"]
+    point: SeaPoint | None = None
+    sst_layer: Literal["auto", "global"] = "auto"
     start: date | None = None
     end: date | None = None
     areas: list[Area] = Field(default_factory=list, max_length=2)
     cell: int | None = Field(default=None, ge=0, lt=13824)
-    topics: list[Literal["effort", "selection", "front", "release"]] = Field(default_factory=list, max_length=4)
+    topics: list[Literal["effort", "selection", "front", "release", "sst"]] = Field(default_factory=list, max_length=5)
     clarification: str = Field(default="", max_length=220)
 
 
@@ -54,7 +63,7 @@ def excerpts():
 def document(key, release):
     title, section, body, source = DOCS[key]
     return dict(id=key, title=title, section=section, text=body, source=source,
-                release_id=release, applies="2024 年当前公开海域", repository=excerpts()[key])
+                release_id=release, applies="2024 年全球及东海区域海温" if key=="sst" else "2024 年当前公开海域", repository=excerpts()[key])
 
 
 def result(text, links=(), *, columns=(), rows=()):
@@ -63,6 +72,56 @@ def result(text, links=(), *, columns=(), rows=()):
 
 def hours(x):
     return "缺实测" if x is None else f"{x:,.2f}"
+
+
+@lru_cache(maxsize=4)
+def sst_raster(day, layer):
+    folder = {"global": "chart-sst-global", "regional": "chart-sst"}[layer]
+    path = Path(__file__).with_name("frontend") / "prototype/data" / folder / f"{day.isoformat()}.json"
+    field = json.loads(path.read_bytes())
+    if field["date"] != day.isoformat():
+        raise ValueError("SST archive date mismatch")
+    return field
+
+
+def sst_at(day, point, layer, release):
+    # Cell edges are inclusive on the west and south. Both dateline labels denote the same meridian.
+    lon = -180 if point.lon == 180 else point.lon
+    which = "global" if layer == "global" else "regional"
+    field = sst_raster(day, which)
+    def index(grid):
+        def axis(value, first, step):
+            offset = (Decimal(str(value)) - Decimal(str(first))) / Decimal(str(step)) + Decimal("0.5")
+            return int(offset.to_integral_value(rounding=ROUND_FLOOR))
+        return axis(lon, grid["lon0"], grid["dlon"]), axis(point.lat, grid["lat0"], grid["dlat"])
+    g = field["grid"]
+    x, y = index(g)
+    if which == "regional" and not (0 <= x < g["nx"] and 0 <= y < g["ny"]):
+        which = "global"
+        field = sst_raster(day, which)
+        g = field["grid"]
+        x, y = index(g)
+    if point.lat == 90:
+        y = g["ny"] - 1
+    value = next((v * field["bin_c"] for row, start, count, v in field["runs"]
+                  if row == y and start <= x < start + count), None)
+    return dict(day=day, release_id=release, query=point.model_dump(), layer=which,
+                center=[round(g["lon0"] + x*g["dlon"], 5), round(g["lat0"] + y*g["dlat"], 5)],
+                resolution_deg=g["dlon"], bin_c=field["bin_c"], temperature_c=value,
+                status="missing" if value is None else "available",
+                source=field["source"] if which=="global" else field["product"],
+                source_file=field["source"]["file"] if which=="global" else field["source_file"])
+
+
+def sst_result(day, point, layer, release):
+    row = sst_at(day, point, layer, release)
+    label = "全球图层格内平均海温" if row["layer"]=="global" else "区域水温"
+    value = "缺少有效水温观测" if row["temperature_c"] is None else f"{row['temperature_c']:.1f} °C"
+    query = urlencode(dict(lon=point.lon, lat=point.lat, layer=layer))
+    lon, lat = row["center"]
+    return result(f"{day} UTC，格心（经度 {lon:g}°，纬度 {lat:g}°）的{label}：{value}。"
+                  f"NOAA GHRSST 夜间分析，{row['resolution_deg']:g}° 海格，按 {row['bin_c']} °C 分箱。",
+                  [citation("所选坐标的同版海温及来源", f"/api/ai/sst/{day}?{query}")])
 
 
 def daily_route(day, area, name="recommendation"):
