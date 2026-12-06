@@ -77,7 +77,7 @@ export async function checkSharedChart(c,{base,output,width,height,publicDays}) 
   assert.match(await run(id("region-hours")+".textContent"),/329\.06.+305\.53/);
   assert.equal(await run(id("region-coordinates")+".hidden"),true);
   await area("free",50,119.375,24.875);await grid(3462);
-  await area("comparison",10);await ready(id("region-detail")+".textContent.includes('圈内 1 个合格候选')");
+  await area("comparison",20);await ready(id("region-detail")+".textContent.includes('圈内 1 个合格候选')");
   await area("comparison",100);await ready(id("region-detail")+".textContent.includes('圈内 31 个合格候选')");
   await area("comparison");await grid(3331);
   await run(id("region-action")+".value='probe'");await clickGeo(...center);await ready("!"+id("region-coordinates")+".hidden");

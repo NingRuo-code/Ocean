@@ -1,0 +1,70 @@
+{
+  "release": "sha256:7a63f0762816fc5a199926f13804235ef22eefbf446c7f0f14b1993847f1cd1f",
+  "checkedAt": "2026-12-06T01:48:34.208Z",
+  "results": [
+    {
+      "width": 1440,
+      "height": 900,
+      "cases": [
+        {
+          "km": 20,
+          "candidates": 1,
+          "cell": 3460
+        },
+        {
+          "km": 50,
+          "candidates": 9,
+          "cell": 3331
+        },
+        {
+          "km": 100,
+          "candidates": 31,
+          "cell": 3462
+        }
+      ]
+    },
+    {
+      "width": 1366,
+      "height": 768,
+      "cases": [
+        {
+          "km": 20,
+          "candidates": 1,
+          "cell": 3460
+        },
+        {
+          "km": 50,
+          "candidates": 9,
+          "cell": 3331
+        },
+        {
+          "km": 100,
+          "candidates": 31,
+          "cell": 3462
+        }
+      ]
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "cases": [
+        {
+          "km": 20,
+          "candidates": 1,
+          "cell": 3460
+        },
+        {
+          "km": 50,
+          "candidates": 9,
+          "cell": 3331
+        },
+        {
+          "km": 100,
+          "candidates": 31,
+          "cell": 3462
+        }
+      ]
+    }
+  ],
+  "errors": []
+}
