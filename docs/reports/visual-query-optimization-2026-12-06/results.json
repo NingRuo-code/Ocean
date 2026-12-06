@@ -1,0 +1,84 @@
+{
+  "front_days_exact": 366,
+  "effort_windows_exact": 276,
+  "effort_days_sampled": 92,
+  "front_median_bytes_before": 1482750.0,
+  "front_median_bytes_after": 211865.5,
+  "effort_median_bytes_before": 171878.0,
+  "effort_median_bytes_after": 13312.0,
+  "local_http_stack_ms": {
+    "full": {
+      "median": 19.50169999327045,
+      "samples": 20
+    },
+    "window": {
+      "median": 3.8128000014694408,
+      "samples": 20
+    }
+  },
+  "scope": "Exact same regional records and native display overview values. TestClient timings include HTTP ASGI/serialization, exclude network/browser. No full GPU cube implementation.",
+  "browser": {
+    "scope": "same in-app browser, local servers, same selected day/view; start of front request to first overview SVG construction, excludes full page navigation and compositor paint; temporary preview instrumentation only",
+    "fresh": [
+      {
+        "day": "2024-02-12",
+        "baseline_ms": 173.4,
+        "candidate_ms": 59.1
+      },
+      {
+        "day": "2024-04-15",
+        "baseline_ms": 110.1,
+        "candidate_ms": 79.9
+      },
+      {
+        "day": "2024-06-17",
+        "baseline_ms": 66.4,
+        "candidate_ms": 98.9
+      },
+      {
+        "day": "2024-09-16",
+        "baseline_ms": 105.5,
+        "candidate_ms": 55.1
+      },
+      {
+        "day": "2024-11-18",
+        "baseline_ms": 105.6,
+        "candidate_ms": 76.2
+      }
+    ],
+    "warm_baseline_ms": [
+      146.4,
+      56.9,
+      73.7,
+      53,
+      42.8
+    ],
+    "warm_candidate_ms": [
+      187.7,
+      60.6,
+      50.2,
+      56.2,
+      50.4
+    ],
+    "initial_json_candidate_warm_baseline_ms": [
+      88.5,
+      73.8,
+      58.1,
+      52.2
+    ],
+    "initial_json_candidate_warm_ms": [
+      117.7,
+      84.3,
+      62.7,
+      89.4
+    ],
+    "checks": [
+      "163 same-view recorded markers retained",
+      "activity switch hides all markers",
+      "global front view verified",
+      "rapid date switch ends at current day",
+      "pan redraw updates visible markers"
+    ],
+    "known_unrelated_console": "MutationObserver observe non-Node error also present in previous release; not classified as a clean-console pass"
+  }
+}

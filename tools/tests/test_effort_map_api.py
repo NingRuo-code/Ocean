@@ -32,4 +32,11 @@ class EffortMapTests(unittest.TestCase):
     def test_unpublished_date_is_not_replaced_with_zero(self):
         self.assertEqual(self.client.get('/api/classroom/dates/2025-01-01/effort-map').status_code,404)
 
+    def test_view_bounds_keep_real_zero_and_exclude_outside(self):
+        r=self.client.get('/api/classroom/dates/2024-07-28/effort-map?bbox=118,18,120,20')
+        self.assertEqual([c['cell'] for c in r.json()['cells']],[0])
+        self.assertEqual(r.json()['cells'][0]['hours'],0)
+        for invalid in ['118,18,nan,20','118,18,170,20','120,20,118,18','118,18,120']:
+            self.assertEqual(self.client.get('/api/classroom/dates/2024-07-28/effort-map',params={'bbox':invalid}).status_code,422)
+
 if __name__=='__main__':unittest.main()

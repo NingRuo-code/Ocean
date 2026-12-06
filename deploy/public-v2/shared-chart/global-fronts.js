@@ -1,14 +1,15 @@
 /* One-degree display overview; precise local source patches take precedence. */
 const OceanGlobalFronts = (() => {
   const index = __GLOBAL_FRONT_INDEX__;
-  const cache = new Map(), pending = new Set(), failed = new Set();
+  const cache = new Map(), pending = new Map(), failed = new Map();
   function load(day) {
-    if (cache.has(day) || pending.has(day) || failed.has(day) || !index[day]) return;
-    pending.add(day);
-    const script=document.createElement('script');
-    script.src='assets/front-overview/'+index[day];
-    script.onload=()=>script.remove();
-    script.onerror=()=>{pending.delete(day);failed.add(day);script.remove();};
+    if (cache.has(day) || pending.has(day) || (failed.get(day)||0)>Date.now() || !index[day]) return;
+    for(const [old,script] of pending)if(old!==day){script.remove();pending.delete(old);}
+    const script=document.createElement('script');pending.set(day,script);
+    // The hash pins the source bundle while browser caching reuses a single day.
+    script.src='/api/front-overview/'+day+'.js?v='+index[day];
+    script.onload=()=>{if(pending.get(day)===script)pending.delete(day);script.remove();};
+    script.onerror=()=>{if(pending.get(day)===script)pending.delete(day);failed.set(day,Date.now()+5000);script.remove();};
     document.head.append(script);
   }
   function receive(day,data) {
