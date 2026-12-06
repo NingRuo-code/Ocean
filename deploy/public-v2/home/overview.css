@@ -1,0 +1,20 @@
+.overview-hero { padding: 12px 0 10px; }
+.overview-pick {
+  display: flex; align-items: baseline; flex-wrap: wrap; gap: .65em;
+  margin-top: 24px; color: var(--body); min-height: 38px;
+}
+.overview-pick strong { font-size: 28px; line-height: 1.2; color: var(--ink); font-variant-numeric: tabular-nums; }
+.overview-hero .hero-actions { margin-top: 18px; }
+.overview-hero [hidden] { display: none; }
+.ctx .scope-shortcut { gap: 6px; }
+.ctx .scope-shortcut:hover { background: var(--card-2); }
+.scope-coordinates {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  white-space: nowrap; overflow: hidden; clip-path: inset(50%);
+}
+.rail .rail-guide { text-decoration: none; }
+@media (max-width: 820px) {
+  .rail .rail-guide { display: none; }
+  .overview-hero { padding: 0; }
+  .overview-pick { margin-top: 18px; }
+}
