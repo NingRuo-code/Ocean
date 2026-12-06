@@ -1,0 +1,40 @@
+.effort-week { container-type: inline-size; }
+.effort-week header { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.effort-week h3 { margin: 0; }
+.effort-week .effort-unit { font-size: 12px; color: var(--muted); }
+.effort-week .effort-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; margin-top: 14px; }
+.effort-day {
+  display: grid; justify-items: center; align-content: end; gap: 5px;
+  padding: 6px 2px; border-radius: var(--r-sm); min-width: 0;
+}
+.effort-day:hover, .effort-day:focus-visible { background: var(--card-soft); }
+.effort-reading { font-size: 13px; line-height: 1.3; color: var(--ink); font-variant-numeric: tabular-nums; }
+.effort-track {
+  display: flex; align-items: flex-end; justify-content: center; width: 100%; height: 46px;
+  border-bottom: 1px solid var(--hairline);
+}
+.effort-track i { width: min(44%, 34px); height: var(--effort-size); background: var(--teal); border-radius: 3px 3px 0 0; }
+.effort-day[data-state="measured"] .effort-track i { min-height: 1px; }
+.effort-day[data-state="zero"] .effort-track i { height: 2px; }
+.effort-day[data-state="unmeasured"] .effort-track i { height: 0; border-bottom: 2px dashed var(--muted); background: none; }
+.effort-date { font-size: 12px; color: var(--muted); }
+.effort-day[aria-current] .effort-date { color: var(--ink); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.effort-day[aria-current]:not([data-state="unmeasured"]) .effort-track i { background: var(--coral); }
+@container (max-width: 550px) {
+  .effort-week .effort-days { grid-template-columns: 1fr; gap: 0; margin-top: 10px; }
+  .effort-day {
+    grid-template-columns: 3em minmax(0, 1fr) minmax(7ch, auto);
+    grid-template-areas: "date bar value"; align-items: center; gap: 12px; padding: 5px 4px; min-height: 32px;
+  }
+  .effort-date { grid-area: date; justify-self: start; }
+  .effort-reading { grid-area: value; justify-self: end; }
+  .effort-track {
+    grid-area: bar; align-items: center; justify-content: flex-start;
+    height: 6px; border: 0; background: var(--hairline); border-radius: 2px;
+  }
+  .effort-track i { height: 100%; width: var(--effort-size); border-radius: 2px; }
+  .effort-day[data-state="measured"] .effort-track i { min-width: 1px; }
+  .effort-day[data-state="zero"] .effort-track i { width: 2px; height: 100%; }
+  .effort-day[data-state="unmeasured"] .effort-track { background: none; }
+  .effort-day[data-state="unmeasured"] .effort-track i { width: 12px; }
+}
