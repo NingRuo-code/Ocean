@@ -32,7 +32,7 @@ try {
   await c.send("Page.navigate",{url:base+"/?day=2024-09-02&lon=119.125&lat=24.875&radius_km=50#home"});
   await waitFor(c,ready,20000);
   const texts=await c.evaluate("[...document.querySelectorAll('.overview-card')].map(b=>b.querySelector('.card-title').textContent)");
-  assert.deepEqual(texts,["查看区域预测","打开海图"]);
+  assert.deepEqual(texts,["查看区域预测","打开海图","AI 分析"]);
   assert.equal(await c.evaluate("document.querySelectorAll('#homePick,.area-card,.home-features,.hero-actions').length"),0);
   assert.ok(await c.evaluate("document.querySelector('.rail-guide').offsetWidth>0"));
   assert.equal((await fetch(base+"/ocean-guide.html")).status,200);
@@ -40,6 +40,9 @@ try {
   const desktop = await rects();
   assert.equal(desktop[0].y,desktop[1].y);
   assert.ok(desktop[0].height>=150 && desktop[1].left>desktop[0].right);
+  assert.ok(desktop[2].top>desktop[0].bottom);
+  assert.equal(desktop[2].left,desktop[0].left);
+  assert.equal(desktop[2].right,desktop[1].right);
   assert.equal(queries.length,0);
 
   // Clicking the card background outside its text opens the selected region.
@@ -69,6 +72,15 @@ try {
   const mobile = await rects();
   assert.equal(mobile[0].x,mobile[1].x);
   assert.ok(mobile[1].top>mobile[0].bottom && mobile[1].right<=390);
+  assert.ok(mobile[2].top>mobile[1].bottom && mobile[2].right<=390);
+  await click('.overview-card[data-go=ai] .card-description');
+  await waitFor(c,"location.hash==='#ai' && document.querySelector('#ai-question').offsetWidth>0");
+  assert.equal(await c.evaluate("document.querySelector('#ctxDate').value"),"2024-08-22");
+  assert.equal(await c.evaluate("document.querySelector('#ctxRadius').textContent"),"20 km");
+  const aiScope = new URL(await c.evaluate("location.href")).searchParams;
+  for(const [key,value] of Object.entries({day:"2024-08-22",lon:"124",lat:"30",radius_km:"20"})) assert.equal(aiScope.get(key),value);
+  await c.evaluate("history.back()");
+  await waitFor(c,"location.hash==='#home' && "+ready);
   await c.evaluate("document.querySelector('.overview-card[data-go=map]').focus()");
   await c.send("Input.dispatchKeyEvent",{type:"keyDown",key:"Enter",code:"Enter",text:"\r",windowsVirtualKeyCode:13});
   await c.send("Input.dispatchKeyEvent",{type:"keyUp",key:"Enter",code:"Enter",windowsVirtualKeyCode:13});
@@ -78,5 +90,5 @@ try {
   await click("#moreBtn");
   assert.ok(await c.evaluate("document.querySelector('#extraNav a[href=\"ocean-guide.html\"]').offsetWidth>0"));
   assert.deepEqual(errors,[]);
-  console.log("Verified the two full-card entrances, desktop/phone layout, scope and date persistence, zero home recommendation queries and region results 3331/6168.");
+  console.log("Verified all three overview cards, desktop/phone layout, AI scope and back navigation, zero home recommendation queries and region results 3331/6168.");
 } finally { await browser.close(); }

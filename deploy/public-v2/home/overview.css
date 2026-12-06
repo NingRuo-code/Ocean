@@ -15,6 +15,11 @@
   transition: border-color .16s;
 }
 .overview-card.chart-card { --accent: var(--teal); }
+.overview-card.analysis-card { --accent: #b7a4d5; grid-column: 1 / -1; }
+[data-theme=light] .analysis-card { --accent: #76608f; }
+@media (min-width: 601px) {
+  .overview-card.analysis-card { min-height: 132px; }
+}
 .overview-card:hover, .overview-card:focus-visible {
   background-color: var(--card-2); border-color: var(--accent);
 }
@@ -37,6 +42,9 @@
 }
 .chart-card .card-pattern {
   background: repeating-radial-gradient(ellipse at 105% -30%, transparent 0 11px, currentColor 12px 13px, transparent 14px 19px);
+}
+.analysis-card .card-pattern {
+  background: radial-gradient(circle, currentColor 1.5px, transparent 2px) right top / 14px 14px;
 }
 .ctx .scope-shortcut { gap: 6px; }
 .ctx .scope-shortcut:hover { background: var(--card-2); }

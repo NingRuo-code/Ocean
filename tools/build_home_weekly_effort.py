@@ -66,7 +66,7 @@ def build(parent, output):
         usability_css = replace_once(read("ocean-usability.css"), ".ctx .chip:first-of-type{display:none!important}", "")
         guide = replace_once(read("ocean-guide.html"), "点击“更改海域”输入中心坐标和公里半径",
                              "点击顶部“所选海域”查看或修改中心坐标与半径")
-        guide = replace_once(guide, "首页的东海案例用于快速体验完整流程。", "首页可进入区域预测或海图，点击七日努力量中的日期可打开当天回放。")
+        guide = replace_once(guide, "首页的东海案例用于快速体验完整流程。", "首页可进入区域预测、海图或 AI 分析，点击七日努力量中的日期可打开当天回放。")
         updates = {WEB+"ocean-guide.html": guide.encode()}
         for name, content, old_length in [("prototype-shell.js", shell, 16), ("styles/ocean-shell.css", css, 12),
                                           ("ocean-usability.js", overview_usability(read("ocean-usability.js")), 12),
