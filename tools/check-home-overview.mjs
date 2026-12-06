@@ -3,11 +3,20 @@ import {launchBrowser, waitFor} from "./lib/browser-driver.mjs";
 
 const base = process.argv[2];
 const browser = await launchBrowser(process.env.EDGE || "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe");
-const c = browser.cdp, errors = [];
-c.onEvent(e => { if (e.method === "Runtime.exceptionThrown") errors.push(e.params.exceptionDetails.exception?.description); });
+const c = browser.cdp, errors = [], queries = [];
+c.onEvent(event => {
+  if (event.method === "Runtime.exceptionThrown") errors.push(event.params.exceptionDetails.exception?.description);
+  if (event.method === "Network.requestWillBeSent" && new URL(event.params.request.url).pathname.endsWith("/recommendation")) {
+    queries.push(new URL(event.params.request.url));
+  }
+});
 const click = selector => c.evaluate(`document.querySelector(${JSON.stringify(selector)}).click()`);
-const expectCell = cell => waitFor(c,`document.querySelector('#homePickCell')?.textContent === '${cell} 格'`,20000);
-async function selectArea(name,radius) {
+const ready = "document.querySelectorAll('#homeDays [data-state=measured]').length===7";
+async function home() {
+  await click('#navTop [data-view="home"]');
+  await waitFor(c, "location.hash==='#home' && " + ready);
+}
+async function selectArea(name, radius) {
   await click("#scopeShortcut");
   await waitFor(c,"document.querySelector('#scopeDialog').open");
   await c.evaluate(`(() => {
@@ -16,60 +25,58 @@ async function selectArea(name,radius) {
     f.radius.value=${JSON.stringify(String(radius))}; form.requestSubmit();
   })()`);
 }
+
 try {
-  await c.send("Runtime.enable"); await c.send("Page.enable");
+  for (const domain of ["Runtime","Page","Network"]) await c.send(domain+".enable");
   await c.send("Emulation.setDeviceMetricsOverride",{width:1440,height:900,deviceScaleFactor:1,mobile:false});
   await c.send("Page.navigate",{url:base+"/?day=2024-09-02&lon=119.125&lat=24.875&radius_km=50#home"});
-  await expectCell(3331);
-  assert.equal(await c.evaluate("document.querySelectorAll('.area-card,.home-features,.hero-actions .guide-link').length"),0);
+  await waitFor(c,ready,20000);
+  const texts=await c.evaluate("[...document.querySelectorAll('.overview-card')].map(b=>b.querySelector('.card-title').textContent)");
+  assert.deepEqual(texts,["查看区域预测","打开海图"]);
+  assert.equal(await c.evaluate("document.querySelectorAll('#homePick,.area-card,.home-features,.hero-actions').length"),0);
   assert.ok(await c.evaluate("document.querySelector('.rail-guide').offsetWidth>0"));
   assert.equal((await fetch(base+"/ocean-guide.html")).status,200);
-  await click("#homeOpenRegion");
-  await waitFor(c,"location.hash==='#region' && document.querySelector('#region-result').textContent.includes('3331')",25000);
-  await click('#navTop [data-view="home"]'); await expectCell(3331);
-  await selectArea("main",50); await expectCell(6168);
-  await waitFor(c,"location.hash==='#home' && document.querySelector('#homeDays [data-day=\"2024-09-02\"]').dataset.state==='measured'");
-  const current = await fetch(base+"/api/effort-replay/2024-09-02?lon=124&lat=30&radius_km=50").then(r=>r.json());
-  const number = await c.evaluate("document.querySelector('#homeDays [data-day=\"2024-09-02\"] .effort-reading').textContent");
-  assert.equal(number,current.evidence.reported_hours.toLocaleString("zh-CN",{minimumFractionDigits:2,maximumFractionDigits:2}));
-  await c.evaluate("const date=document.querySelector('#ctxDate');date.value='2024-01-26';date.dispatchEvent(new Event('change'));");
-  await waitFor(c,"document.querySelector('#homePickLabel').textContent==='当前选区暂无推荐格'");
-  await click("#homeChangeScope");
-  assert.ok(await c.evaluate("document.querySelector('#scopeDialog').open && document.querySelector('#scopeForm').elements.lon.valueAsNumber===124"));
-  await click("#scopeDialog [data-dismiss]");
-  await selectArea("comparison",20);
-  await waitFor(c,"location.hash==='#home' && document.querySelector('#ctxRadius').textContent==='20 km'");
-  assert.equal(new URL(await c.evaluate("location.href")).searchParams.get("day"),"2024-01-26");
-  await click('.hero-actions [data-go=map]');
-  await waitFor(c,"location.hash==='#map' && document.querySelector('#ctxRadius').textContent==='20 km'");
+  const rects = () => c.evaluate("[...document.querySelectorAll('.overview-card')].map(b=>b.getBoundingClientRect().toJSON())");
+  const desktop = await rects();
+  assert.equal(desktop[0].y,desktop[1].y);
+  assert.ok(desktop[0].height>=150 && desktop[1].left>desktop[0].right);
+  assert.equal(queries.length,0);
 
-  // Delay an old answer past a newer one even if the transport ignores cancellation.
-  // Also check a failed read can be retried without changing the selection.
-  await c.send("Page.addScriptToEvaluateOnNewDocument",{source:`{
-    const realFetch=window.fetch;
-    window.fetch=async (url,options)=>{
-      if(!String(url).includes('/recommendation?')) return realFetch(url,options);
-      if(window.failOnce){window.failOnce=false;return new Response('',{status:503});}
-      if(String(url).includes('lon=119.125')) {
-        const res=await realFetch(url,{...options,signal:undefined});
-        await new Promise(resolve=>window.finishOld=resolve);return res;
-      }
-      return realFetch(url,options);
-    };
-  }`});
-  await c.send("Page.navigate",{url:base+"/?day=2024-09-02&lon=119.125&lat=24.875&radius_km=50#home"});
-  await waitFor(c,"typeof window.finishOld==='function'");
-  await selectArea("main",50); await expectCell(6168);
-  await c.evaluate("window.finishOld(); new Promise(r=>setTimeout(r,100))"); await expectCell(6168);
-  await c.evaluate("window.failOnce=true");
+  // Clicking the card background outside its text opens the selected region.
+  const mouse={x:desktop[0].right-14,y:desktop[0].top+12,button:"left",clickCount:1};
+  await c.send("Input.dispatchMouseEvent",{type:"mousePressed",...mouse});
+  await c.send("Input.dispatchMouseEvent",{type:"mouseReleased",...mouse});
+  await waitFor(c,"location.hash==='#region' && document.querySelector('#region-result').textContent.includes('3331')",25000);
+  assert.ok(queries.length>0);
+  const before=queries.length;
+  await home(); await selectArea("main",50);
+  await waitFor(c,"location.hash==='#home' && new URLSearchParams(location.search).get('lon')==='124' && "+ready);
+  const number=await c.evaluate("document.querySelector('#homeDays [data-day=\"2024-09-02\"] .effort-reading').textContent");
+  const data=await fetch(base+"/api/effort-replay/2024-09-02?lon=124&lat=30&radius_km=50").then(r=>r.json());
+  assert.equal(number,data.evidence.reported_hours.toLocaleString("zh-CN",{minimumFractionDigits:2,maximumFractionDigits:2}));
+  assert.equal(queries.length,before);
+  await click('.overview-card[data-go=region] .card-description');
+  await waitFor(c,"location.hash==='#region' && document.querySelector('#region-result').textContent.includes('6168')");
+  await home();
+
+  const onHome=queries.length;
+  await c.evaluate("const date=document.querySelector('#ctxDate');date.value='2024-08-22';date.dispatchEvent(new Event('change'));");
+  await waitFor(c,"document.querySelector('#homeDays [data-day=\"2024-08-22\"]')?.dataset.state==='measured'");
   await selectArea("main",20);
-  await waitFor(c,"!document.querySelector('#homeRetry').hidden && document.querySelector('#homePickCell').textContent===''");
-  const retryResult=await fetch(base+"/api/classroom/dates/2024-09-02/recommendation?lon=124&lat=30&radius_km=20").then(r=>r.json());
-  await click("#homeRetry"); await expectCell(retryResult.recommendation.cell);
+  await waitFor(c,"document.querySelector('#ctxRadius').textContent==='20 km' && "+ready);
+  assert.equal(queries.length,onHome);
   await c.send("Emulation.setDeviceMetricsOverride",{width:390,height:844,deviceScaleFactor:1,mobile:true});
-  assert.ok(await c.evaluate("['#ctxDate','#scopeShortcut','#moreBtn'].every(s=>document.querySelector(s).offsetWidth>0) && !document.querySelector('.rail-guide').offsetWidth"));
+  const mobile = await rects();
+  assert.equal(mobile[0].x,mobile[1].x);
+  assert.ok(mobile[1].top>mobile[0].bottom && mobile[1].right<=390);
+  await c.evaluate("document.querySelector('.overview-card[data-go=map]').focus()");
+  await c.send("Input.dispatchKeyEvent",{type:"keyDown",key:"Enter",code:"Enter",text:"\r",windowsVirtualKeyCode:13});
+  await c.send("Input.dispatchKeyEvent",{type:"keyUp",key:"Enter",code:"Enter",windowsVirtualKeyCode:13});
+  await waitFor(c,"location.hash==='#map'");
+  const target = new URL(await c.evaluate("location.href"));
+  for(const [k,v] of Object.entries({day:"2024-08-22",lon:"124",lat:"30",radius_km:"20"})) assert.equal(target.searchParams.get(k),v);
   await click("#moreBtn");
   assert.ok(await c.evaluate("document.querySelector('#extraNav a[href=\"ocean-guide.html\"]').offsetWidth>0"));
   assert.deepEqual(errors,[]);
-  console.log("Verified scope and date changes, both formal circles, empty selection, stale/error recovery, map, region and help.");
+  console.log("Verified the two full-card entrances, desktop/phone layout, scope and date persistence, zero home recommendation queries and region results 3331/6168.");
 } finally { await browser.close(); }

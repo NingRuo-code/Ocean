@@ -1,13 +1,19 @@
         <div class="overview-hero">
-          <h1 class="hero serif" id="heroTitle">Ocean · 渔场向导</h1>
-          <p class="overview-pick" id="homePick" role="status">
-            <span id="homePickLabel">正在读取推荐…</span>
-            <strong id="homePickCell"></strong>
-          </p>
-          <div class="row hero-actions">
-            <button class="btn primary" id="homeOpenRegion" data-go="region"><svg class="i" aria-hidden="true"><use href="#i-target"/></svg>查看区域预测</button>
-            <button class="btn primary" id="homeChangeScope" hidden>更改海域</button>
-            <button class="btn primary" id="homeRetry" hidden>重新读取</button>
-            <button class="btn" data-go="map">打开海图</button>
+          <h1 class="overview-title serif" id="heroTitle"><span lang="en">Ocean</span><span class="title-dot" aria-hidden="true">·</span><span>渔场向导</span></h1>
+          <div class="overview-destinations">
+            <button class="overview-card region-card" type="button" data-go="region" aria-labelledby="homeRegionTitle" aria-describedby="homeRegionDescription">
+              <span class="card-pattern" aria-hidden="true"><i></i></span>
+              <svg class="card-icon i" aria-hidden="true"><use href="#i-target"/></svg>
+              <span class="card-title" id="homeRegionTitle">查看区域预测</span>
+              <span class="card-description" id="homeRegionDescription">查看候选海格与预计努力量</span>
+              <svg class="card-arrow i" aria-hidden="true"><use href="#i-send"/></svg>
+            </button>
+            <button class="overview-card chart-card" type="button" data-go="map" aria-labelledby="homeChartTitle" aria-describedby="homeChartDescription">
+              <span class="card-pattern" aria-hidden="true"></span>
+              <svg class="card-icon i" aria-hidden="true"><use href="#i-map"/></svg>
+              <span class="card-title" id="homeChartTitle">打开海图</span>
+              <span class="card-description" id="homeChartDescription">查看水温、锋面与捕捞活动</span>
+              <svg class="card-arrow i" aria-hidden="true"><use href="#i-send"/></svg>
+            </button>
           </div>
         </div>

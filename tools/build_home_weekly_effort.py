@@ -1,4 +1,4 @@
-"""Build the recommendation overview and seven-day effort chart on the public AI release."""
+"""Build the overview navigation cards and seven-day effort chart on the public AI release."""
 import argparse
 import json
 import os
@@ -36,18 +36,6 @@ def overview_html(html):
     <button class="ri" id="themeBtn"''')
 
 
-def regional_lookup(js):
-    js = replace_once(js, "  async function query() {", asset("recommendation.js") + "\n  async function query() {")
-    js = section(js, "      if (!catalog) {", "      const p=r.recommendation", '''      const {row:r, unavailable} = await recommendation(scope, signal);
-      if (signal.aborted) return;
-      if (unavailable==="date") {result.textContent=day+" 尚未开放区域推荐";return;}
-      const example=catalog.examples?.[day];
-      if (unavailable==="area") {result.textContent="这里暂未提供区域预测。可以继续浏览全球海温，或切换到研究海域。";exampleButton.hidden=!example;return;}
-      const path="/api/classroom/dates/"+day;
-''')
-    return replace_once(js, "activate,click,paint,dialog,remember}", "activate,click,paint,dialog,remember,recommendation}")
-
-
 def overview_usability(js):
     js = section(js, "  const home=document.", "  const names=", '''  const guideLink=el('a','使用说明','btn guide-link');
   guideLink.href='ocean-guide.html';guideLink.target='_blank';guideLink.rel='noopener';
@@ -72,21 +60,15 @@ def build(parent, output):
         shell = replace_once(shell, '$("homeWeekTitle").textContent=isolated?"这一周的活动记录 · 隔离演练":"这一周的活动记录";',
                              'if (view === "home") renderHomeEffort(week(), isolated);')
         shell = section(shell, '    $("areaName").textContent=', '    const isolated=', '')
-        shell = replace_once(shell, '  async function refresh({switchDay=false}={}) {',
-                             asset("overview.js") + '\n  async function refresh({switchDay=false}={}) {')
-        shell = replace_once(shell, '    const selection={...scope};\n    if(switchDay)',
-                             '    const selection={...scope};\n    if(view==="home") loadHomePick(selection,request);\n    if(switchDay)')
         shell = replace_once(shell, '$("replayScope").onclick=$("scopeToggle").onclick=',
-                             '$("homeRetry").onclick=()=>loadHomePick(scope,activeRequest);\n'
-                             '  $("scopeShortcut").onclick=$("homeChangeScope").onclick=$("replayScope").onclick=$("scopeToggle").onclick=')
+                             '$("scopeShortcut").onclick=$("replayScope").onclick=$("scopeToggle").onclick=')
         css = read("styles/ocean-shell.css") + "\n" + asset("weekly-effort.css") + "\n" + asset("overview.css")
         usability_css = replace_once(read("ocean-usability.css"), ".ctx .chip:first-of-type{display:none!important}", "")
         guide = replace_once(read("ocean-guide.html"), "点击“更改海域”输入中心坐标和公里半径",
                              "点击顶部“所选海域”查看或修改中心坐标与半径")
-        guide = replace_once(guide, "首页的东海案例用于快速体验完整流程。", "首页显示当前选区的推荐格，点击七日努力量中的日期可打开当天回放。")
+        guide = replace_once(guide, "首页的东海案例用于快速体验完整流程。", "首页可进入区域预测或海图，点击七日努力量中的日期可打开当天回放。")
         updates = {WEB+"ocean-guide.html": guide.encode()}
         for name, content, old_length in [("prototype-shell.js", shell, 16), ("styles/ocean-shell.css", css, 12),
-                                          ("region.js", regional_lookup(read("region.js")), 16),
                                           ("ocean-usability.js", overview_usability(read("ocean-usability.js")), 12),
                                           ("ocean-usability.css", usability_css, 12)]:
             payload = content.encode()
