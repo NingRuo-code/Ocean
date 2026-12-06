@@ -3,9 +3,12 @@ import {launchBrowser, waitFor} from "./lib/browser-driver.mjs";
 
 const base = process.argv[2];
 const browser = await launchBrowser(process.env.EDGE || "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe");
-const c = browser.cdp, errors = [], queries = [];
+const c = browser.cdp, errors = [], queries = [], researchFrames = [];
 c.onEvent(event => {
   if (event.method === "Runtime.exceptionThrown") errors.push(event.params.exceptionDetails.exception?.description);
+  if (event.method === "Network.requestWillBeSent" && new URL(event.params.request.url).searchParams.get("embedded") === "user") {
+    researchFrames.push(event.params.request.url);
+  }
   if (event.method === "Network.requestWillBeSent" && new URL(event.params.request.url).pathname.endsWith("/recommendation")) {
     queries.push(new URL(event.params.request.url));
   }
@@ -89,6 +92,21 @@ try {
   for(const [k,v] of Object.entries({day:"2024-08-22",lon:"124",lat:"30",radius_km:"20"})) assert.equal(target.searchParams.get(k),v);
   await click("#moreBtn");
   assert.ok(await c.evaluate("document.querySelector('#extraNav a[href=\"ocean-guide.html\"]').offsetWidth>0"));
+  await click('#moreDialog [data-dismiss]');
+  for (const width of [390,1440]) {
+    await c.send("Emulation.setDeviceMetricsOverride",{width,height:900,deviceScaleFactor:1,mobile:width===390});
+    const accountButton = '.rail button[aria-label="账号"]';
+    assert.ok(await c.evaluate(`document.querySelector('${accountButton}').offsetWidth>0`));
+    await click(accountButton);
+    await waitFor(c,"location.hash==='#user' && document.querySelector('.account-login:disabled')?.offsetWidth>0");
+    assert.equal(await c.evaluate("document.querySelector('#crumbView').textContent.trim()"),"/ 账号");
+    assert.equal(await c.evaluate("document.querySelector('.account-view').innerText.replace(/\\s/g,'')"),"账号登录开发中");
+    assert.equal(await c.evaluate("document.querySelectorAll('.account-view iframe,.account-view input,#personalServiceLink').length"),0);
+    await home();
+  }
+  await c.send("Page.navigate",{url:base+"/#user"});
+  await waitFor(c,"document.querySelector('.account-login:disabled')?.offsetWidth>0");
+  assert.deepEqual(researchFrames,[]);
   assert.deepEqual(errors,[]);
   console.log("Verified all three overview cards, desktop/phone layout, AI scope and back navigation, zero home recommendation queries and region results 3331/6168.");
 } finally { await browser.close(); }

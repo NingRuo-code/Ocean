@@ -37,10 +37,36 @@ def overview_html(html):
 
 
 def overview_usability(js):
+    js = replace_once(js, "user:'我的研究'", "user:'账号'")
     js = section(js, "  const home=document.", "  const names=", '''  const guideLink=el('a','使用说明','btn guide-link');
   guideLink.href='ocean-guide.html';guideLink.target='_blank';guideLink.rel='noopener';
 ''')
     return section(js, "  const edit=jump('更改海域');", "  $('region-locate')", "")
+
+
+def account_html(html):
+    html = replace_once(html, 'data-view="user" aria-label="本人"', 'data-view="user" aria-label="账号"')
+    html = replace_once(html, '<span class="lbl">本人</span>', '<span class="lbl">账号</span>')
+    return replace_block(html, '      <!-- ========== 本人 ========== -->', '      </section>', '''      <section class="view workspace-view account-view" data-view="user" aria-labelledby="accountTitle" hidden>
+        <header class="workspace-head"><h2 class="sec serif" id="accountTitle">账号</h2></header>
+        <button class="btn account-login" type="button" disabled>
+          <svg class="i" aria-hidden="true"><use href="#i-user"/></svg>登录<span class="small">开发中</span>
+        </button>
+      </section>''')
+
+
+def account_shell(shell):
+    # Keep #user bookmarks, but retire the research iframe and its file-preview bridge.
+    shell = section(shell, '    if(view==="user" && localFile){', '    const isolated=', '')
+    shell = section(shell, '  // Local file frames have opaque origins.',
+                    '  window.addEventListener("ocean-shell-map-context"', '')
+    shell = replace_once(shell, '      if(localFile && view==="user")syncPersonalPreview();\n      else moduleFrame.',
+                         '      moduleFrame.')
+    shell = replace_once(shell, '      if(localFile && view==="user")syncPersonalPreview();\n      else if(moduleFrame.contentDocument)',
+                         '      if(moduleFrame.contentDocument)')
+    shell = replace_once(shell, 'legacy+"?embedded="+view+(view==="user"?"&view=research":"")', 'legacy+"?embedded="+view')
+    shell = replace_once(shell, '    if(view==="user")return;\n', '')
+    return replace_once(shell, '    if(view==="ai"){', '    if(view==="ai" || view==="user"){')
 
 
 def build(parent, output):
@@ -55,6 +81,7 @@ def build(parent, output):
         html = replace_once(html, '<h3 id="homeWeekTitle">本周回放</h3>',
                             '<header><h3 id="homeWeekTitle">七日努力量</h3><span class="effort-unit" id="homeWeekUnit">船·小时</span></header>')
         html = replace_once(html, '<div class="day-grid" id="homeDays">', '<div class="effort-days" id="homeDays">')
+        html = account_html(html)
         shell = replace_block(read("prototype-shell.js"), "  function dayButtons() {", "  function showFront(",
                               (ASSETS / "weekly-effort.js").read_text(encoding="utf8") + "\n  function showFront(")
         shell = replace_once(shell, '$("homeWeekTitle").textContent=isolated?"这一周的活动记录 · 隔离演练":"这一周的活动记录";',
@@ -62,6 +89,7 @@ def build(parent, output):
         shell = section(shell, '    $("areaName").textContent=', '    const isolated=', '')
         shell = replace_once(shell, '$("replayScope").onclick=$("scopeToggle").onclick=',
                              '$("scopeShortcut").onclick=$("replayScope").onclick=$("scopeToggle").onclick=')
+        shell = account_shell(shell)
         css = read("styles/ocean-shell.css") + "\n" + asset("weekly-effort.css") + "\n" + asset("overview.css")
         usability_css = replace_once(read("ocean-usability.css"), ".ctx .chip:first-of-type{display:none!important}", "")
         guide = replace_once(read("ocean-guide.html"), "点击“更改海域”输入中心坐标和公里半径",
