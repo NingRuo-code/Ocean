@@ -92,7 +92,7 @@ def register(router):
         updates = {WEB+"index.html":html.encode(), WEB+"prototype-shell.js":shell.encode(), "server.py":server.encode()}
         updates[WEB+"ocean-usability.js"] = usability.encode()
         updates["ai_public_sources.json"] = public_sources()
-        for name in ("analysis.js","analysis.css","ai_evidence.py","ai_chat.py"):
+        for name in ("analysis.js","analysis.css","ai_evidence.py","ai_activity.py","ai_chat.py"):
             path = WEB+name if name.endswith((".js",".css")) else name
             updates[path] = (ASSETS/name).read_text(encoding="utf8").encode()
         stage = Path(tmp)/"site.zip"

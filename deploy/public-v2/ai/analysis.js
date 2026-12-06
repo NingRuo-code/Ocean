@@ -47,15 +47,16 @@
     card.replaceChildren(element("h3", turn.question));
     if (turn.answer) card.append(element("p",turn.answer,"ai-text"));
     for (const e of turn.evidence) {
-      if (!turn.answer) card.append(element("p", e.text, "ai-text"));
-      showTable(card,e);
+      if (!turn.answer && !turn.pending) card.append(element("p", e.summary || e.text, "ai-text"));
+      if (e.show_table !== false) showTable(card,e);
     }
     if (turn.evidence.length) {
       const details=element("details"), links=element("div",null,"ai-links");
       details.append(element("summary","查看依据"));
       details.open=wasOpen;
       for (const e of turn.evidence) {
-        if (turn.answer) details.append(element("p",e.text,"ai-text"));
+        if (turn.answer || e.summary || turn.pending) details.append(element("p",e.text,"ai-text"));
+        if (e.show_table === false) showTable(details,e);
         for (const source of e.sources) {
           if (!safeSource(source.href)) continue;
           const a=element("a",source.title); a.href=source.href; a.target="_blank"; a.rel="noopener noreferrer";

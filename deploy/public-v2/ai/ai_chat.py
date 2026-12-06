@@ -17,6 +17,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from ai_evidence import (CENTERS, DOCS, Area, Intent, SeaPoint, cell_result, citation, daily, daily_route,
                          document, period_result, period_rows, result, sst_at, sst_result)
+from ai_activity import activity_result, history_plan
 
 
 class PageSelection(SeaPoint):
@@ -213,11 +214,22 @@ def choose(turn, first, last):
                     screen_plan = candidate
             except (ValueError, OverflowError):
                 pass
+    try:
+        history = history_plan(turn, first, last, local_intent)
+    except (ValueError, OverflowError):
+        return Intent(operation="clarify", clarification="请核对要查的日期、坐标或查询半径。"), "scope"
+    if history:
+        # This intent already has a deterministic scope. Only the answer needs a model call.
+        configured = os.environ.get("OCEAN_SELECTION_AI_MODEL") and os.environ.get("OCEAN_SELECTION_AI_ENDPOINT")
+        if history.operation == "clarify":
+            return history, "scope"
+        return history, "online" if configured else "unconfigured"
     system = ("你是 Ocean 公共数据查询规划器。只返回一个 JSON 对象，遵循下面的 schema。日期使用 ISO。"
               "selection 为当前页面的日期、圈心和半径。问题明确给出的条件优先，当前或所选指 selection；其余追问沿用 previous。缺省用 selection。仅一个开放年份时可补年份。"
               "对照圈是 119.125,24.875，主圈是 124,30，正式圈默认 50 km。自由圈需确认半径。"
               "单日首选格编号、预计、实测、实测名次和高低差均用 recommendation。"
               "跨日期比较每日首选格用 compare，圈内汇总用 effort，单格/七天历史用 cell，资料原理/因果用 docs。"
+              "渔船平时常不常来、海域是否适合作业等问题用 activity_history。最近看截至所选日的七天，泛问历史看三十天，仅明确要求比较才查两个圈。"
               "查询历史海温用 sst，point 填用户指定的位置或圈心，西经南纬为负。明确选全球图层才填 global。"
               "海温可查全球，努力量和推荐限已公开区域。超出范围应说明。未来预测用 future。"
               "前一天只改日期；明确换圈则重新查推荐。缺必要条件用 clarify 并用中文追问。"
@@ -253,7 +265,7 @@ def choose(turn, first, last):
         return Intent(operation="clarify", clarification="请核对日期、格号或研究海域坐标，半径可选 10、20、30、50、100 km。"), state
 
 
-def evidence_events(reader, catalog, release, plan):
+def evidence_events(reader, catalog, release, plan, question=""):
     if plan.operation == "future":
         yield "clarify", "Ocean 可复核已归档的历史预测。请选择历史日期和海域，查看当时的推荐格、预计努力量及事后实测。"
         return
@@ -293,11 +305,15 @@ def evidence_events(reader, catalog, release, plan):
     ):
         yield "clarify", "这个日期范围超出当前公开年历。请在 2024-01-01 至 2024-12-31 之间选择。"
         return
-    if plan.operation not in ("compare","effort") and end != plan.start:
+    if plan.operation not in ("compare","effort","activity_history") and end != plan.start:
         yield "clarify", "请选择单日查看，或明确要比较这段时间的每日首选格表现。"
         return
     if plan.operation == "cell":
         yield "evidence", cell_result(reader, plan.start, plan.cell)
+        return
+    if plan.operation == "activity_history":
+        yield "progress", "正在核对这段时间的逐日作业记录"
+        yield "evidence", activity_result(reader, plan, question)
         return
     if plan.operation == "sst":
         yield "evidence", sst_result(plan.start, plan.point, plan.sst_layer, release)
@@ -355,12 +371,43 @@ def evidence_events(reader, catalog, release, plan):
 
 
 def turn_evidence(reader, catalog, release, plan, question):
-    yield from evidence_events(reader, catalog, release, plan)
+    for kind, value in evidence_events(reader, catalog, release, plan, question):
+        if kind == "evidence":
+            focus_reading(value, question, plan)
+        yield kind, value
     if (plan.operation == "recommendation" and plan.start and (plan.end or plan.start) == plan.start
             and str(plan.start) in catalog["days"]
             and re.search(r"圈内|整圈|全圈|整个选区|选区总", question)
             and re.search(r"合计|汇总|总量|总努力量|总作业量|总共", question)):
-        yield from evidence_events(reader, catalog, release, plan.model_copy(update={"operation": "effort"}))
+        effort = plan.model_copy(update={"operation": "effort"})
+        for kind, value in evidence_events(reader, catalog, release, effort):
+            if kind == "evidence":
+                focus_reading(value, question, effort)
+            yield kind, value
+
+
+def focus_reading(item, question, plan):
+    reading = item.pop("reading", None)
+    if reading is None or len(plan.areas) != 1 or re.search(
+        r"为什么|为何|原因|依据|准吗|排名|名次|第几|差距|差多少|坐标|经纬|日期|缺测|覆盖|格数|来源|锋面|温度", question
+    ):
+        return
+    if plan.operation == "effort":
+        summary = "圈内归档努力量为 " + reading + "。" if "船·小时" in reading else reading + "。"
+    elif plan.operation == "recommendation":
+        lines = []
+        if re.search(r"哪.{0,3}格|格号|编号|推荐格|首选格", question):
+            lines.append(f"推荐格是 {reading['cell']}。")
+        if re.search(r"预计|预估|预测多少", question):
+            lines.append(f"预计作业量为 {reading['expected']} 船·小时。")
+        if re.search(r"实测|实际", question):
+            lines.append(f"事后实测为 {reading['observed']} 船·小时。" if reading['observed'] else "该格缺少实测记录。")
+        if not lines:
+            return
+        summary = "\n".join(lines)
+    else:
+        return
+    item.update(summary=summary, focused=True, show_table=False)
 
 
 def install(app, catalog, release, reader, web_root):
@@ -422,15 +469,27 @@ def install(app, catalog, release, reader, web_root):
                     yield event("context", plan.model_dump(mode="json"))
                     if status == "online" and evidence:
                         yield event("progress", "正在根据查询结果回答")
-                        system = ("用简明中文直接回答用户，可参考前几句用户问题。只使用此次服务端 evidence 提供的事实，"
-                                  "区分推荐格和圈内汇总、预计和实测、无记录和实测零。缺资料先说明，可建议由用户选择对照。"
+                        system = ("用自然中文先回答用户最关心的事。定性问题用两三句短句解释，优先说渔船常不常来等可观察的事实。"
+                                  "只用此次 evidence 提供的事实。除非用户直接问，不复述日期、位置、坐标、圈名、半径、格数、小时或排名。"
+                                  "只问格号就只报格号。明确问到的每项数字都答，预计与实测分行写。"
+                                  "区分推荐格和圈内合计。缺测或估算只在影响判断时简短说明，不把估算当实测。"
+                                  "努力量说明渔船作业情况。用户未问渔获、收益就不提这些话题。不要复述同一个意思。"
                                   "当用户说换主圈或换日期，查询结果已经按新条件返回，直接回答新条件的结果。"
                                   "海温问题中查询点和格心是两个位置；表述分辨率和温度时按各自单位。"
                                   "不生成链接或引用号，界面会显示来源。用简短纯文本直接回答。因果推断需说明限制。不要重抄整张表。")
+                        focused = all(item.get("focused") for item in evidence)
+                        facts = [dict(text=e["summary"], rows=[]) if e.get("focused") else e for e in evidence]
                         answer, status = await asyncio.to_thread(model, prompts(system, {
-                            "question":turn.question, "recent":turn.recent_questions, "evidence":evidence}))
+                            "question":turn.question, "evidence":facts}))
                         # Only present new numeric assertions when their values occur in returned evidence.
-                        if answer and supported_numbers(answer, evidence):
+                        expected = "\n".join(e["text"] for e in facts)
+                        if focused and answer and (not supported_numbers(answer, facts) or
+                                not supported_numbers(expected, [dict(text=answer, rows=[])]) or
+                                ("\n" in expected and "\n" not in answer) or
+                                (re.search(r"渔获|鱼获|产量|收成|收益|获利", answer) and
+                                 not re.search(r"渔获|鱼获|产量|收成|收益|获利", turn.question))):
+                            yield event("answer", "\n".join(e["summary"] for e in evidence))
+                        elif answer and supported_numbers(answer, facts):
                             yield event("answer", answer)
                         elif answer:
                             status = "unverified_numbers"
