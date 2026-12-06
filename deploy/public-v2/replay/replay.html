@@ -1,0 +1,37 @@
+<section class="view replay" data-view="forecast" aria-labelledby="replayTitle" hidden>
+  <header class="workspace-head">
+    <h1 class="serif" id="replayTitle">数据回放</h1>
+    <div class="row"><button class="btn" id="replayScope">更换海域</button><button class="btn" data-go="map">在海图查看</button></div>
+  </header>
+  <p id="replayScopeText" class="small"></p>
+  <div class="replay-metrics">
+    <section class="card">
+      <h3>归档捕捞努力量</h3>
+      <div class="metric serif" role="status" id="verdictLine"><span id="vGlyph" hidden></span><span id="vText"></span></div>
+      <p class="small" id="vReason"></p>
+      <button class="btn" id="retryAdvice" hidden>重新查询</button>
+    </section>
+    <section class="card" id="frontCard">
+      <h3>事后锋面强度</h3><div class="metric serif" id="frontVal"></div><p class="small" id="frontNote"></p>
+    </section>
+  </div>
+  <section class="card replay-week" id="replayWeek" tabindex="-1" aria-labelledby="replayWeekTitle">
+    <h2 id="replayWeekTitle">七天对照</h2><p class="small" id="weekCaption"></p>
+    <div class="replay-table-wrap" tabindex="0" role="region" aria-label="逐日努力量和锋面强度">
+      <table class="replay-table">
+        <thead><tr><th scope="col">日期</th><th colspan="7"><div id="days" role="radiogroup" aria-label="选择日期"></div></th></tr></thead>
+        <tbody><tr><th scope="row">努力量<small>船·小时</small></th><td colspan="7"><div class="week-values" id="weekEffort"></div></td></tr>
+        <tr><th scope="row">锋面强度<small>°C/100 km</small></th><td colspan="7"><div class="week-values" id="weekFront"></div></td></tr></tbody>
+      </table>
+    </div><p class="small" id="frontWeekSummary"></p>
+  </section>
+  <details class="card replay-sources" id="replaySources"><summary>数据说明</summary>
+    <dl class="source-list">
+      <dt>捕捞努力量</dt><dd><a href="https://zenodo.org/records/14982712">Global Fishing Watch v3.0.0</a> · CC BY-NC 4.0。船·小时表示归档作业时长。无记录的海格覆盖未知。</dd>
+      <dt>锋面强度</dt><dd><a href="https://zenodo.org/records/20356239">Xing 等 V1.0</a> · CC BY 4.0。取查询圈内有效格心的海温梯度均值，仅供事后回看。</dd>
+      <dt>海表水温</dt><dd><a href="https://coastwatch.noaa.gov/erddap/griddap/noaacwBLENDEDCsstDaily">NOAA GHRSST L4 v1.0</a> · GHRSST 开放数据。海图展示夜间融合水温。</dd>
+      <dt>底图</dt><dd><a href="https://www.naturalearthdata.com/">Natural Earth 1:10m</a> · 公有领域。用于海岸线和地理定位。</dd>
+    </dl>
+    <details id="adviceEvidence"><summary>当日读数依据</summary><dl class="trace" id="trace"></dl></details>
+  </details>
+</section>
