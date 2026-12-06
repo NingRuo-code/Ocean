@@ -159,3 +159,8 @@
 ## 更新交接
 
 每次完成批次或事实前置变化后，更新本入口的功能锚点/关键决定、增加或更新有日期的进度快照，并回写对应Issue与父工作包。核心问题、规范和验收保留在原规格，交接文件只保存决策、导航和易遗漏边界；以此保持一个可发现的入口，而非复制整段对话。
+
+
+## 2026-12-06 锋面关系与预测研究代码交付
+
+从最新 main 单独整理研究分支，对应 #176 和 docs/tickets/prediction-baselines-and-independent-backtest/23-front-study-research-code.md。代码包含原生锋面关系分析、表示及属性消融、三维卷积对照、历史探索与论文构建；复现入口 docs/research/front-study-reproduction.md，聚合结果 docs/reports/front-study-20261206/。17 项科学单元测试与新增 Python 语法检查通过，原始资料、缓存、模型和办公文件保持本地。研究模型未上线；本次未更改 UI 或部署。

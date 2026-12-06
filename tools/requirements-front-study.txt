@@ -1,0 +1,15 @@
+numpy
+scipy
+pandas
+h5py
+requests
+scikit-learn
+lightgbm
+joblib
+threadpoolctl
+torch
+matplotlib
+Pillow
+python-docx
+lxml
+PyMuPDF
