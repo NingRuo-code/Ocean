@@ -59,12 +59,12 @@ try {
     assert.equal(await c.evaluate("document.querySelectorAll('#replaySources .source-list a[href^=https]').length"),4);
     await click("#replayScope");
     await ready("document.getElementById('scopeDialog').open");
-    await c.evaluate("var f=document.getElementById('scopeForm'); f.elements.lon.value=149.875;f.elements.lat.value=44.875;f.elements.radius.value=10;f.requestSubmit()");
+    await c.evaluate("var f=document.getElementById('scopeForm'); f.elements.lon.value=149.875;f.elements.lat.value=44.875;f.elements.radius.value=20;f.requestSubmit()");
     await ready("document.getElementById('vText').textContent.includes('覆盖未知')");
     await open("?day=2024-08-22&lon=118.125&lat=37.875&radius_km=10#forecast");
     await ready("document.getElementById('vText').textContent === '有记录，0.00 船·小时'");
     assert.equal(await c.evaluate("document.querySelector('#weekEffort [aria-pressed=true]').textContent"),"0.00");
-    checks.push({width,height,day:"2024-08-22",effort:300.05,front,selectedDay:"2024-08-24",observedZero:"118.125E 37.875N 10 km",unknownCoverage:"149.875E 44.875N 10 km",bookmarks:["history","data"]});
+    checks.push({width,height,day:"2024-08-22",effort:300.05,front,selectedDay:"2024-08-24",observedZero:"118.125E 37.875N 10 km",unknownCoverage:"149.875E 44.875N 20 km",bookmarks:["history","data"]});
   }
   assert.deepEqual(errors,[]);
   await writeFile(output,JSON.stringify({release:release.release_id,checkedAt:new Date().toISOString(),checks,errors},null,2)+"\n");
