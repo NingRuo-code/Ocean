@@ -40,11 +40,12 @@ def main():
         name=day+'-'+hashlib.sha256(raw).hexdigest()[:12]+'.js';(a.output/name).write_bytes(raw);index[day]=name;sources[day]=hashlib.sha256(path.read_bytes()).hexdigest()
         if n%60==0:print(n,'/366',flush=True)
     bundled={}
-    for month in sorted({d[:7] for d in index}):
-        days=[d for d in index if d.startswith(month)]
+    calendar=sorted(index)
+    for offset in range(0,len(calendar),7):
+        days=calendar[offset:offset+7]
         raw=b'\n'.join((a.output/index[d]).read_bytes() for d in days)
-        if len(raw)>=16*1024**2:raise ValueError('Monthly frontend asset exceeds deployment bound')
-        name=month+'-'+hashlib.sha256(raw).hexdigest()[:12]+'.js'
+        if len(raw)>=16*1024**2:raise ValueError('Weekly frontend asset exceeds deployment bound')
+        name=days[0]+'-'+hashlib.sha256(raw).hexdigest()[:12]+'.js'
         (a.output/name).write_bytes(raw);bundled.update({d:name for d in days})
     (a.output/'index.json').write_text(json.dumps(bundled,indent=2),encoding='utf8')
     (a.output/'sources.json').write_text(json.dumps({'source':'Xing V1.0 CC BY 4.0','doi':'10.5281/zenodo.20356239','resolution_deg':1,'method':'line presence; dominant cold/warm native pixel count; ties uncoloured','source_sha256':sources},indent=2),encoding='utf8')
