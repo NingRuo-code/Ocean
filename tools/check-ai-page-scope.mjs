@@ -3,7 +3,8 @@ import {writeFile} from "node:fs/promises";
 import {launchBrowser, waitFor} from "./lib/browser-driver.mjs";
 
 const [base, output, screenshot] = process.argv.slice(2);
-assert.equal(new URL(base).hostname, "127.0.0.1");
+const origin = new URL(base);
+assert.ok(origin.protocol === "https:" || (origin.protocol === "http:" && origin.hostname === "127.0.0.1"));
 const browser = await launchBrowser(process.env.EDGE || "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe", 30000);
 const c = browser.cdp;
 const results = [], errors = [];

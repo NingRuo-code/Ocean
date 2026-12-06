@@ -1,4 +1,4 @@
-"""Build a local review copy of the current public site with the historical AI tools."""
+"""Build the historical AI site for local review or explicitly approved publication."""
 import argparse
 import json
 import os
@@ -42,7 +42,7 @@ def replace_block(text, begin, end, replacement):
     return text[:start] + replacement + text[text.index(end,start)+len(end):]
 
 
-def build(parent, target):
+def build(parent, target, public=False):
     target.parent.mkdir(parents=True, exist_ok=True)
     with ZipFile(parent) as original, TemporaryDirectory(dir=target.parent) as tmp:
         old = json.loads(checked(original.read("release.json"),PARENT))
@@ -85,10 +85,13 @@ def register(router):
 """
         server = server.replace("app.include_router(", "register(")
         server = replace_once(server,'@app.get("/api/classroom/dates")',install+'\n@app.get("/api/classroom/dates")')
-        server = replace_once(server,'app.mount("/", legacy_server.app)',
-                              'import os\nif os.environ.get("OCEAN_AI_LOCAL_PREVIEW") == "1":\n'
-                              '    from ai_chat import install\n    install(app,catalog,identity["release_id"],public_readers,legacy_server.WEB)\n'
-                              'app.mount("/", legacy_server.app)')
+        mount = 'app.mount("/", legacy_server.app)'
+        entry = ('from ai_chat import install\n'
+                 f'install(app,catalog,identity["release_id"],public_readers,legacy_server.WEB,public={public!r})\n')
+        if not public:
+            from textwrap import indent
+            entry = 'import os\nif os.environ.get("OCEAN_AI_LOCAL_PREVIEW") == "1":\n' + indent(entry, "    ")
+        server = replace_once(server, mount, entry + mount)
         updates = {WEB+"index.html":html.encode(), WEB+"prototype-shell.js":shell.encode(), "server.py":server.encode()}
         updates[WEB+"ocean-usability.js"] = usability.encode()
         updates["ai_public_sources.json"] = public_sources()
@@ -113,5 +116,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("parent",type=Path)
     parser.add_argument("output",type=Path)
+    parser.add_argument("--public", action="store_true", help="Enable the reviewed AI entry for anonymous visitors")
     args = parser.parse_args()
-    print(json.dumps(build(args.parent,args.output)))
+    print(json.dumps(build(args.parent,args.output,args.public)))

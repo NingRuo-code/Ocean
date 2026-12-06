@@ -15,10 +15,10 @@ from zipfile import ZipFile, ZIP_DEFLATED
 
 
 ROOT = Path(__file__).resolve().parents[1]
-PARENT = "sha256:45b77187da9bf997cfff44be71e5d218463b8e722de543678925e90f20eceed0"
+PARENT = "sha256:7a63f0762816fc5a199926f13804235ef22eefbf446c7f0f14b1993847f1cd1f"
 WEB = "frontend/prototype/"
 FILES = {"server.py","ai_chat.py","ai_evidence.py","ai_public_sources.json","release.json",
-         *(WEB+f for f in ("index.html","prototype-shell.js","analysis.css","analysis.js"))}
+         *(WEB+f for f in ("index.html","prototype-shell.js","ocean-usability.js","analysis.css","analysis.js"))}
 
 
 def sha(raw):
@@ -43,7 +43,7 @@ def remote(delta, version, port):
         untouched = {k:v for k,v in old["files"].items() if k not in FILES}
         if untouched!={k:v for k,v in manifest["files"].items() if k not in FILES}:
             raise ValueError("Unexpected data or route changes")
-        target = releases/("ai-"+version[:12])
+        target = releases/version[:16]
         if not target.exists():
             with tempfile.TemporaryDirectory(dir=releases) as tmp:
                 path = Path(tmp)/"site"
@@ -68,7 +68,8 @@ def remote(delta, version, port):
                 raise RuntimeError("Candidate port already in use")
         subprocess.run(["systemd-run","--quiet","--unit="+unit,"--property=User=www-data",
                         "--property=NoNewPrivileges=yes","--property=WorkingDirectory="+str(target),
-                        "--property=EnvironmentFile=-/etc/ocean-campus/ai.env",
+                        "--property=EnvironmentFile=/etc/ocean-campus/ai.env",
+                        "--property=MemoryMax=360M","--property=CPUQuota=75%","--property=TasksMax=48",
                         "--setenv=PYTHONPATH="+str(target/"backend"),"--setenv=PYTHONDONTWRITEBYTECODE=1",
                         "/opt/ocean-campus/runtime-34880855/bin/python","-m","uvicorn","server:app",
                         "--host","127.0.0.1","--port",str(port)],check=True)
@@ -85,9 +86,8 @@ def remote(delta, version, port):
             time.sleep(1)
 
 
-def stage(directory, identity, port):
+def stage(directory, identity, port, config):
     directory=directory.resolve(strict=True)
-    config=ROOT/"outputs/cloud-preview-local"
     target=re.search(r"admin@[0-9.]+",(config/"reconnect.ps1").read_text(encoding="utf-8-sig")).group()
     auth=["-o","BatchMode=yes","-o","ConnectTimeout=10","-o","IdentitiesOnly=yes","-o","StrictHostKeyChecking=yes",
           "-o","UserKnownHostsFile="+str(config/"verified-host"),"-i",str(identity.resolve(strict=True))]
@@ -111,8 +111,9 @@ if __name__=="__main__":
     parser.add_argument("directory",nargs="?",type=Path)
     parser.add_argument("--remote",nargs=2)
     parser.add_argument("--identity",type=Path,help="Enrolled Qingdao SSH identity on the operator's machine")
+    parser.add_argument("--config",type=Path,default=ROOT/"outputs/cloud-preview-local")
     parser.add_argument("--port",choices=(18321,18322),default=18321,type=int)
     args=parser.parse_args()
     if args.remote: remote(*args.remote,args.port)
-    elif args.directory and args.identity: stage(args.directory,args.identity,args.port)
+    elif args.directory and args.identity: stage(args.directory,args.identity,args.port,args.config.resolve(strict=True))
     else: parser.error("Expected an extracted candidate directory and --identity")

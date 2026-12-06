@@ -50,7 +50,7 @@ def provider():
         server.server_close()
 
 
-def verify(root):
+def verify(root, public=False):
     sys.path[:0] = [str(root), str(root/"backend")]
     with patch.dict(os.environ, OCEAN_AI_LOCAL_PREVIEW="1"):
         import server
@@ -63,6 +63,10 @@ def verify(root):
         prior = Intent(operation="recommendation", start=date(2024,9,2), areas=[Area(lon=119.125,lat=24.875,radius=50)])
         follow, _ = choose(Turn(question="同一天换主圈，报格号和预计、实测差距",previous=prior), date(2024,1,1), date(2024,12,31))
         assert follow.operation == "recommendation" and follow.areas == [Area(lon=124,lat=30,radius=50)]
+        with patch("ai_chat.model", return_value=(prior.model_dump_json(), "online")):
+            explicit, _ = choose(Turn(question="同一天换主圈，报格号，实测比预计多或少多少？", previous=prior),
+                                 prior.start, prior.start)
+            assert explicit.areas == follow.areas and explicit.start == prior.start
         follow_day = prior.model_copy(update={"operation":"cell","cell":292})
         history, _ = choose(Turn(question="查看格292同格七天历史",previous=follow_day), date(2024,1,1), date(2024,12,31))
         assert history.operation=="cell" and history.cell==292 and history.start==history.end==prior.start
@@ -79,7 +83,7 @@ def verify(root):
         ai_button = 'class="ri" data-view="ai"'
         for path in ["/", "/index.html?preview=ai"]:
             assert ai_button in c.get(path, headers={"host":"127.0.0.1"}).text
-            assert ai_button not in c.get(path, headers={"host":"public.example"}).text
+            assert (ai_button in c.get(path, headers={"host":"public.example"}).text) == public
         release = c.get("/api/release").json()["release_id"]
         def reading(question, operation="recommendation", areas=None, cell=None):
             plan = Intent(operation=operation, start=date(2024,9,2), cell=cell,
@@ -93,6 +97,7 @@ def verify(root):
         values = reading("推荐格实测多少，整个圈又是多少")["text"].splitlines()
         assert len(values)==2 and "1,032.02" in values[0] and "3,981.64" in values[1]
         assert reading("差多少")["text"] == "实测减预计 +354.23 船·小时。"
+        assert "-23.53 船·小时" in reading("报格号，实测比预计多或少多少船·小时", areas=[Area(lon=124,lat=30,radius=50)])["text"]
         assert reading("排第几")["text"] == "实测排名 第 1 名。"
         assert "3331 格排在首位" in reading("为什么推荐这格")["text"]
         areas = [Area(lon=x,lat=y,radius=50) for x,y in [(119.125,24.875),(124,30)]]
@@ -189,4 +194,6 @@ def verify(root):
 if __name__=="__main__":
     cli=argparse.ArgumentParser(description=__doc__)
     cli.add_argument("release_dir",type=Path)
-    print(json.dumps(verify(cli.parse_args().release_dir.resolve()),indent=2))
+    cli.add_argument("--public", action="store_true")
+    args = cli.parse_args()
+    print(json.dumps(verify(args.release_dir.resolve(), args.public),indent=2))
