@@ -162,7 +162,7 @@
     setPlaying(false);
     state.currentTask = pane === "effort" ? "effort" : "front";
     if (["now", "clim", "future", "effort"].includes(pane)) {
-      Object.assign(state.layers, { sst: pane !== "clim", band: true, front: true, coldwarm: true, nodata: true, ground: pane === "effort", fishing: false });
+      Object.assign(state.layers, { sst: pane !== "clim", band: false, front: false, coldwarm: false, nodata: true, ground: pane === "effort", fishing: false });
       window.dispatchEvent(new Event("ocean-layer-preset"));
       $("layerPresetNote").textContent = pane === "future" ? "图层仍为所选日期观测，未绘制未来预报。" : "已应用图层搭配；可在图层中调整。";
       refresh();
