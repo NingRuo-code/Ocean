@@ -1,6 +1,5 @@
 """Build the local Q95–Q99 viewer from the reviewed public navigation release."""
 import argparse
-import hashlib
 import json
 import os
 from pathlib import Path
@@ -9,7 +8,14 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 from build_public_region import WEB, checked, encoded, replace_once, sha
 
-PARENT = "7adbac54f2ae4326fefb6ddbd303a489036656762f80754553b2181c92cca7dc"
+# Each manifest pins every input member. Use the parent ZIP identity from its release receipt
+# even when the installed files are reconstructed into a ZIP with different compression.
+PARENTS = {
+    "960e31df5cd18fdcab6fc6a9f7140833c3f396a52710742da6614f46f17209f5":
+        "7adbac54f2ae4326fefb6ddbd303a489036656762f80754553b2181c92cca7dc",
+    "aa40a782389372bee180610f318f3f6ea0dbc47b2325e145b8363168ced7fd6a":
+        "fe04842f1d50bb28a57ecb1fe401c27da048dfb29b9d30c253326153c44913fc",
+}
 ASSETS = Path(__file__).resolve().parents[1] / "deploy/public-v2/replay"
 
 
@@ -19,7 +25,7 @@ def between(text, start, end, replacement):
     return text[:left] + replacement + text[right:]
 
 
-def html_page(html, assets):
+def html_page(html, assets, original_shell):
     html = html.replace("\r\n", "\n")
     for key in ("history", "data"):
         line = next(line for line in html.splitlines(keepends=True) if f'class="ri" data-view="{key}"' in line)
@@ -31,8 +37,37 @@ def html_page(html, assets):
                    (ASSETS / "replay.html").read_text(encoding="utf-8") + "\n")
     html = between(html, '      <!-- ========== 数据说明', '      <!-- ========== 服务状态', '')
     html = replace_once(html, "</head>", f'<link rel="stylesheet" href="replay.css?v={sha(assets["replay.css"])[:16]}">\n</head>')
-    return replace_once(html, 'src="prototype-shell.js?v=0dc133ea3f0fc2b3"',
-                        f'src="prototype-shell.js?v={sha(assets["prototype-shell.js"])[:16]}"')
+    # The two reviewed base viewers use different cache-key lengths.
+    for length in (12, 16):
+        old_src = f'src="prototype-shell.js?v={sha(original_shell)[:length]}"'
+        if old_src in html:
+            return replace_once(html, old_src, f'src="prototype-shell.js?v={sha(assets["prototype-shell.js"])[:16]}"')
+    raise ValueError("Unexpected shell cache key")
+
+
+def replay_usability(js):
+    js = js.replace("活动记录", "数据回放").replace("回看同一海域的每日记录", "查看同一海域的努力量与锋面强度")
+    js = replace_once(js, "features.forEach", """if (features.length === 2) {
+    const third = features[1].cloneNode(true);
+    features[1].after(third);
+    features[1].querySelector('use').setAttribute('href','#i-target');
+  }
+  home.querySelectorAll('.feature').forEach""")
+    js = between(js, '  const history=document.', '  const evidence=', '')
+    js = replace_once(js, "links.append(jump('数据回放','forecast'),jump('锋面变化','history'))",
+                      "links.append(jump('数据回放','forecast'))")
+    js = between(js, '  const forecast=document.', '  const mapDetail=', '')
+    js = replace_once(js, """document.querySelector('.view[data-view="data"]').append(linksHelp)""",
+                      """$('replaySources').append(linksHelp)""")
+    return js.replace("history:'锋面变化'", "history:'数据回放'").replace("data:'数据来源'", "data:'数据回放'")
+
+
+def replay_guide(html):
+    html = replace_once(html, "活动记录展示同一查询范围一周的观测活动；锋面变化展示同一区域的温度梯度。点击日期可回到地图。",
+                       "数据回放展示同一海域七天的捕捞努力量和锋面强度。点选日期切日，点击“在海图查看”可核对当天的海域。")
+    return between(html, "<tr><td>活动记录</td>", "</table>",
+                   "<tr><td>数据回放</td><td>逐日对照归档努力量与事后锋面强度，展开数据说明可查看来源。</td></tr>")
+
 
 
 def replay_shell(js):
@@ -76,16 +111,24 @@ def replay_shell(js):
 
 
 def build(parent, output):
-    with parent.open("rb") as stream:
-        if hashlib.file_digest(stream, "sha256").hexdigest() != PARENT:
-            raise ValueError("Expected the December 5 public navigation package")
     output.parent.mkdir(parents=True, exist_ok=True)
     with ZipFile(parent) as src, TemporaryDirectory(dir=output.parent) as tmp:
         previous = src.read("release.json")
+        parent_pin = PARENTS.get(sha(previous))
+        if not parent_pin:
+            raise ValueError("Expected a reviewed public navigation release")
         manifest = json.loads(previous)
-        assets = {"prototype-shell.js": replay_shell(src.read(WEB+"prototype-shell.js").decode()).encode(),
+        original_shell = checked(src.read(WEB+"prototype-shell.js"), manifest["files"][WEB+"prototype-shell.js"])
+        assets = {"prototype-shell.js": replay_shell(original_shell.decode()).encode(),
                   "replay.css": (ASSETS / "replay.css").read_text(encoding="utf-8").encode()}
-        assets["index.html"] = html_page(src.read(WEB+"index.html").decode(), assets).encode()
+        html = html_page(src.read(WEB+"index.html").decode(), assets, original_shell)
+        if WEB+"ocean-usability.js" in manifest["files"]:
+            old_js = src.read(WEB+"ocean-usability.js")
+            assets["ocean-usability.js"] = replay_usability(old_js.decode()).encode()
+            html = replace_once(html, "ocean-usability.js?v="+sha(old_js)[:12],
+                                "ocean-usability.js?v="+sha(assets["ocean-usability.js"])[:12])
+            assets["ocean-guide.html"] = replay_guide(src.read(WEB+"ocean-guide.html").decode()).encode()
+        assets["index.html"] = html.encode()
         updated = {WEB+k:v for k,v in assets.items()}
         package = Path(tmp) / "candidate.zip"
         with ZipFile(package, "x") as dest:
@@ -97,7 +140,7 @@ def build(parent, output):
             for name, payload in updated.items():
                 dest.writestr(ZipInfo(name), payload, compress_type=ZIP_DEFLATED)
                 manifest["files"][name] = sha(payload)
-            manifest.update(parent_release_id="sha256:"+sha(previous), parent_package_sha256=PARENT)
+            manifest.update(parent_release_id="sha256:"+sha(previous), parent_package_sha256=parent_pin)
             release = encoded(manifest)
             dest.writestr(ZipInfo("release.json"), release, compress_type=ZIP_DEFLATED)
         os.link(package, output)

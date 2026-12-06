@@ -31,6 +31,11 @@ try {
     await ready("document.querySelector('#homeDays [data-day]')");
     assert.deepEqual(await c.evaluate("[...document.querySelectorAll('#navTop [data-view]')].map(e=>e.dataset.view)"),["home","map","region","forecast"]);
     assert.equal(await c.evaluate("document.querySelector('[data-view=forecast]').getAttribute('aria-label')"),"数据回放");
+    if (await c.evaluate("document.body.classList.contains('ocean-clear-copy')")) {
+      assert.deepEqual(await c.evaluate("[...document.querySelectorAll('.home-features [data-go]')].map(el=>el.dataset.go)"),["map","region","forecast"]);
+      assert.equal(await c.evaluate("document.querySelector('.home-features [data-go=forecast] h3').textContent"),"数据回放");
+      assert.ok(await c.evaluate("document.querySelector('.hero-actions .guide-link')?.href.endsWith('ocean-guide.html')"));
+    }
     await click('#homeDays [data-day="2024-08-22"]');
     await ready("location.hash === '#forecast' && !document.querySelector('.replay').hidden && document.getElementById('vText').textContent.includes('300.05')");
     await ready("document.getElementById('frontWeekSummary').textContent.includes('7/7')");
