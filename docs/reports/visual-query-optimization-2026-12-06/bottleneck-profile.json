@@ -1,0 +1,25 @@
+{
+  "full": {
+    "cold_endpoint_ms": 4.844499999308027,
+    "warm_endpoint_ms": 1.6128499992191792,
+    "response_normalization_ms": 12.12610000220593,
+    "json_encoding_ms": 2.157100010663271,
+    "bytes": 149567.0,
+    "cells": 2722.0,
+    "testclient_warm_ms": 20.237849981640466
+  },
+  "window": {
+    "cold_endpoint_ms": 3.2289499940816313,
+    "warm_endpoint_ms": 0.08314999286085367,
+    "response_normalization_ms": 0.6315000209724531,
+    "json_encoding_ms": 0.13994998880662024,
+    "bytes": 8641.0,
+    "cells": 153.0,
+    "testclient_warm_ms": 4.047549984534271
+  },
+  "front": {
+    "first_endpoint_ms": 9.421399983693846,
+    "cached_endpoint_ms": 0.009900002623908222
+  },
+  "scope": "30 repetitions per direct endpoint phase, 20 warm TestClient requests. Same 2024-07-28 records. Cold means fresh application cache, not cold disk. Normalization and JSON measured separately after warm endpoint; phases not a browser or network breakdown. No CPU parallelism added."
+}
