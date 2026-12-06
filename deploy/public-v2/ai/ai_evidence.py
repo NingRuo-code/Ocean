@@ -40,13 +40,12 @@ class SeaPoint(BaseModel):
 
 class Intent(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    operation: Literal["recommendation", "cell", "effort", "activity_history", "compare", "dates", "docs", "clarify", "sst", "future"]
+    operation: Literal["recommendation", "cell", "effort", "compare", "dates", "docs", "clarify", "sst", "future"]
     point: SeaPoint | None = None
     sst_layer: Literal["auto", "global"] = "auto"
     start: date | None = None
     end: date | None = None
     areas: list[Area] = Field(default_factory=list, max_length=2)
-    awaiting_comparison_area: bool = False
     cell: int | None = Field(default=None, ge=0, lt=13824)
     topics: list[Literal["effort", "selection", "front", "release", "sst"]] = Field(default_factory=list, max_length=5)
     clarification: str = Field(default="", max_length=220)
@@ -139,9 +138,8 @@ def daily(reader, plan, area, day):
         front = row.get("retrospective_front") or {}
         average = (front.get("statistics") or {}).get("mean")
         measured_front = f"当日圈内事后锋面均值 {average:.3f} °C/100 km。" if average is not None else ""
-        return dict(result(f"{day} {area.label()}，圈内归档努力量：{row['verdict']}。{row['reason']}{measured_front}",
-                           [citation("圈内汇总与覆盖", daily_route(day, area, "effort"))]),
-                    reading=row["verdict"])
+        return result(f"{day} {area.label()}，圈内归档努力量：{row['verdict']}。{row['reason']}{measured_front}",
+                      [citation("圈内汇总与覆盖", daily_route(day, area, "effort"))])
     q = reader["recommendation"](day, Response(), area.lon, area.lat, area.radius)
     prefix = f"{day} {area.label()}"
     links = [citation("查询圈、候选格和排名", daily_route(day, area))]
@@ -160,8 +158,7 @@ def daily(reader, plan, area, day):
         tie = "并列" if q["observed_tie"] else ""
         message += f"实测{tie}第 {q['observed_rank']} 名。"
     message += f"合格候选 {q['eligible_count']} 格，其中 {q['observed_count']} 格有实测。"
-    return dict(result(message, links), reading={"cell": cell, "expected": hours(p["hours"]),
-                                                 "observed": hours(observed) if observed is not None else None})
+    return result(message, links)
 
 
 def cell_result(reader, day, cell):

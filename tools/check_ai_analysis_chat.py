@@ -57,7 +57,6 @@ def verify(root):
     from ai_chat import supported_numbers
     from ai_chat import evidence_events
     from ai_chat import Turn, choose
-    from ai_activity import activity_result
     from ai_evidence import Area, Intent
     from datetime import date
     with patch("ai_chat.model", return_value=('{"operation":"clarify","clarification":"请给坐标"}', "online")):
@@ -98,58 +97,7 @@ def verify(root):
             return {k:[x["value"] for x in events if x["type"]==k] for k in ("evidence","context","answer","done","clarify")}
         def texts(events):
             return "\n".join(item["text"] for item in events["evidence"])
-        selection = dict(day="2024-09-02", lon=119.125, lat=24.875, radius=50)
-        def scoped(question, **extra):
-            response = c.post("/api/ai/chat", json=dict(question=question, selection=selection, **extra))
-            response.raise_for_status()
-            events = [json.loads(line) for line in response.text.splitlines()]
-            assert events[-1]["type"] == "done", events
-            return {e["type"]: e["value"] for e in events}
         with patch.dict(os.environ,OCEAN_SELECTION_AI_ENDPOINT="",OCEAN_SELECTION_AI_MODEL=""):
-            general = scoped("告知我当前位置历史的捕鱼情况，不用列出过多数据，为我分析这里是不是一个好的捕鱼区")
-            assert general["context"]["start"] == "2024-08-04" and general["context"]["end"] == selection["day"]
-            facts = general["evidence"]
-            assert len(facts["rows"]) == 30 and facts["focused"] and not facts["show_table"]
-            assert "渔船" in facts["summary"] and not any(ch.isdigit() for ch in facts["summary"])
-            recent = scoped("这里最近的捕捞情况怎么样？")
-            assert recent["context"]["start"] == "2024-08-27" and len(recent["evidence"]["rows"]) == 7
-            pair = scoped("这里最近和主圈相比哪边作业更多？")
-            assert len(pair["context"]["areas"]) == 2 and "共同可比 7 天" in pair["evidence"]["text"]
-            assert scoped("最近和附近相比呢？")["clarify"]
-            august = scoped("告知我当前位置在八月的捕鱼情况，相较附近的其他圈层适不适合作为主要捕鱼区")
-            assert august["context"]["awaiting_comparison_area"] and "圈心" in august["evidence"]["summary"]
-            matched = scoped("119.625, 24.875", previous=august["context"])
-            assert matched["context"]["areas"] == [dict(lon=x, lat=24.875, radius=50) for x in (119.125,119.625)]
-            assert not matched["context"]["awaiting_comparison_area"]
-            explanation = scoped("那么请具体说明八月捕鱼的活跃", previous=august["context"])
-            assert "后半段" in explanation["evidence"]["summary"]
-            numbers = scoped("请列出具体数据来说明", previous=explanation["context"])
-            assert numbers["context"]["start"] == "2024-08-01" and numbers["context"]["end"] == "2024-08-31"
-            assert len(numbers["evidence"]["rows"]) == 31 and "日均" in numbers["evidence"]["summary"]
-            by_day = scoped("请给出逐日明细", previous=numbers["context"])
-            assert by_day["evidence"]["show_table"] and by_day["evidence"]["rows"] == numbers["evidence"]["rows"]
-            peak = scoped("哪天最高？", previous=recent["context"])
-            best = max(recent["evidence"]["rows"], key=lambda row: float(row[1].replace(",","")))
-            assert best[0] in peak["evidence"]["summary"] and "船·小时" not in peak["evidence"]["summary"]
-            grid = scoped("当前推荐格是哪一格？")
-            assert grid["evidence"]["summary"] == "推荐格是 3331。"
-            amount = scoped("当前圈内努力量合计是多少船·小时？")
-            assert "3,981.64" in amount["evidence"]["summary"] and "24.875" not in amount["evidence"]["summary"]
-            for question, start in [("今年这里的捕鱼情况怎么样？", "2024-01-01"),
-                                    ("夏季这里的捕捞情况怎么样？", "2024-06-01")]:
-                plan, _ = choose(Turn(question=question, selection=selection), date(2024,1,1), date(2024,12,31))
-                assert str(plan.start) == start and plan.end <= date(2024,9,2)
-            free = dict(selection, lon=123.125, lat=27.875, radius=100)
-            free_plan, _ = choose(Turn(question="这里最近的捕捞情况怎么样？", selection=free), date(2024,1,1), date(2024,12,31))
-            assert free_plan.areas == [Area(lon=free["lon"], lat=free["lat"], radius=100)]
-            def incomplete(day, response, lon, lat, radius):
-                hours = None if day.day % 2 == int(lon==124) else 0
-                return {"evidence": {"reported_hours": hours, "estimated_hours": 4 if hours is None else None}}
-            unmatched = activity_result({"replay": incomplete}, Intent.model_validate(pair["context"]), "比一比")
-            assert "缺少同一天" in unmatched["summary"] and "共同可比 0 天" in unmatched["text"]
-            assert "估算" in str(unmatched["rows"]) and "0.00" in str(unmatched["rows"])
-            zero = activity_result({"replay": incomplete}, Intent.model_validate(recent["context"]), "请给具体数据")
-            assert "0 天记录到捕捞作业" in zero["summary"] and "日均 0.00 船·小时" in zero["summary"]
             first = ask("9月2日对照圈50公里推荐准吗？")
             assert "3331" in texts(first) and "+354.23" in texts(first) and first["done"]==["unconfigured"]
             main = ask("主圈呢？",first["context"][0])
@@ -213,8 +161,7 @@ def verify(root):
                     common_dates=20,history=7,missing_states=3,source_lookup=True,
                     model_transport="loopback protocol fixture",quota_fallback=True,
                     answer_stage_outage_retained_evidence=True,live_model_test=False,
-                    global_sst_c=25.0,regional_sst_c=30.5,missing_sst=True,historical_only=True,
-                    recent_days=7,history_days=30,comparison_common_days_only=True)
+                    global_sst_c=25.0,regional_sst_c=30.5,missing_sst=True,historical_only=True)
 
 
 if __name__=="__main__":
