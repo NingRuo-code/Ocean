@@ -15,7 +15,7 @@ export async function checkSharedChart(c,{base,output,width,height,publicDays}) 
     await ready(id("region-result")+".textContent==='推荐格 "+n+"' && "+svg+"?.querySelector('[data-region-cell=\""+n+"\"]')");
   };
   async function area(preset,radius=50,lon,lat) {
-    await run(id("scopeToggle")+".click()");
+    await run("document.querySelector('#scopeShortcut, #scopeToggle').click()");
     await ready(id("scopeDialog")+".open");
     await run("(()=>{const f="+id("scopeForm")+",e=f.elements;e.area.value="+JSON.stringify(preset)+";e.area.dispatchEvent(new Event('change'));"+
       (lon==null?"":"e.lon.value="+lon+";e.lat.value="+lat+";")+"e.radius.value="+radius+";f.requestSubmit()})()");
