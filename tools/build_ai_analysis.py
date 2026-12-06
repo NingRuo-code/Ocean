@@ -10,7 +10,7 @@ from build_public_region import ROOT, WEB, checked, encoded, replace_once, sha
 from build_private_year import digest
 
 
-PARENT = "960e31df5cd18fdcab6fc6a9f7140833c3f396a52710742da6614f46f17209f5"
+PARENT = "7a63f0762816fc5a199926f13804235ef22eefbf446c7f0f14b1993847f1cd1f"
 ASSETS = ROOT / "deploy/public-v2/ai"
 
 
@@ -53,7 +53,14 @@ def build(parent, target):
         html = replace_once(html, "</head>", '<link rel="stylesheet" href="analysis.css">\n</head>')
         html = replace_once(html, "</body>", '<script src="analysis.js"></script>\n</body>')
         shell = replace_block(parent_text(WEB+"prototype-shell.js"), '    if(view==="ai"){', '\n    }', '')
-        shell = replace_once(shell, "activeRequest=request;", 'activeRequest=request;\n    if(view==="ai")return;')
+        shell = replace_once(shell, "activeRequest=request;", '''activeRequest=request;
+    if(view==="ai"){
+      OceanEffortReplay.dateBounds($("ctxDate"),true);
+      $("ctxDate").value=scope.day;
+      $("ctxArea").textContent=coord();
+      $("ctxRadius").textContent=scope.radius+" km";
+      return;
+    }''')
         anchor = '  const params = new URLSearchParams(location.search);'
         shell = replace_once(shell, anchor, anchor + '''
   if (["localhost", "127.0.0.1", "[::1]"].includes(location.hostname) && params.get("preview") === "ai") {
@@ -62,6 +69,12 @@ def build(parent, target):
         old_shell = old["files"][WEB+"prototype-shell.js"]
         html = replace_once(html, f'prototype-shell.js?v={old_shell[:16]}',
                             f'prototype-shell.js?v={sha(shell.encode())[:16]}')
+        usability = parent_text(WEB+"ocean-usability.js").replace("ai:'结果解读'", "ai:'AI 分析'")
+        usability = replace_once(usability, "querySelector('.analysis-reading').prepend",
+                                 "querySelector('.analysis-reading')?.prepend")
+        old_usability = old["files"][WEB+"ocean-usability.js"]
+        html = replace_once(html, f'ocean-usability.js?v={old_usability[:12]}',
+                            f'ocean-usability.js?v={sha(usability.encode())[:12]}')
         server = parent_text("server.py")
         install = """public_readers = {}
 def register(router):
@@ -77,6 +90,7 @@ def register(router):
                               '    from ai_chat import install\n    install(app,catalog,identity["release_id"],public_readers)\n'
                               'app.mount("/", legacy_server.app)')
         updates = {WEB+"index.html":html.encode(), WEB+"prototype-shell.js":shell.encode(), "server.py":server.encode()}
+        updates[WEB+"ocean-usability.js"] = usability.encode()
         updates["ai_public_sources.json"] = public_sources()
         for name in ("analysis.js","analysis.css","ai_evidence.py","ai_chat.py"):
             path = WEB+name if name.endswith((".js",".css")) else name

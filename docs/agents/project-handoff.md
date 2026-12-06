@@ -1,5 +1,7 @@
 # Ocean 跨对话交接入口
 
+2026-12-06，AI 独立分支已对齐主线半径版本。18479 本机审阅入口按页面日期、圈心和半径回答历史推荐与圈内努力量。公网发布等待负责人确认。[本机入口和读数](../reports/desktop-demo-2026-12-08/deepseek-local-acceptance.md)
+
 2026-12-05，青岛公网 `960e31df5cd18fdc` 暂时隐藏证据复核、研究依据、案例与任务和服务状态。数据说明、海图及区域推荐可用，公开日历含 366 天。[网页验收](../reports/desktop-demo-2026-12-08/public-navigation-1205.json)
 
 2026-12-05，本机隐藏预览已接通真实 DeepSeek，四轮核心问答、五个额外用例及 Edge 来源核验通过。负责人可从本机 18470 试问。后续为自由问法与公开前服务验收，负责人确认后安排上线。[验收与下一步](../reports/desktop-demo-2026-12-08/deepseek-local-acceptance.md)

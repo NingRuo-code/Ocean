@@ -81,9 +81,14 @@
   async function start(question,retry=false) {
     if (active || !question.trim()) return;
     if (retry) turns.pop();
-    const history=turns.slice(-6);
+    const params = new URLSearchParams(location.search);
+    const selection = {day:params.get("day"), lon:Number(params.get("lon")), lat:Number(params.get("lat")),
+      radius:Number(params.get("radius_km"))};
+    const lastChange = turns.findLastIndex(t => !t.selection ||
+      Object.keys(selection).some(key => t.selection[key] !== selection[key]));
+    const history=turns.slice(lastChange+1).slice(-6);
     const controller=new AbortController(); active=controller;
-    const turn={question, evidence:[], pending:true, previous:history.at(-1)?.context || null};
+    const turn={question, selection, evidence:[], pending:true, previous:history.at(-1)?.context || null};
     turns.push(turn); input.value=""; status.textContent="正在连接查询服务"; paintAll(); save();
     const card=thread.lastElementChild;
     let shown=false,finished=false;
@@ -109,7 +114,7 @@
     }
     try {
       const response=await fetch("/api/ai/chat",{method:"POST",headers:{"Content-Type":"application/json"},
-        cache:"no-store",signal:controller.signal,body:JSON.stringify({question,previous:turn.previous,
+        cache:"no-store",signal:controller.signal,body:JSON.stringify({question,selection,previous:turn.previous,
           recent_questions:history.map(t=>t.question)})});
       if(!response.ok || !response.body) throw Error(response.status===503?"服务正忙，请稍后重试。":"未能连接查询服务。");
       const reader=response.body.getReader(), decoder=new TextDecoder();
