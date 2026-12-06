@@ -173,6 +173,9 @@ const unsupportedClaimTerms = [
 const unsupportedClaimPattern = unsupportedClaimTerms.map(escapeRegExp).join("|");
 
 // ===== 1) 真实数据接进来了 =====
+const defaults = await evalJS(`return {layers:{...state.layers}, fronts:document.querySelectorAll('#mapSvg path[data-layer="front-line"],#mapSvg path[data-layer="cold"],#mapSvg path[data-layer="warm"],#mapSvg path[data-layer="band"]').length};`);
+check("捕捞活动与锋面默认关闭", defaults.layers.ground === false && defaults.layers.front === false && defaults.layers.band === false && defaults.layers.coldwarm === false && defaults.fronts === 0, JSON.stringify(defaults));
+await evalJS(`for(const key of ['front','band','coldwarm'])document.querySelector('.legend-row[data-layer="'+key+'"]').click(); return true;`);
 const boot = await evalJS(`var m = OFData.meta, days = OFData.availableDates();
   return { hasAdapter: typeof OFData === "object", doi: m.product.doi, license: m.product.license,
     days: days, status: m.status, grid: OFData.grid(days[0]),

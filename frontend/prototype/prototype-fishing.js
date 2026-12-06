@@ -46,7 +46,7 @@ const state = {
   lon: 124.5, lat: 30.2,                   // ① 从哪出发
   range: 20,                               // ② 找多远（km）
   date: TODAY,                             // ③ 出海日（唯一时间控件）
-  layers: { sst: true, band: true, front: true, coldwarm: true, nodata: true, ground: false, fishing: false },
+  layers: { sst: true, band: false, front: false, coldwarm: false, nodata: true, ground: false, fishing: false },
   select: null,                            // 被选中的对象 {type, id}
   probe: null,                             // 钉住的地图点 {lon, lat}
   tab: "now",
