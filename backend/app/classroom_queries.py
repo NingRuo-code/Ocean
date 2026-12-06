@@ -80,15 +80,31 @@ def create_router(root: FilePath, manifest, release_id, read_effort, *, cell_env
         return observed, {p["cell"]: p for p in record.get("estimated_cells", [])}, record["source_sha256"]
 
     @router.get("/{day}/effort-map")
-    def effort_map(day: date, response: Response):
+    def effort_map(day: date, response: Response, bbox: str | None = Query(default=None)):
         result = identity(day, response)
         ref = catalog["days"][result["day"]]["products"]["effort"]
         observations = effort(result["day"], ref["sha256"])
         if observations is None:
             raise HTTPException(404, "该日暂无活动记录")
-        cells = [{"cell": cell, "lon": center(cell)[0], "lat": center(cell)[1], "hours": hours}
-                 for cell, hours in observations[0].items()]
-        return {**result, "bbox": [118, 18, 150, 45], "resolution_deg": .25,
+        bounds=[118.,18.,150.,45.]
+        if bbox is not None:
+            try:
+                bounds=[float(x) for x in bbox.split(',')]
+                if (len(bounds)!=4 or not all(math.isfinite(x) for x in bounds)
+                        or not (118<=bounds[0]<bounds[2]<=150 and 18<=bounds[1]<bounds[3]<=45)):
+                    raise ValueError()
+            except ValueError:
+                raise HTTPException(422,'活动显示范围无效')
+        x0=max(0,math.ceil((bounds[0]-118.125)*4));x1=min(127,math.floor((bounds[2]-118.125)*4))
+        y0=max(0,math.ceil((bounds[1]-18.125)*4));y1=min(107,math.floor((bounds[3]-18.125)*4))
+        cells=[]
+        for y in range(y0,y1+1):
+            for x in range(x0,x1+1):
+                cell=y*128+x
+                if cell in observations[0]:
+                    cells.append({'cell':cell,'lon':center(cell)[0],'lat':center(cell)[1],
+                                  'hours':observations[0][cell]})
+        return {**result, "bbox": bounds, "resolution_deg": .25,
                 "unit": "fishing_hours", "source": "Global Fishing Watch v3.0.0",
                 "source_sha256": observations[2], "cells": cells,
                 "coverage": "Only recorded cells; absent cells remain unknown"}

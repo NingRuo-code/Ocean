@@ -1,20 +1,35 @@
 /* Display the already-public regional records across the map, independently of query circles. */
 const OceanEffortMap = (() => {
-  const cache=new Map(), pending=new Set(), failed=new Set();
-  function load(day) {
-    if(cache.has(day) || pending.has(day) || failed.has(day))return;
-    pending.add(day);
-    fetch('/api/classroom/dates/'+day+'/effort-map',{cache:'no-store'})
+  const cache=new Map(), pending=new Map(), failed=new Map();
+  const contains=(outer,inner)=>outer[0]<=inner[0] && outer[1]<=inner[1] && outer[2]>=inner[2] && outer[3]>=inner[3];
+  function visibleQuery(){
+    if(globeMode())return [118,18,150,45];
+    const b=OFMap.visibleBounds(_view,mapAspect());if(!b)return null;
+    const q=[Math.max(118,Math.floor(b.lonMin/2)*2),Math.max(18,Math.floor(b.latMin/2)*2),
+      Math.min(150,Math.ceil(b.lonMax/2)*2),Math.min(45,Math.ceil(b.latMax/2)*2)];
+    return q[0]<q[2] && q[1]<q[3]?q:null;
+  }
+  function load(day,bounds) {
+    if(!bounds)return;
+    const key=day+'/'+bounds.join(',');
+    if((cache.get(day) && contains(cache.get(day).bbox,bounds)) || pending.has(key) || (failed.get(key)||0)>Date.now())return;
+    // Keep just the newest view request; late responses must not replace the current tile.
+    for(const controller of pending.values())controller.abort();pending.clear();
+    const controller=new AbortController();pending.set(key,controller);
+    fetch('/api/classroom/dates/'+day+'/effort-map?bbox='+bounds.join(','),{cache:'no-store',signal:controller.signal})
       .then(r=>{if(!r.ok)throw Error('Effort map HTTP '+r.status);return r.json();})
       .then(data=>{
-        if(data.day!==day || data.unit!=='fishing_hours')throw Error('Effort map identity differs');
+        if(controller.signal.aborted)return;
+        if(data.day!==day || data.unit!=='fishing_hours' || !contains(data.bbox,bounds))throw Error('Effort map identity differs');
+        data.lookup=new Map(data.cells.map(c=>[c.cell,c]));
         cache.set(day,data);while(cache.size>3)cache.delete(cache.keys().next().value);
         if(state.date===day)requestChartDraw();
-      }).catch(()=>failed.add(day)).finally(()=>pending.delete(day));
+      }).catch(error=>{if(error.name!=='AbortError')failed.set(key,Date.now()+5000);})
+      .finally(()=>{if(pending.get(key)===controller)pending.delete(key);});
   }
   function draw(host,day) {
     if(!state.layers.ground)return;
-    load(day);const data=cache.get(day);if(!data)return;
+    const query=visibleQuery();load(day,query);const data=cache.get(day);if(!data || !query)return;
     const g=el('g',{'data-effort-map-date':day,'data-resolution-deg':.25},host);
     const bounds=globeMode()?null:OFMap.visibleBounds(_view,mapAspect());
     const pixel=currentView().w/Math.max(1,$('mapSvg').clientWidth);
@@ -31,7 +46,8 @@ const OceanEffortMap = (() => {
     }
   }
   function at(lon,lat){
-    const cell=cache.get(state.date)?.cells.find(c=>Math.abs(c.lon-lon)<=.125 && Math.abs(c.lat-lat)<=.125);
+    const id=Math.floor((lat-18)*4)*128+Math.floor((lon-118)*4);
+    const cell=cache.get(state.date)?.lookup.get(id);
     return cell?cell.hours.toFixed(2)+' 船·小时（0.25° 格）':null;
   }
   return {draw,at};
