@@ -8,38 +8,58 @@ from fastapi import Response
 from ai_evidence import CENTERS, Area, Intent, citation, daily_route, result
 
 
-def history_plan(turn, first, last, parse_scope):
+MONTH = r"(?:\d{1,2}|[一二三四五六七八九十]+)\s*月"
+COMPARE = r"相较|相比|对比|比较|哪个|哪边|哪片|比起来|和.{1,12}比"
+FIGURES = r"具体(?:的)?(?:数据|数字|数值)|(?:列|给|报|看|用|提供|拿出).{0,5}(?:数据|数字|数值)"
+DETAILS = r"具体(?:说明|说说|讲讲|解释)|详细(?:说明|说说|讲讲)|展开(?:说|讲)|再具体"
+
+
+def wants_figures(question):
+    return bool(re.search(FIGURES, question) and not re.search(
+        r"(?:不必|不用|不要|不需要|无需|少列).{0,10}(?:数据|数字|数值)", question))
+
+
+def unnamed_comparison(question):
+    return (re.search(r"附近|周边|别处|其他海域|其他圈", question) and re.search(COMPARE, question)
+            and not any(n in question for n in CENTERS))
+
+
+def history_plan(turn, first, last, parse_scope, point_in_question):
     q = turn.question
     prior = turn.previous
     follow = prior is not None and prior.operation == "activity_history"
+    awaiting = prior is not None and prior.awaiting_comparison_area
+    point = point_in_question(q) if awaiting or follow or re.search(COMPARE, q) else None
+    named = [n for n in CENTERS if n in q]
+    supplied_area = bool(awaiting and (point or named))
     temporal = r"历史|最近|近期|过去|这一周|这周|上周|上个?星期|这段时间|一向|平时|经常|长期|历来|稳定|活跃|活不活跃|常来|[春夏秋冬本]季|季节|季度|今年|去年|全年"
     suitability = r"好.{0,5}(?:捕鱼区|渔区|渔场|作业区)|适合.{0,6}(?:捕鱼|捕捞|作业)|值不值得.{0,4}捕"
     if re.search(r"海温|水温|锋面|锋线|同格|单格|推荐|首选|预测|数据来源|怎么算|水质|风浪|海流|格\s*\d+", q):
         return None
-    if not follow and not re.search(r"捕鱼|渔场|捕捞|努力量|作业|渔船|渔区|打鱼|海域|这里|这儿|这片|圈|这边|活跃|(?:近|最近|近期)(?:怎么样|如何)", q):
+    if not (follow or supplied_area or unnamed_comparison(q)) and not re.search(r"捕鱼|渔场|捕捞|努力量|作业|渔船|渔区|打鱼|海域|这里|这儿|这片|圈|这边|活跃|(?:近|最近|近期)(?:怎么样|如何)", q):
         return None
-    if not (re.search(temporal + "|" + suitability, q) or
-            follow and re.search(r"哪天|最高|合计|总共|多少|明细|对比|相比|主圈|对照圈|上月|本月", q)):
+    if not (supplied_area or re.search(temporal + "|" + suitability, q) or
+            re.search(MONTH, q) and re.search(r"捕鱼|捕捞|作业|活跃|渔船", q) or
+            follow and (wants_figures(q) or re.search(DETAILS, q) or re.search(
+                r"哪天|最高|合计|总共|多少|明细|逐日|列表|表格|每日|每天|日均|平均|对比|相比|主圈|对照圈|上月|本月", q))):
         return None
     if not prior or not prior.start:
         return None
-    if re.search(r"附近|周边|别处|其他海域", q) and re.search(r"相比|对比|比较|比起来", q) and not any(n in q for n in CENTERS):
-        return Intent(operation="clarify", clarification="想和哪片海域比？给我一个圈心或海域名称，我会用相同半径和同一段记录来比较。")
+    nearby = bool(unnamed_comparison(q) and not point)
     scope = parse_scope(turn.model_copy(update={"question": q + " 圈内作业量"}), first, last)
     if scope.operation == "clarify" and not scope.areas and scope.clarification.startswith(("这个坐标", "请在问题中给出")):
         return scope
     areas = scope.areas or prior.areas
     if not areas:
         return None
-    named = [n for n in CENTERS if n in q]
     if re.search(r"两[个片]?(?:正式|预设)?圈|两片海域", q):
         named = list(CENTERS)
     if named:
         radius = re.search(r"(\d+)\s*(?:km|公里|千米)", q, re.I)
         radius = int(radius[1]) if radius else areas[0].radius
         areas = [Area(lon=CENTERS[n][0], lat=CENTERS[n][1], radius=radius) for n in named]
-    compare = re.search(r"相比|对比|比较|哪个|哪边|哪片|比起来", q)
-    if len(named) == 1 and compare and prior.areas:
+    compare = re.search(COMPARE, q)
+    if ((len(named) == 1 or point) and compare or supplied_area) and prior.areas:
         areas = [prior.areas[0], *[a for a in areas if (a.lon, a.lat) != (prior.areas[0].lon, prior.areas[0].lat)]]
         if len(areas) == 1:
             return Intent(operation="clarify", clarification="当前就在这个圈内。你想和哪片海域比较？")
@@ -49,9 +69,10 @@ def history_plan(turn, first, last, parse_scope):
         areas = [a.model_copy(update={"radius": areas[-1].radius}) for a in areas]
     end = prior.end or prior.start
     start = max(first, end - timedelta(days=29))
-    explicit = re.search(r"\d{1,2}(?:月|[-/])\d{1,2}|(?:\d+|[一二三四五六七八九十]+)月", q)
+    explicit = re.search(r"\d{1,2}[-/]\d{1,2}|" + MONTH, q)
     if explicit and scope.start and scope.end:
-        start, end = scope.start, min(scope.end, end)
+        as_of = turn.selection.day if turn.selection else last
+        start, end = scope.start, min(scope.end, as_of)
     elif re.search(r"今年|全年|本年|年初|去年|\d{4}年", q):
         year = re.search(r"(\d{4})年", q)
         year = int(year[1]) if year else end.year - int("去年" in q)
@@ -83,17 +104,21 @@ def history_plan(turn, first, last, parse_scope):
         if not 1 <= length <= 366:
             return Intent(operation="clarify", clarification="请选择公开年历中的一段日期。")
         start = max(first, end-timedelta(days=length-1))
-    elif follow and not re.search(r"历史|一向|平时|长期", q):
+    elif (follow or supplied_area) and not re.search(r"历史|一向|平时|长期", q):
         start = prior.start
-    return Intent(operation="activity_history", start=start, end=end, areas=areas)
+    if nearby and not re.search(r"捕鱼|捕捞|作业|适合|活跃|渔船", q):
+        return Intent(operation="clarify", start=start, end=end, areas=areas[:1], awaiting_comparison_area=True,
+                      clarification="想和附近哪片海域比？给我另一个圈心坐标，我会按相同半径比较。")
+    return Intent(operation="activity_history", start=start, end=end, areas=areas, awaiting_comparison_area=nearby)
 
 
 def activity_result(reader, plan, question):
     days = [plan.start + timedelta(days=n) for n in range((plan.end-plan.start).days+1)]
     series, links, labels = [], [], []
     rows = [[str(d)] for d in days]
-    for area in plan.areas:
-        label = next((n for n, xy in CENTERS.items() if xy == (area.lon, area.lat)), "所选海域")
+    for index, area in enumerate(plan.areas):
+        fallback = "所选海域" if index == 0 else "对比海域"
+        label = next((n for n, xy in CENTERS.items() if xy == (area.lon, area.lat)), fallback)
         labels.append(label)
         values = {}
         for day, row in zip(days, rows):
@@ -117,7 +142,7 @@ def activity_result(reader, plan, question):
         details.append(f"{label}有实测 {len(values)} 天，记录作业 {sum(v > 0 for v in values.values())} 天。")
     if len(series) == 2:
         details.append(f"两圈共同可比 {len(common)} 天。")
-    amount = re.search(r"多少(?:船.{0,1})?小时|多少(?:船.{0,1}小时|努力量|作业量)|合计|总共|总量|具体(?:数值|小时)|报数", question)
+    amount = re.search(r"多少(?:船.{0,1})?小时|多少(?:船.{0,1}小时|努力量|作业量)|合计|总共|总量|具体小时|报数", question)
     count_days = re.search(r"(?:多少|几)天", question) and re.search(r"作业|有船|渔船|捕捞|活动|有记录|有实测", question)
     mean = re.search(r"日均|平均.{0,4}(?:多少|小时|作业量|努力量)|平均每(?:天|日)", question)
     peak = re.search(r"哪(?:一)?天|哪(?:个)?日子|峰值|最高.{0,4}日期", question)
@@ -147,6 +172,15 @@ def activity_result(reader, plan, question):
             else:
                 parts.append(f"{prefix}有实测的日子合计 {total:,.2f} 船·小时。")
         summary = "\n".join(parts)
+    elif wants_figures(question):
+        parts = []
+        for label, values, total in zip(labels, series, comparable):
+            prefix = label if len(series) > 1 else "圈内"
+            basis = "共同有实测" if len(series) > 1 else "有实测"
+            active = sum(values[d] > 0 for d in common)
+            parts.append(f"{prefix}在 {len(common)} 个{basis}的日子里，有 {active} 天记录到捕捞作业。"
+                         f"合计 {total:,.2f} 船·小时，日均 {total / len(common):,.2f} 船·小时。")
+        summary = "\n".join(parts)
     elif len(series)==2:
         if comparable[0] == comparable[1]:
             summary = "在都有记录的日子里，两片海域记录到的作业量相同。"
@@ -155,7 +189,7 @@ def activity_result(reader, plan, question):
             summary = f"在都有记录的日子里，{leader}累计的捕捞作业时间更长。"
         if len(common) < len(days)/2:
             summary += "能直接比较的日子偏少。"
-    elif re.search(r"趋势|变多|变少|更频繁|变化|忙起来|增加|减少", question):
+    elif re.search(r"趋势|变多|变少|更频繁|变化|忙起来|增加|减少|" + DETAILS, question):
         middle = days[len(days)//2]
         halves = [[v for d, v in series[0].items() if (d < middle) == early] for early in (True, False)]
         if min(map(len, halves)) < 2 or len(common) < len(days)*0.75:
@@ -163,7 +197,9 @@ def activity_result(reader, plan, question):
         else:
             before, after = [sum(part)/len(part) for part in halves]
             change = "更长" if after > before else "更短" if after < before else "相同"
-            summary = f"把这段时间分成前后两段看，后半段平均每天记录到的作业时间{change}。"
+            active = sum(v > 0 for v in series[0].values())
+            frequency = "每天都记录到了捕捞作业。" if active == len(days) else ""
+            summary = frequency + f"和前半段相比，后半段平均每天记录到的作业时间{change}。"
     else:
         positive = sum(v > 0 for v in series[0].values())
         if positive and len(days) >= 7 and positive >= len(days)*0.75:
@@ -180,4 +216,6 @@ def activity_result(reader, plan, question):
         summary += "逐日记录见下表。"
     item = result("".join(details), links, columns=["日期", *[s+"实测（船·小时）" for s in labels]], rows=rows)
     item.update(summary=summary, show_table=table, focused=True)
+    if len(series) == 1 and plan.awaiting_comparison_area:
+        item["summary"] += " 想和附近哪片海域比？给我另一个圈心坐标，我可以按相同半径比较这段时间的作业记录。"
     return item

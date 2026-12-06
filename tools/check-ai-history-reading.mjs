@@ -18,6 +18,9 @@ try {
     ["哪天最高？", 7],
     ["这里最近和主圈相比哪边作业更多？", 7],
     ["当前推荐格是哪一格？", 0],
+    ["告知我当前位置在八月的捕鱼情况，相较附近的其他圈层适不适合作为主要捕鱼区", 31],
+    ["那么请具体说明八月捕鱼的活跃", 31],
+    ["请列出具体数据来说明", 31],
   ];
   for (const [question, days] of cases) {
     await c.evaluate(`document.querySelector("#ai-question").value=${JSON.stringify(question)};document.querySelector("#ai-compose").requestSubmit()`);
@@ -31,7 +34,28 @@ try {
     assert.equal(read.rows, days);
     assert.ok(read.answer && read.answer === read.body);
     assert.equal(read.open, false);
-    if (question.includes("哪天")) assert.match(read.answer, /\d/);
+    if (days === 31) {
+      assert.equal(read.context.start, "2024-08-01");
+      assert.equal(read.context.end, "2024-08-31");
+      assert.deepEqual(read.context.areas, [{lon:119.125,lat:24.875,radius:50}]);
+    }
+    if (question.includes("具体数据")) {
+      const daily = await Promise.all(Array.from({length:31}, async (_, i) => {
+        const day = "2024-08-"+String(i+1).padStart(2,"0");
+        const url = new URL("/api/effort-replay/"+day,base);
+        url.search = new URLSearchParams({lon:"119.125",lat:"24.875",radius_km:"50"});
+        const response = await fetch(url);
+        assert.equal(response.status,200);
+        return (await response.json()).evidence.reported_hours;
+      }));
+      const known = daily.filter(n=>n !== null);
+      const total = known.reduce((a,b)=>a+b,0);
+      const body = read.answer.replaceAll(",","");
+      for (const number of [total.toFixed(2),(total/known.length).toFixed(2)]) assert.ok(body.includes(number), body);
+      assert.match(body,/船·小时/);
+    } else if (question.includes("附近的其他圈层")) assert.match(read.answer,/圈心|坐标|指定.*海域/);
+    else if (question.includes("具体说明")) assert.match(read.answer,/前半|后半|前段|后段|上半|下半|前期|后期/);
+    else if (question.includes("哪天")) assert.match(read.answer, /\d/);
     else if (days) assert.doesNotMatch(read.answer, /\d|船·小时|经纬度|渔获|产量/);
     else assert.match(read.answer, /3331/);
     if (days) {

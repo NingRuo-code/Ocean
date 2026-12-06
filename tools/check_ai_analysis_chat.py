@@ -116,6 +116,18 @@ def verify(root):
             pair = scoped("这里最近和主圈相比哪边作业更多？")
             assert len(pair["context"]["areas"]) == 2 and "共同可比 7 天" in pair["evidence"]["text"]
             assert scoped("最近和附近相比呢？")["clarify"]
+            august = scoped("告知我当前位置在八月的捕鱼情况，相较附近的其他圈层适不适合作为主要捕鱼区")
+            assert august["context"]["awaiting_comparison_area"] and "圈心" in august["evidence"]["summary"]
+            matched = scoped("119.625, 24.875", previous=august["context"])
+            assert matched["context"]["areas"] == [dict(lon=x, lat=24.875, radius=50) for x in (119.125,119.625)]
+            assert not matched["context"]["awaiting_comparison_area"]
+            explanation = scoped("那么请具体说明八月捕鱼的活跃", previous=august["context"])
+            assert "后半段" in explanation["evidence"]["summary"]
+            numbers = scoped("请列出具体数据来说明", previous=explanation["context"])
+            assert numbers["context"]["start"] == "2024-08-01" and numbers["context"]["end"] == "2024-08-31"
+            assert len(numbers["evidence"]["rows"]) == 31 and "日均" in numbers["evidence"]["summary"]
+            by_day = scoped("请给出逐日明细", previous=numbers["context"])
+            assert by_day["evidence"]["show_table"] and by_day["evidence"]["rows"] == numbers["evidence"]["rows"]
             peak = scoped("哪天最高？", previous=recent["context"])
             best = max(recent["evidence"]["rows"], key=lambda row: float(row[1].replace(",","")))
             assert best[0] in peak["evidence"]["summary"] and "船·小时" not in peak["evidence"]["summary"]
@@ -136,6 +148,8 @@ def verify(root):
             unmatched = activity_result({"replay": incomplete}, Intent.model_validate(pair["context"]), "比一比")
             assert "缺少同一天" in unmatched["summary"] and "共同可比 0 天" in unmatched["text"]
             assert "估算" in str(unmatched["rows"]) and "0.00" in str(unmatched["rows"])
+            zero = activity_result({"replay": incomplete}, Intent.model_validate(recent["context"]), "请给具体数据")
+            assert "0 天记录到捕捞作业" in zero["summary"] and "日均 0.00 船·小时" in zero["summary"]
             first = ask("9月2日对照圈50公里推荐准吗？")
             assert "3331" in texts(first) and "+354.23" in texts(first) and first["done"]==["unconfigured"]
             main = ask("主圈呢？",first["context"][0])

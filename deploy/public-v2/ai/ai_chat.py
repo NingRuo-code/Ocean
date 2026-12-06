@@ -215,7 +215,7 @@ def choose(turn, first, last):
             except (ValueError, OverflowError):
                 pass
     try:
-        history = history_plan(turn, first, last, local_intent)
+        history = history_plan(turn, first, last, local_intent, coordinates)
     except (ValueError, OverflowError):
         return Intent(operation="clarify", clarification="请核对要查的日期、坐标或查询半径。"), "scope"
     if history:
@@ -470,7 +470,9 @@ def install(app, catalog, release, reader, web_root):
                     if status == "online" and evidence:
                         yield event("progress", "正在根据查询结果回答")
                         system = ("用自然中文先回答用户最关心的事。定性问题用两三句短句解释，优先说渔船常不常来等可观察的事实。"
-                                  "只用此次 evidence 提供的事实。除非用户直接问，不复述日期、位置、坐标、圈名、半径、格数、小时或排名。"
+                                  "只用此次 evidence 提供的事实。用户要求具体数据或列数字时，直接报已核数值和单位。"
+                                  "比较海域待指定时，先回答已查海域的情况，再请用户给出比较圈心。"
+                                  "除非用户直接问，不复述日期、位置、坐标、圈名、半径、格数、小时或排名。"
                                   "只问格号就只报格号。明确问到的每项数字都答，预计与实测分行写。"
                                   "区分推荐格和圈内合计。缺测或估算只在影响判断时简短说明，不把估算当实测。"
                                   "努力量说明渔船作业情况。用户未问渔获、收益就不提这些话题。不要复述同一个意思。"
@@ -485,6 +487,7 @@ def install(app, catalog, release, reader, web_root):
                         expected = "\n".join(e["text"] for e in facts)
                         if focused and answer and (not supported_numbers(answer, facts) or
                                 not supported_numbers(expected, [dict(text=answer, rows=[])]) or
+                                (plan.awaiting_comparison_area and not re.search(r"圈心|坐标", answer)) or
                                 ("\n" in expected and "\n" not in answer) or
                                 (re.search(r"渔获|鱼获|产量|收成|收益|获利", answer) and
                                  not re.search(r"渔获|鱼获|产量|收成|收益|获利", turn.question))):

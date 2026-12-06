@@ -46,6 +46,7 @@ class Intent(BaseModel):
     start: date | None = None
     end: date | None = None
     areas: list[Area] = Field(default_factory=list, max_length=2)
+    awaiting_comparison_area: bool = False
     cell: int | None = Field(default=None, ge=0, lt=13824)
     topics: list[Literal["effort", "selection", "front", "release", "sst"]] = Field(default_factory=list, max_length=5)
     clarification: str = Field(default="", max_length=220)
