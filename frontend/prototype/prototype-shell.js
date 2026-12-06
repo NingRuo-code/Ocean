@@ -721,6 +721,7 @@
       const keys={sst:"sst",fronts:"front",acts:"ground",nodata:"nodata"};
       map().toggle(keys[b.dataset.layer]);
       if(b.dataset.layer==="fronts" && map().layers().band!==map().layers().front)map().toggle("band");
+      if(b.dataset.layer==="fronts" && map().layers().coldwarm!==map().layers().front)map().toggle("coldwarm");
     }
     if(b.dataset.alpha){alpha=Number(b.dataset.alpha);pref.set("sst",alpha);map().intensity(alpha);}
     layerSync();

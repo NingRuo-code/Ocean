@@ -79,6 +79,20 @@ def create_router(root: FilePath, manifest, release_id, read_effort, *, cell_env
             observed[int(128 * row + col)] = point["hours"]
         return observed, {p["cell"]: p for p in record.get("estimated_cells", [])}, record["source_sha256"]
 
+    @router.get("/{day}/effort-map")
+    def effort_map(day: date, response: Response):
+        result = identity(day, response)
+        ref = catalog["days"][result["day"]]["products"]["effort"]
+        observations = effort(result["day"], ref["sha256"])
+        if observations is None:
+            raise HTTPException(404, "该日暂无活动记录")
+        cells = [{"cell": cell, "lon": center(cell)[0], "lat": center(cell)[1], "hours": hours}
+                 for cell, hours in observations[0].items()]
+        return {**result, "bbox": [118, 18, 150, 45], "resolution_deg": .25,
+                "unit": "fishing_hours", "source": "Global Fishing Watch v3.0.0",
+                "source_sha256": observations[2], "cells": cells,
+                "coverage": "Only recorded cells; absent cells remain unknown"}
+
     def observe(day, expected, cell, source=None):
         data = effort(day, expected)
         if data is None:
