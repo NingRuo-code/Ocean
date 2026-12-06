@@ -1,0 +1,162 @@
+{
+  "ordinaryRouteHidden": true,
+  "results": [
+    {
+      "day": "2024-09-02",
+      "lon": 119.125,
+      "lat": 24.875,
+      "radius": 50,
+      "kind": "recommendation",
+      "numbers": [
+        3331,
+        "677.80",
+        "1032.02"
+      ],
+      "answer": "当前对照圈（119.125°E、24.875°N，50 km）的推荐格是 3331。预计 677.80 船·小时，实测 1,032.02 船·小时，实测比预计多 354.23 船·小时。",
+      "sources": [
+        "/api/classroom/dates/2024-09-02/recommendation?lon=119.125&lat=24.875&radius_km=50"
+      ],
+      "release": "sha256:e69953aa7253aab92678dd68f8fbd94244e8fc6c7fbb69092ac39b172aa4b763"
+    },
+    {
+      "day": "2024-09-02",
+      "lon": 119.125,
+      "lat": 24.875,
+      "radius": 50,
+      "kind": "effort",
+      "numbers": [
+        "3981.64"
+      ],
+      "answer": "2024-09-02 该对照圈（119.125°E、24.875°N，50 km）圈内归档努力量合计为 3,981.64 船·小时。",
+      "sources": [
+        "/api/effort-replay/2024-09-02?lon=119.125&lat=24.875&radius_km=50"
+      ],
+      "release": "sha256:e69953aa7253aab92678dd68f8fbd94244e8fc6c7fbb69092ac39b172aa4b763"
+    },
+    {
+      "day": "2024-09-02",
+      "lon": 119.125,
+      "lat": 24.875,
+      "radius": 50,
+      "kind": "recommendation",
+      "numbers": [
+        3331,
+        "677.80",
+        "1032.02",
+        "3981.64"
+      ],
+      "answer": "当前推荐格是 3331：预计 677.80 船·小时，实测 1,032.02 船·小时。圈内努力量合计 3,981.64 船·小时。",
+      "sources": [
+        "/api/classroom/dates/2024-09-02/recommendation?lon=119.125&lat=24.875&radius_km=50",
+        "/api/effort-replay/2024-09-02?lon=119.125&lat=24.875&radius_km=50"
+      ],
+      "release": "sha256:e69953aa7253aab92678dd68f8fbd94244e8fc6c7fbb69092ac39b172aa4b763"
+    },
+    {
+      "day": "2024-09-02",
+      "lon": 124,
+      "lat": 30,
+      "radius": 50,
+      "kind": "recommendation",
+      "numbers": [
+        6168,
+        "329.06",
+        "305.53"
+      ],
+      "answer": "当前主圈（124°E、30°N，50 km）的推荐格是 6168。预计 329.06 船·小时，实测 305.53 船·小时，实测比预计少 23.53 船·小时。",
+      "sources": [
+        "/api/classroom/dates/2024-09-02/recommendation?lon=124.0&lat=30.0&radius_km=50"
+      ],
+      "release": "sha256:e69953aa7253aab92678dd68f8fbd94244e8fc6c7fbb69092ac39b172aa4b763"
+    },
+    {
+      "day": "2024-09-02",
+      "lon": 124,
+      "lat": 30,
+      "radius": 20,
+      "kind": "effort",
+      "numbers": [
+        "285.11"
+      ],
+      "answer": "2024-09-02 主圈（124°E、30°N，20 km）圈内努力量合计为 285.11 船·小时。",
+      "sources": [
+        "/api/effort-replay/2024-09-02?lon=124.0&lat=30.0&radius_km=20"
+      ],
+      "release": "sha256:e69953aa7253aab92678dd68f8fbd94244e8fc6c7fbb69092ac39b172aa4b763"
+    },
+    {
+      "day": "2024-08-22",
+      "lon": 124,
+      "lat": 30,
+      "radius": 20,
+      "kind": "effort",
+      "numbers": [
+        "300.05"
+      ],
+      "answer": "2024-08-22 主圈（124°E、30°N，20 km）圈内归档努力量合计为 300.05 船·小时。",
+      "sources": [
+        "/api/effort-replay/2024-08-22?lon=124.0&lat=30.0&radius_km=20"
+      ],
+      "release": "sha256:e69953aa7253aab92678dd68f8fbd94244e8fc6c7fbb69092ac39b172aa4b763"
+    },
+    {
+      "day": "2024-08-22",
+      "lon": 123.125,
+      "lat": 27.875,
+      "radius": 100,
+      "kind": "effort",
+      "numbers": [
+        "5755.38"
+      ],
+      "answer": "2024-08-22 该自由圈圈内努力量合计为 5,755.38 船·小时。",
+      "sources": [
+        "/api/effort-replay/2024-08-22?lon=123.125&lat=27.875&radius_km=100"
+      ],
+      "release": "sha256:e69953aa7253aab92678dd68f8fbd94244e8fc6c7fbb69092ac39b172aa4b763"
+    }
+  ],
+  "errors": [],
+  "model": "deepseek-flash",
+  "desktopRegression": [
+    {
+      "width": 1440,
+      "height": 900,
+      "theme": "dark",
+      "reducedMotion": false,
+      "monthly": [
+        "13/30",
+        "6/20"
+      ],
+      "refresh": true,
+      "reset": true,
+      "stopRetry": true,
+      "history": 7,
+      "monthBoundary": true,
+      "ime": true,
+      "ordinaryRouteHidden": true,
+      "globalSst": 25,
+      "sourceVerified": true,
+      "historicalOnly": true
+    },
+    {
+      "width": 1366,
+      "height": 768,
+      "theme": "light",
+      "reducedMotion": true,
+      "monthly": [
+        "13/30",
+        "6/20"
+      ],
+      "refresh": true,
+      "reset": true,
+      "stopRetry": true,
+      "history": 7,
+      "monthBoundary": true,
+      "ime": true,
+      "ordinaryRouteHidden": true,
+      "globalSst": 25,
+      "sourceVerified": true,
+      "historicalOnly": true
+    }
+  ]
+}
