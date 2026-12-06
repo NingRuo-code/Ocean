@@ -1,14 +1,36 @@
-<section class="view workspace-view" data-view="ai" hidden>
-  <header class="workspace-head"><h2 class="sec serif">AI 分析</h2><button type="button" class="btn" id="ai-reset" hidden>新对话</button></header>
-  <div id="ai-thread"></div>
-  <div id="ai-questions" aria-label="常用问题">
-    <button type="button" class="btn" data-question="当前海域的推荐格是哪一格？请列出预计和实测努力量。">查看当前推荐格</button>
-    <button type="button" class="btn" data-question="当前选区当天的圈内努力量合计是多少船·小时？">查看圈内努力量</button>
+<section class="view workspace-view ai-workspace" data-view="ai" aria-label="AI 分析" hidden>
+  <aside class="ai-library" aria-label="会话">
+    <div class="ai-library-head">
+      <h2 class="serif">AI 分析</h2>
+      <button type="button" class="btn" id="ai-reset"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg>新对话</button>
+    </div>
+    <details id="ai-history" open>
+      <summary>历史会话</summary>
+      <nav id="ai-sessions" aria-label="历史会话列表"></nav>
+      <p id="ai-no-history" class="small">暂无历史会话</p>
+    </details>
+  </aside>
+  <div class="ai-conversation">
+    <div class="ai-output" id="ai-output" role="region" aria-label="分析结果" tabindex="0">
+      <div id="ai-welcome">
+        <svg class="i" aria-hidden="true"><use href="#i-waves"/></svg>
+        <h3 class="serif">想了解这片海域的什么？</h3>
+      </div>
+      <div id="ai-thread"></div>
+    </div>
+    <div class="ai-dock">
+      <p id="ai-status" class="small" role="status" aria-live="polite"></p>
+      <form id="ai-compose">
+        <div id="ai-questions" role="group" aria-label="快捷查询">
+          <button type="button" data-question="当前海域的推荐格是哪一格？请列出预计和实测努力量。"><svg class="i" aria-hidden="true"><use href="#i-target"/></svg>查看当前推荐格</button>
+          <button type="button" data-question="当前选区当天的圈内努力量合计是多少船·小时？"><svg class="i" aria-hidden="true"><use href="#i-history"/></svg>查看圈内努力量</button>
+        </div>
+        <div class="ai-input-row">
+          <textarea id="ai-question" aria-label="询问 Ocean 的数据或推荐" placeholder="询问 Ocean 的数据或推荐…" rows="2" maxlength="1500" required></textarea>
+          <button id="ai-submit" class="btn primary" type="submit">发送<svg class="i" aria-hidden="true"><use href="#i-send"/></svg></button>
+          <button id="ai-stop" class="btn" type="button" hidden>停止</button>
+        </div>
+      </form>
+    </div>
   </div>
-  <form id="ai-compose">
-    <textarea id="ai-question" aria-label="询问 Ocean 的数据或推荐" placeholder="询问 Ocean 的数据或推荐" rows="2" maxlength="1500" required></textarea>
-    <button id="ai-submit" class="btn primary" type="submit">发送</button>
-    <button id="ai-stop" class="btn" type="button" hidden>停止</button>
-  </form>
-  <p id="ai-status" class="small" role="status" aria-live="polite"></p>
 </section>

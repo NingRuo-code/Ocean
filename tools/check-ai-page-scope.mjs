@@ -39,7 +39,8 @@ async function ask(question, day, lon, lat, radius) {
   }
   await waitFor(c, `document.querySelectorAll("#ai-thread article").length===${results.length+1} &&
     document.querySelector("#ai-stop").hidden`, 110000);
-  const turn = await read('JSON.parse(sessionStorage.getItem("ocean-ai-conversation-v1")).at(-1)');
+  const turn = await read(`(()=>{const state=JSON.parse(sessionStorage.getItem("ocean-ai-conversations-v2"));
+    return state.sessions.find(s=>s.id===state.currentId).turns.at(-1);})()`);
   assert.deepEqual(turn.selection, expected);
   assert.equal(turn.context?.start, day);
   assert.equal(turn.context?.end, day);

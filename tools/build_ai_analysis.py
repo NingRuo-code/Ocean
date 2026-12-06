@@ -50,8 +50,10 @@ def build(parent, target):
             return checked(original.read(name), old["files"][name]).decode()
         html = replace_block(parent_text(WEB+"index.html"), '<section class="view workspace-view" data-view="ai"',
                              "</section>", (ASSETS/"panel.html").read_text(encoding="utf8").strip())
-        html = replace_once(html, "</head>", '<link rel="stylesheet" href="analysis.css">\n</head>')
-        html = replace_once(html, "</body>", '<script src="analysis.js"></script>\n</body>')
+        for asset, end, tag in (("analysis.css", "</head>", '<link rel="stylesheet" href="{}">'),
+                                ("analysis.js", "</body>", '<script src="{}"></script>')):
+            version = sha((ASSETS/asset).read_text(encoding="utf8").encode())[:16]
+            html = replace_once(html, end, tag.format(f"{asset}?v={version}") + "\n" + end)
         html = replace_once(html, '    </nav>', '      <!-- ocean-local-ai-entry -->\n    </nav>')
         shell = replace_block(parent_text(WEB+"prototype-shell.js"), '    if(view==="ai"){', '\n    }', '')
         shell = replace_once(shell, "activeRequest=request;", '''activeRequest=request;
