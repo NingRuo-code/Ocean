@@ -36,3 +36,7 @@
 复算：`python tools/verify_visual_query_optimization.py <已组装发行目录> <本地输出目录>`。源资料需本地授权，不随报告提交。构建入口为 `tools/build_visual_query_optimization.py`，相关数据读取为 `backend/app/front_overview.py`、`classroom_queries.py`，前端为 shared-chart 下两个模块。
 
 参考：[imMens](https://idl.uw.edu/papers/immens)、[Falcon](https://idl.uw.edu/papers/falcon)、[Mosaic](https://idl.uw.edu/papers/mosaic)。
+
+## 线上验证
+
+2026-12-06 已发布发行 `afbcb27293d55dd6`，保留父版 `98c32420a78f8a8d` 回滚。受限注册的语法及隔离启动校验通过；发行身份、健康、单日锋面脚本与活动窗口接口均返回200。真实内嵌浏览器固定案例：7月28日活动163点，开关0/163；锋面统一开关0/1概览层；切至29日锋面与活动身份同步，197点，圈内35.99船·小时。全球视图切换正常。本次线上标签的错误/警告日志为空，前述其他预览出现的MutationObserver问题仍保留记录。UI截图确认海图和标记正常；未进行手机及全部浏览器复验。PR #437 依赖 #436，尚未合并。
