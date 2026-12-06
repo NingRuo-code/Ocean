@@ -1,0 +1,49 @@
+{
+  "release": "sha256:38fcc5fb1d14b771bc1f38977fa3de5f563c485b277429fc5000f722c5669efd",
+  "checkedAt": "2026-12-06T01:27:44.226Z",
+  "checks": [
+    {
+      "width": 1440,
+      "height": 900,
+      "day": "2024-08-22",
+      "effort": 300.05,
+      "front": "0.933 °C/100 km",
+      "selectedDay": "2024-08-24",
+      "observedZero": "118.125E 37.875N 10 km",
+      "unknownCoverage": "149.875E 44.875N 10 km",
+      "bookmarks": [
+        "history",
+        "data"
+      ]
+    },
+    {
+      "width": 1366,
+      "height": 768,
+      "day": "2024-08-22",
+      "effort": 300.05,
+      "front": "0.933 °C/100 km",
+      "selectedDay": "2024-08-24",
+      "observedZero": "118.125E 37.875N 10 km",
+      "unknownCoverage": "149.875E 44.875N 10 km",
+      "bookmarks": [
+        "history",
+        "data"
+      ]
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "day": "2024-08-22",
+      "effort": 300.05,
+      "front": "0.933 °C/100 km",
+      "selectedDay": "2024-08-24",
+      "observedZero": "118.125E 37.875N 10 km",
+      "unknownCoverage": "149.875E 44.875N 10 km",
+      "bookmarks": [
+        "history",
+        "data"
+      ]
+    }
+  ],
+  "errors": []
+}

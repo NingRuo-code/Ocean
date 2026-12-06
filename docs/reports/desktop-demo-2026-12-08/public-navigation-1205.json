@@ -1,0 +1,65 @@
+{
+  "release": "sha256:960e31df5cd18fdcab6fc6a9f7140833c3f396a52710742da6614f46f17209f5",
+  "checkedAt": "2026-12-05T08:09:02.578Z",
+  "checks": [
+    {
+      "width": 1440,
+      "height": 900,
+      "nav": [
+        "home",
+        "map",
+        "region",
+        "forecast",
+        "history",
+        "data",
+        "user"
+      ],
+      "sources": [
+        "锋面强度",
+        "表观捕捞活动",
+        "海表水温",
+        "底图"
+      ],
+      "oldLinksToHome": [
+        "ai",
+        "evidence",
+        "cases",
+        "status"
+      ],
+      "comparisonCell": 3331
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "nav": [
+        "home",
+        "map",
+        "region",
+        "forecast",
+        "history",
+        "data",
+        "user"
+      ],
+      "more": [
+        "区域预测",
+        "历史",
+        "数据说明",
+        "切换浅色"
+      ],
+      "sources": [
+        "锋面强度",
+        "表观捕捞活动",
+        "海表水温",
+        "底图"
+      ],
+      "oldLinksToHome": [
+        "ai",
+        "evidence",
+        "cases",
+        "status"
+      ],
+      "comparisonCell": 3331
+    }
+  ],
+  "errors": []
+}
