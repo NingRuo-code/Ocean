@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import {writeFile} from "node:fs/promises";
 import {launchBrowser, waitFor} from "./lib/browser-driver.mjs";
 
-const [base, output] = process.argv.slice(2);
+const [base, output, variant] = process.argv.slice(2);
 const browser = await launchBrowser(process.env.EDGE || "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe", 30000);
 const c = browser.cdp;
 const requests = [], errors = [], results = [];
@@ -20,6 +20,20 @@ const form = "document.getElementById('scopeForm')";
 async function open(view,km) {
   await c.send("Page.navigate",{url:base+"/"+(km ? query+km : "")+"#"+view});
   await ready("location.hash==='#"+view+"' && "+w+"?.OceanEmbedded && "+ctx+".day===document.getElementById('ctxDate').value");
+  if (variant === "--toolbar") {
+    const toolbar = await run(`(() => {
+      const mode = document.querySelector(".topbar #region-action");
+      const area = document.querySelector("#scopeShortcut");
+      const choice = mode?.getBoundingClientRect(), button = area.getBoundingClientRect();
+      return {
+        sameRow: !!choice && choice.width > 0 && choice.right <= button.left &&
+          Math.min(choice.bottom, button.bottom) > Math.max(choice.top, button.top),
+        oldButton: !!document.getElementById("scopeToggle"),
+        hasIcon: !!mode?.closest("label")?.querySelector("svg")
+      };
+    })()`);
+    assert.deepEqual(toolbar, {sameRow:true, oldButton:false, hasIcon:true});
+  }
 }
 async function rings(km) {
   await ready(ctx+".radius==="+km+" && "+svg+".querySelector('path[data-selected=true]')?.dataset.radiusKm==='"+km+"'");
@@ -30,7 +44,7 @@ async function rings(km) {
   assert.deepEqual(await run("[..."+svg+".querySelectorAll('text[data-radius-label]')].map(t=>t.textContent)"),values.map(r=>r[0]+" km"));
 }
 async function dialog() {
-  await run("document.getElementById('scopeToggle').click()");
+  await run("document.querySelector('#scopeShortcut, #scopeToggle').click()");
   await ready("document.getElementById('scopeDialog').open");
   assert.deepEqual(await run("[..."+form+".elements.radius.options].filter(o=>!o.hidden).map(o=>+o.value)"),[20,50,100]);
 }

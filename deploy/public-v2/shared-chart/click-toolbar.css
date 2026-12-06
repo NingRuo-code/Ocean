@@ -1,0 +1,29 @@
+.ctx .chart-click-mode {
+  display: none;
+  position: relative;
+  padding-inline: 10px;
+  gap: 6px;
+  white-space: nowrap;
+}
+body[data-map-page] .ctx .chart-click-mode,
+body[data-region-chart] .ctx .chart-click-mode { display: inline-flex; }
+.chart-click-mode select {
+  color: inherit;
+  background: var(--card);
+  border: 0;
+  font: inherit;
+  cursor: pointer;
+}
+.chart-click-mode:focus-within {
+  outline: 2px solid var(--teal);
+  outline-offset: 2px;
+}
+@media (max-width: 650px) {
+  .ctx .chart-click-mode { height: 30px; padding-inline: 6px; gap: 3px; font-size: 12px; }
+  .chart-click-caption { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .chart-click-mode .i { width: 14px; height: 14px; }
+}
+@media (max-width: 540px) {
+  body:is([data-map-page], [data-region-chart]) .topbar .crumb { display: none; }
+  body:is([data-map-page], [data-region-chart]) .topbar .ctx { margin-inline: auto; }
+}
