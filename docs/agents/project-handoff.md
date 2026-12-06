@@ -164,3 +164,6 @@
 ## 2026-12-06 锋面关系与预测研究代码交付
 
 从最新 main 单独整理研究分支，对应 #176 和 docs/tickets/prediction-baselines-and-independent-backtest/23-front-study-research-code.md。代码包含原生锋面关系分析、表示及属性消融、三维卷积对照、历史探索与论文构建；复现入口 docs/research/front-study-reproduction.md，聚合结果 docs/reports/front-study-20261206/。17 项科学单元测试与新增 Python 语法检查通过，原始资料、缓存、模型和办公文件保持本地。研究模型未上线；本次未更改 UI 或部署。
+
+
+2026-12-06，回放文案修正：捕捞作业时长、海温变化强度，分别解释累计时间与圈内平均梯度。无记录明确完成读取，与真实零值/失败分开。用户当前海域7月25日确无记录，28日21.85、30日观测零，接口与产品独立核对。预览切日和console检查通过。代码工具build_replay_clarity.py，仅两项前端资产变化，数据/后端逐字节保留；票据prediction-baselines-and-independent-backtest/24-replay-reading-clarity.md。

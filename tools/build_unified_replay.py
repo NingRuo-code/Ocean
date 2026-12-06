@@ -79,7 +79,7 @@ def replay_shell(js):
     js = between(js, '    $("srcBadge").textContent', '    $("vReason").textContent', '''
     $("replayScopeText").textContent = day+" · "+coord()+" · "+scope.radius+" km"+(isolated?" · 隔离演练":"");
     $("vText").textContent = record?.status === "recorded_zero" ? "有记录，"+verdict :
-      record?.status === "unknown" ? "无记录，覆盖未知" : verdict;
+      record?.status === "unknown" ? "当天该范围暂无记录" : verdict;
     $("vGlyph").className="glyph lg "+glyph(record);
 ''')
     js = replace_once(js, '(effortReplay ? records : record?.reason)', 'record?.reason')
@@ -107,7 +107,11 @@ def replay_shell(js):
     js = between(js, '    let pendingHint;', '      for(const day of data.keys()', '    if(switchDay){\n')
     js = replace_once(js, '      render();\n    }\n    if(view==="user")', '    }\n    render();\n    if(view==="user")')
     js = js.replace('clearTimeout(pendingHint);', '')
-    return (ASSETS / "week-render.js").read_text(encoding="utf-8") + "\n" + js
+    js = js.replace('$("vReason").textContent=record?.reason || (failed?"当前资料暂时无法读取。":"");',
+                    '$("vReason").textContent=replayEffortNote(record,failed);')
+    import re
+    js = re.sub(r'\$\("frontNote"\)\.textContent=[^\n]+;', '$("frontNote").textContent=replayFrontNote(front);', js, count=1)
+    return (ASSETS / "clear-metrics.js").read_text(encoding="utf-8") + "\n" + (ASSETS / "week-render.js").read_text(encoding="utf-8") + "\n" + js
 
 
 def build(parent, output):
