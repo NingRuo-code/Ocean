@@ -66,6 +66,7 @@
   }
   function controls() {
     send.hidden=!!active; stop.hidden=!active; input.readOnly=!!active; reset.hidden=!turns.length;
+    byId("ai-questions").hidden=!!turns.length;
   }
   function paintAll() {
     thread.replaceChildren();
@@ -139,6 +140,10 @@
     }
   }
   stop.onclick=()=>active?.abort();
+  byId("ai-questions").addEventListener("click",event=>{
+    const button=event.target.closest("button[data-question]");
+    if (button) start(button.dataset.question);
+  });
   reset.onclick=()=>{
     active?.abort(); active=null; turns=[]; input.value=""; status.textContent="";
     paintAll(); save(); input.focus();

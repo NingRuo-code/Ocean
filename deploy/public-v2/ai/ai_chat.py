@@ -11,8 +11,8 @@ from urllib.error import HTTPError
 from urllib.parse import urlsplit
 from urllib.request import HTTPRedirectHandler, Request as RemoteRequest, build_opener
 
-from fastapi import APIRouter, HTTPException, Query, Response
-from fastapi.responses import StreamingResponse
+from fastapi import APIRouter, HTTPException, Query, Request, Response
+from fastapi.responses import HTMLResponse, StreamingResponse
 from pydantic import BaseModel, ConfigDict, Field
 
 from ai_evidence import (CENTERS, DOCS, Area, Intent, SeaPoint, cell_result, citation, daily, daily_route,
@@ -363,7 +363,18 @@ def turn_evidence(reader, catalog, release, plan, question):
         yield from evidence_events(reader, catalog, release, plan.model_copy(update={"operation": "effort"}))
 
 
-def install(app, catalog, release, reader):
+def install(app, catalog, release, reader, web_root):
+    shell = (web_root / "index.html").read_text(encoding="utf8")
+    nav_button = ('<button type="button" class="ri" data-view="ai" aria-label="AI 分析">'
+                  '<svg class="i"><use href="#i-ai"/></svg><span class="lbl">AI 分析</span></button>')
+    preview_shell = shell.replace("<!-- ocean-local-ai-entry -->", nav_button)
+
+    @app.api_route("/", methods=["GET", "HEAD"], include_in_schema=False)
+    @app.api_route("/index.html", methods=["GET", "HEAD"], include_in_schema=False)
+    def preview_index(request: Request):
+        local = request.url.hostname in {"127.0.0.1", "localhost", "::1"}
+        return HTMLResponse(preview_shell if local else shell, headers={"Cache-Control": "no-store"})
+
     router = APIRouter(prefix="/api/ai")
     slots = asyncio.Semaphore(3)
 

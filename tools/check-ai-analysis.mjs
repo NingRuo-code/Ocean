@@ -19,10 +19,10 @@ try {
   for (const [width,height] of [[1440,900],[1366,768]]) {
     await c.send("Emulation.setDeviceMetricsOverride",{width,height,deviceScaleFactor:1,mobile:false});
     await c.send("Emulation.setEmulatedMedia",{features:[{name:"prefers-reduced-motion",value:width===1366?"reduce":"no-preference"}]});
-    await c.send("Page.navigate",{url:base+"/#ai"});
+    await c.send("Page.navigate",{url:base+"/"});
     await ready("document.readyState==='complete' && location.hash==='#home'");
-    assert.equal(await run(`document.querySelectorAll('.ri:is([data-view="ai"],[data-view="evidence"],[data-view="cases"],[data-view="status"])').length`),0);
-    await c.send("Page.navigate",{url:base+"/?preview=ai#ai"});
+    assert.equal(await run(`document.querySelectorAll('.ri:is([data-view="evidence"],[data-view="cases"],[data-view="status"])').length`),0);
+    await run("document.querySelector('#navTop [data-view=ai]').click()");
     await ready("document.readyState==='complete' && document.querySelector('#ai-compose')?.offsetHeight>0");
     await run("document.querySelector('#ai-reset').click()");
     await ready("!document.querySelector('#ai-thread').children.length");
@@ -62,7 +62,7 @@ try {
     await run("document.querySelector('#ai-reset').click()");
     assert.equal(await run("document.querySelector('#ai-thread').children.length"),0);
     receipts.push({width,height,theme,reducedMotion:width===1366,monthly:["13/30","6/20"],refresh:true,
-      reset:true,stopRetry:true,history:7,monthBoundary:true,ime:true,ordinaryRouteHidden:true,
+      reset:true,stopRetry:true,history:7,monthBoundary:true,ime:true,localNavigation:true,
       globalSst:25,sourceVerified:true,historicalOnly:true});
   }
   await writeFile(output,JSON.stringify(receipts,null,2)+"\n");

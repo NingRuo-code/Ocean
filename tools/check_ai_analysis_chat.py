@@ -73,6 +73,10 @@ def verify(root):
     assert not supported_numbers("海温 0.5 °C。", sample)
     assert not supported_numbers("有 2024 个样本。", sample)
     with TestClient(server.app) as c:
+        ai_button = 'class="ri" data-view="ai"'
+        for path in ["/", "/index.html?preview=ai"]:
+            assert ai_button in c.get(path, headers={"host":"127.0.0.1"}).text
+            assert ai_button not in c.get(path, headers={"host":"public.example"}).text
         release = c.get("/api/release").json()["release_id"]
         window = Intent(operation="cell", start=date(2024,8,27), end=date(2024,9,2), cell=6168)
         item, = [v for k,v in evidence_events(server.public_readers,server.catalog,release,window) if k=="evidence"]

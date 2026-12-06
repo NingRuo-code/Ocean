@@ -1,6 +1,10 @@
 <section class="view workspace-view" data-view="ai" hidden>
   <header class="workspace-head"><h2 class="sec serif">AI 分析</h2><button type="button" class="btn" id="ai-reset" hidden>新对话</button></header>
   <div id="ai-thread"></div>
+  <div id="ai-questions" aria-label="常用问题">
+    <button type="button" class="btn" data-question="当前海域的推荐格是哪一格？请列出预计和实测努力量。">查看当前推荐格</button>
+    <button type="button" class="btn" data-question="当前选区当天的圈内努力量合计是多少船·小时？">查看圈内努力量</button>
+  </div>
   <form id="ai-compose">
     <textarea id="ai-question" aria-label="询问 Ocean 的数据或推荐" placeholder="询问 Ocean 的数据或推荐" rows="2" maxlength="1500" required></textarea>
     <button id="ai-submit" class="btn primary" type="submit">发送</button>

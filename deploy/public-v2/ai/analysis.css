@@ -1,3 +1,4 @@
+#ai-questions:not([hidden]){display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
 #ai-compose{display:flex;align-items:flex-end;gap:12px;border:1px solid var(--hairline);border-radius:var(--r-lg);padding:12px;background:var(--card)}
 #ai-compose:focus-within{border-color:var(--coral)}
 #ai-question{flex:1;min-width:0;resize:vertical;max-height:14rem;background:transparent;border:0;color:var(--ink);font:inherit;padding:4px}

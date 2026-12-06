@@ -52,6 +52,7 @@ def build(parent, target):
                              "</section>", (ASSETS/"panel.html").read_text(encoding="utf8").strip())
         html = replace_once(html, "</head>", '<link rel="stylesheet" href="analysis.css">\n</head>')
         html = replace_once(html, "</body>", '<script src="analysis.js"></script>\n</body>')
+        html = replace_once(html, '    </nav>', '      <!-- ocean-local-ai-entry -->\n    </nav>')
         shell = replace_block(parent_text(WEB+"prototype-shell.js"), '    if(view==="ai"){', '\n    }', '')
         shell = replace_once(shell, "activeRequest=request;", '''activeRequest=request;
     if(view==="ai"){
@@ -61,17 +62,14 @@ def build(parent, target):
       $("ctxRadius").textContent=scope.radius+" km";
       return;
     }''')
-        anchor = '  const params = new URLSearchParams(location.search);'
-        shell = replace_once(shell, anchor, anchor + '''
-  if (["localhost", "127.0.0.1", "[::1]"].includes(location.hostname) && params.get("preview") === "ai") {
-    views.set("ai", "AI 分析");
-  }''')
         old_shell = old["files"][WEB+"prototype-shell.js"]
         html = replace_once(html, f'prototype-shell.js?v={old_shell[:16]}',
                             f'prototype-shell.js?v={sha(shell.encode())[:16]}')
         usability = parent_text(WEB+"ocean-usability.js").replace("ai:'结果解读'", "ai:'AI 分析'")
         usability = replace_once(usability, "querySelector('.analysis-reading').prepend",
                                  "querySelector('.analysis-reading')?.prepend")
+        usability = replace_once(usability, "for(const key of ['region','history','data'])",
+                                 "for(const key of ['region','history','data','ai'])")
         old_usability = old["files"][WEB+"ocean-usability.js"]
         html = replace_once(html, f'ocean-usability.js?v={old_usability[:12]}',
                             f'ocean-usability.js?v={sha(usability.encode())[:12]}')
@@ -87,7 +85,7 @@ def register(router):
         server = replace_once(server,'@app.get("/api/classroom/dates")',install+'\n@app.get("/api/classroom/dates")')
         server = replace_once(server,'app.mount("/", legacy_server.app)',
                               'import os\nif os.environ.get("OCEAN_AI_LOCAL_PREVIEW") == "1":\n'
-                              '    from ai_chat import install\n    install(app,catalog,identity["release_id"],public_readers)\n'
+                              '    from ai_chat import install\n    install(app,catalog,identity["release_id"],public_readers,legacy_server.WEB)\n'
                               'app.mount("/", legacy_server.app)')
         updates = {WEB+"index.html":html.encode(), WEB+"prototype-shell.js":shell.encode(), "server.py":server.encode()}
         updates[WEB+"ocean-usability.js"] = usability.encode()

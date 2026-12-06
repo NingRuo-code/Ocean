@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import {writeFile} from "node:fs/promises";
 import {launchBrowser, waitFor} from "./lib/browser-driver.mjs";
 
-const [base, output] = process.argv.slice(2);
+const [base, output, screenshot] = process.argv.slice(2);
 assert.equal(new URL(base).hostname, "127.0.0.1");
 const browser = await launchBrowser(process.env.EDGE || "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe", 30000);
 const c = browser.cdp;
@@ -11,7 +11,7 @@ const read = expr => c.evaluate(expr);
 c.onEvent(e => {
   if (e.method === "Runtime.exceptionThrown") errors.push(e.params.exceptionDetails.exception?.description || e.params.exceptionDetails.text);
 });
-const rec = "当前选区的推荐格是哪一格？请报出预计和实测船·小时。";
+const rec = "当前海域的推荐格是哪一格？请列出预计和实测努力量。";
 const effort = "这个选区当天的圈内努力量合计是多少船·小时？";
 const both = "当前推荐格的编号、预计和实测各是多少？再给出圈内努力量合计。";
 
@@ -28,8 +28,15 @@ async function change(day, lon, lat, radius) {
 
 async function ask(question, day, lon, lat, radius) {
   const expected={day,lon,lat,radius};
-  await read(`document.querySelector("#ai-question").value=${JSON.stringify(question)};
-    document.querySelector("#ai-compose").requestSubmit()`);
+  if (!results.length) {
+    const quick = "document.querySelector('#ai-questions button')";
+    assert.equal(await read(quick+".dataset.question"), question);
+    assert.ok(await read(quick+".offsetWidth"));
+    await read(quick+".click()");
+  } else {
+    await read(`document.querySelector("#ai-question").value=${JSON.stringify(question)};
+      document.querySelector("#ai-compose").requestSubmit()`);
+  }
   await waitFor(c, `document.querySelectorAll("#ai-thread article").length===${results.length+1} &&
     document.querySelector("#ai-stop").hidden`, 110000);
   const turn = await read('JSON.parse(sessionStorage.getItem("ocean-ai-conversation-v1")).at(-1)');
@@ -65,13 +72,24 @@ async function ask(question, day, lon, lat, radius) {
 
 try {
   for (const domain of ["Page","Runtime"]) await c.send(domain+".enable");
-  await c.send("Page.navigate",{url:base+"/#ai"});
+  await c.send("Emulation.setDeviceMetricsOverride",{width:1440,height:900,deviceScaleFactor:1,mobile:false});
+  await c.send("Page.navigate",{url:base+"/?day=2024-09-02&lon=119.125&lat=24.875&radius_km=50"});
   await waitFor(c,"location.hash==='#home' && document.readyState==='complete'");
-  assert.equal(await read("document.querySelectorAll('button[data-view=ai],a[href$=\"#ai\"]').length"),0);
-  await c.send("Page.navigate",{url:base+"/?preview=ai&day=2024-09-02&lon=119.125&lat=24.875&radius_km=50#ai"});
+  assert.deepEqual(await read("[...document.querySelectorAll('#navTop button')].map(b=>b.dataset.view)"),
+    ["home","map","region","forecast","ai"]);
+  await read("document.querySelector('#navTop [data-view=ai]').click()");
   await waitFor(c,"document.querySelector('#ai-question')?.offsetHeight>0 && document.querySelector('#ctxDate').value==='2024-09-02'");
+  if (screenshot) {
+    const frame = await c.send("Page.captureScreenshot",{format:"png"});
+    await writeFile(screenshot,Buffer.from(frame.data,"base64"));
+  }
   await ask(rec,"2024-09-02",119.125,24.875,50);
   await ask(effort,"2024-09-02",119.125,24.875,50);
+  await read("document.querySelector('#navTop [data-view=forecast]').click()");
+  await waitFor(c,"location.hash==='#forecast'");
+  await read("document.querySelector('#navTop [data-view=ai]').click()");
+  await waitFor(c,"document.querySelector('#navTop [data-view=ai][aria-current=page]')");
+  assert.equal(await read("document.querySelectorAll('#ai-thread article').length"),2);
   await ask(both,"2024-09-02",119.125,24.875,50);
   for (const [day,lon,lat,radius,question] of [
     ["2024-09-02",124,30,50,rec], ["2024-09-02",124,30,20,effort],
@@ -81,7 +99,15 @@ try {
     await ask(question,day,lon,lat,radius);
   }
   assert.deepEqual(errors,[]);
+  await c.send("Emulation.setDeviceMetricsOverride",{width:390,height:844,deviceScaleFactor:1,mobile:true});
+  await read("document.querySelector('#navTop [data-view=home]').click()");
+  await waitFor(c,"location.hash==='#home'");
+  await read("document.querySelector('#moreBtn').click()");
+  const mobileButton = "[...document.querySelectorAll('#extraNav button')].find(b=>b.textContent==='AI 分析')";
+  assert.ok(await read(mobileButton+"?.offsetWidth"));
+  await read(mobileButton+".click()");
+  await waitFor(c,"location.hash==='#ai' && !document.querySelector('#moreDialog').open");
 } finally {
-  await writeFile(output,JSON.stringify({ordinaryRouteHidden:results.length>0,results,errors},null,2));
+  await writeFile(output,JSON.stringify({localNavigation:results.length>0,results,errors},null,2));
   await browser.close();
 }
