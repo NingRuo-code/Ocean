@@ -55,7 +55,7 @@ def verify(root):
     with patch.dict(os.environ, OCEAN_AI_LOCAL_PREVIEW="1"):
         import server
     from ai_chat import supported_numbers
-    from ai_chat import evidence_events
+    from ai_chat import evidence_events, turn_evidence, classroom_reading
     from ai_chat import Turn, choose
     from ai_evidence import Area, Intent
     from datetime import date
@@ -63,6 +63,9 @@ def verify(root):
         prior = Intent(operation="recommendation", start=date(2024,9,2), areas=[Area(lon=119.125,lat=24.875,radius=50)])
         follow, _ = choose(Turn(question="同一天换主圈，报格号和预计、实测差距",previous=prior), date(2024,1,1), date(2024,12,31))
         assert follow.operation == "recommendation" and follow.areas == [Area(lon=124,lat=30,radius=50)]
+        follow_day = prior.model_copy(update={"operation":"cell","cell":292})
+        history, _ = choose(Turn(question="查看格292同格七天历史",previous=follow_day), date(2024,1,1), date(2024,12,31))
+        assert history.operation=="cell" and history.cell==292 and history.start==history.end==prior.start
         missing, _ = choose(Turn(question="给我推荐一格"), date(2024,1,1), date(2024,12,31))
         assert missing.operation == "clarify"
     with patch("ai_chat.model", return_value=('{"operation":"docs","topics":["effort"]}', "online")):
@@ -78,6 +81,25 @@ def verify(root):
             assert ai_button in c.get(path, headers={"host":"127.0.0.1"}).text
             assert ai_button not in c.get(path, headers={"host":"public.example"}).text
         release = c.get("/api/release").json()["release_id"]
+        def reading(question, operation="recommendation", areas=None, cell=None):
+            plan = Intent(operation=operation, start=date(2024,9,2), cell=cell,
+                          areas=areas if areas is not None else [Area(lon=119.125,lat=24.875,radius=50)])
+            evidence = [v for kind,v in turn_evidence(server.public_readers,server.catalog,release,plan,question)
+                        if kind=="evidence"]
+            return classroom_reading(plan,question,evidence)
+        assert reading("当前推荐哪一格")["text"] == "当前推荐 3331 格。"
+        assert reading("推荐哪里，实际表现如何")["text"].splitlines() == [
+            "当前推荐 3331 格。","模型预计 677.80 船·小时，事后实测 1,032.02 船·小时。"]
+        values = reading("推荐格实测多少，整个圈又是多少")["text"].splitlines()
+        assert len(values)==2 and "1,032.02" in values[0] and "3,981.64" in values[1]
+        assert reading("差多少")["text"] == "实测减预计 +354.23 船·小时。"
+        assert reading("排第几")["text"] == "实测排名 第 1 名。"
+        assert "3331 格排在首位" in reading("为什么推荐这格")["text"]
+        areas = [Area(lon=x,lat=y,radius=50) for x,y in [(119.125,24.875),(124,30)]]
+        assert reading("比较两个圈的推荐格","compare",areas)["rows"] == [["对照圈","3331 格"],["主圈","6168 格"]]
+        assert "估算 0.64 船·小时" in reading("格292实测多少","cell",[],292)["text"]
+        assert "覆盖未知" in reading("格0实测多少","cell",[],0)["text"]
+        assert "实测 0.00" in reading("格70实测多少","cell",[],70)["text"]
         window = Intent(operation="cell", start=date(2024,8,27), end=date(2024,9,2), cell=6168)
         item, = [v for k,v in evidence_events(server.public_readers,server.catalog,release,window) if k=="evidence"]
         assert len(item["rows"]) == 7 and item["rows"][0]==["2024-08-27","788.17"]

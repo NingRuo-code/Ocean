@@ -138,27 +138,45 @@ def daily(reader, plan, area, day):
         front = row.get("retrospective_front") or {}
         average = (front.get("statistics") or {}).get("mean")
         measured_front = f"当日圈内事后锋面均值 {average:.3f} °C/100 km。" if average is not None else ""
-        return result(f"{day} {area.label()}，圈内归档努力量：{row['verdict']}。{row['reason']}{measured_front}",
+        item = result(f"{day} {area.label()}，圈内归档努力量：{row['verdict']}。{row['reason']}{measured_front}",
                       [citation("圈内汇总与覆盖", daily_route(day, area, "effort"))])
+        data = row["evidence"]
+        if data["reported_hours"] is not None:
+            reading = f"{hours(data['reported_hours'])} 船·小时"
+            if data["absent_cells"]:
+                reading += "（部分海格缺测）"
+            if data["estimated_hours"] is not None:
+                reading += f"，另有估算 {hours(data['estimated_hours'])} 船·小时"
+        else:
+            reading = {"unknown":"无实测记录，覆盖情况未知", "estimate_only":row["verdict"]+"（缺实测）"}.get(row["status"],row["verdict"])
+        return dict(item, effort_reading=reading)
     q = reader["recommendation"](day, Response(), area.lon, area.lat, area.radius)
     prefix = f"{day} {area.label()}"
     links = [citation("查询圈、候选格和排名", daily_route(day, area))]
     p = q["recommendation"]
     if p is None:
-        return result(f"{prefix}没有合格候选格。可以保留日期，另选当日已核海域。", links)
+        return dict(result(f"{prefix}没有合格候选格。可以保留日期，另选当日已核海域。", links), pick=None)
     cell = p["cell"]
     observed = q["observed_hours"]
     links.append(citation(f"格 {cell} 与七天历史", f"/api/classroom/dates/{day}/cells/{cell}"))
     message = f"{prefix}推荐格 {cell}，预计 {hours(p['hours'])} 船·小时。"
+    estimate = difference = None
     if observed is None:
-        message += "首选格缺实测。可以查看同格其他日期或同日其他格。"
+        message += "首选格缺实测，覆盖情况未知。"
+        estimate = reader["cell_detail"](day, Response(), cell)["estimated_hours"]
+        if estimate is not None:
+            message += f"另有估算 {hours(estimate)} 船·小时。"
     else:
         difference = Decimal(str(observed)) - Decimal(str(p["hours"]))
         message += f"实测 {hours(observed)} 船·小时，实测减预计为 {difference:+,.2f} 船·小时。"
         tie = "并列" if q["observed_tie"] else ""
         message += f"实测{tie}第 {q['observed_rank']} 名。"
     message += f"合格候选 {q['eligible_count']} 格，其中 {q['observed_count']} 格有实测。"
-    return result(message, links)
+    return dict(result(message, links), pick=dict(cell=cell, expected=hours(p["hours"]),
+                observed=hours(observed) if observed is not None else None,
+                estimate=hours(estimate) if estimate is not None else None,
+                delta=f"{difference:+,.2f}" if observed is not None else None,
+                rank=q["observed_rank"], tied=q["observed_tie"], candidates=q["eligible_count"]))
 
 
 def cell_result(reader, day, cell):
@@ -176,9 +194,9 @@ def cell_result(reader, day, cell):
         message += f"格心水温 {env['sst_center_c']} °C。"
     if env.get("front_positive_pixels") is not None:
         message += f"原锋线检出 {env['front_positive_pixels']} 个像元，未知 {env['front_missing_pixels']} 个。"
-    return result(message, [citation("同格观测、输入时点与历史", link)],
-                  columns=["同格日期", "实测（船·小时）"],
-                  rows=[[h["date"], hours(h["hours"])] for h in row["history"]])
+    return dict(result(message, [citation("同格观测、输入时点与历史", link)],
+                       columns=["同格日期", "实测（船·小时）"],
+                       rows=[[h["date"], hours(h["hours"])] for h in row["history"]]), cell_reading=value)
 
 
 def period_rows(reader, area, start, end):

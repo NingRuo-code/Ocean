@@ -42,20 +42,57 @@
   function safeSource(href) {
     return typeof href==="string" && href.startsWith("/api/") && new URL(href, location.href).origin === location.origin;
   }
+  function scopeLabel(turn) {
+    const ctx=turn?.context;
+    if (!ctx?.start || !turn.evidence.length || ["clarify","future","dates"].includes(ctx.operation)) return "";
+    const period=ctx.end && ctx.end!==ctx.start ? ctx.start+" 至 "+ctx.end : ctx.start;
+    if (ctx.operation==="sst" && ctx.point) return period+" · "+coordinates(ctx.point);
+    if (ctx.operation==="cell" && ctx.cell!=null) {
+      const rows=turn.evidence.find(e=>e.columns?.[0]==="同格日期")?.rows;
+      const dates=rows?.length && asksCellHistory(turn) ? rows[0][0]+" 至 "+rows.at(-1)[0] : period;
+      return dates+" · "+ctx.cell+" 格";
+    }
+    const areas=(ctx.areas || []).map(a=>{
+      const name=a.lon===119.125 && a.lat===24.875 ? "对照圈" : a.lon===124 && a.lat===30 ? "主圈" : coordinates(a);
+      return name+" · "+a.radius+" km";
+    });
+    if (ctx.operation==="docs" && turn.evidence.every(e=>(e.sources || []).every(s=>s.href.startsWith("/api/ai/sources/")))) return "";
+    return [period,...(areas.length ? areas : ctx.cell!=null ? [ctx.cell+" 格"] : [])].join(" · ");
+  }
+  function coordinates(point) {
+    return Math.abs(point.lon)+"°"+(point.lon<0?"W":"E")+"、"+Math.abs(point.lat)+"°"+(point.lat<0?"S":"N");
+  }
+  function asksCellHistory(turn) {
+    return /历史|七[日天]|7\s*[日天]|一周/.test(turn.question);
+  }
+  function answerText(text) {
+    const p=element("p",null,"ai-text");
+    for (const part of text.split(/([+-]?[\d,]+(?:\.\d+)?\s*(?:船·小时|格)(?!号))/g)) {
+      if (/^[+-]?\d/.test(part) && /(?:船·小时|格)$/.test(part)) p.append(element("strong",part));
+      else p.append(document.createTextNode(part));
+    }
+    return p;
+  }
   function draw(turn, card) {
     const wasOpen = !!card.querySelector("details[open]");
     card.replaceChildren(element("h3", turn.question));
-    if (turn.answer) card.append(element("p",turn.answer,"ai-text"));
+    if (turn.answer) card.append(answerText(turn.answer));
+    if (turn.answerTable) showTable(card,turn.answerTable);
+    const detailTable=!!turn.answerTable || (turn.context?.operation==="cell" && !asksCellHistory(turn));
     for (const e of turn.evidence) {
-      if (!turn.answer) card.append(element("p", e.text, "ai-text"));
-      showTable(card,e);
+      if (!turn.answer && !turn.answerTable && !turn.pending) card.append(element("p", e.text, "ai-text"));
+      if (!turn.pending && !detailTable) showTable(card,e);
     }
+    const previous=current.turns[current.turns.indexOf(turn)-1];
+    const label=scopeLabel(turn);
+    if (label && label!==scopeLabel(previous)) card.append(element("small",label,"ai-scope"));
     if (turn.evidence.length) {
       const details=element("details"), links=element("div",null,"ai-links");
       details.append(element("summary","查看依据"));
       details.open=wasOpen;
       for (const e of turn.evidence) {
-        if (turn.answer) details.append(element("p",e.text,"ai-text"));
+        if (turn.answer || turn.answerTable || turn.pending) details.append(element("p",e.text,"ai-text"));
+        if (detailTable) showTable(details,e);
         for (const source of e.sources) {
           if (!safeSource(source.href)) continue;
           const a=element("a",source.title); a.href=source.href; a.target="_blank"; a.rel="noopener noreferrer";
@@ -159,6 +196,7 @@
       if (type==="context") turn.context=value;
       if (type==="release") turn.release=value;
       if (type==="clarify" || type==="answer") turn.answer=value;
+      if (type==="answer_table") turn.answerTable=value;
       if (type==="error") {turn.notice=value;turn.retry=true;finished=true;}
       if (type==="done") {
         finished=true;

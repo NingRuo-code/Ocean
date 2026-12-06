@@ -48,6 +48,15 @@ async function ask(question, day, lon, lat, radius) {
   assert.ok(turn.answer && !turn.notice, JSON.stringify({answer:turn.answer, notice:turn.notice, evidence:turn.evidence}));
   const kind = question === effort ? "effort" : "recommendation";
   assert.equal(turn.context.operation, kind);
+  const label=await read("document.querySelector('#ai-thread article:last-child .ai-scope')?.textContent");
+  const last=results.at(-1);
+  if (last && last.day===day && last.lon===lon && last.lat===lat && last.radius===radius) {
+    assert.equal(label,undefined);
+  } else {
+    assert.ok(label?.includes(day) && label.includes(radius+" km"),label);
+    const area=lon===119.125 && lat===24.875 ? "对照圈" : lon===124 && lat===30 ? "主圈" : lon+"°E、"+lat+"°N";
+    assert.ok(label.includes(area),label);
+  }
   const href = turn.evidence[0].sources[0].href;
   const url = new URL(href, base);
   assert.equal(url.pathname, kind==="effort" ? "/api/effort-replay/"+day : "/api/classroom/dates/"+day+"/recommendation");

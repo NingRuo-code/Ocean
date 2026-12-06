@@ -33,6 +33,7 @@
 .ai-turn h3{width:fit-content;max-width:92%;margin:0 0 12px auto;background:var(--ai-surface);
   border:1px solid var(--hairline);border-radius:var(--r-lg);padding:8px 14px;font:500 14px/1.6 var(--font-sans)}
 .ai-text{white-space:pre-wrap;line-height:1.75;margin:8px 0}
+.ai-scope{display:block;color:var(--muted);margin-top:6px;font-size:12px}
 .ai-turn details{margin-top:12px;color:var(--muted)}
 .ai-turn summary{cursor:pointer;width:fit-content}
 .ai-turn a{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
